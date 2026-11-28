@@ -241,3 +241,69 @@ export function matchXbriProductsToSunset(
     };
   });
 }
+
+export type NewSunsetItemRow = {
+  sunsetId: number | string;
+  item: SunsetSyncItem;
+  cleanSize: string;
+  cleanModel: string;
+  segment: TireSegment;
+  category: string;
+  categories: string[];
+  usdPrice: number;
+  netTransferArs: number;
+  listPriceArs: number;
+  slug: string;
+};
+
+export function findNewSunsetItems(
+  localProducts: LocalProductLike[],
+  sunsetItems: SunsetSyncItem[],
+  config: SunsetSyncConfig,
+): NewSunsetItemRow[] {
+  const matched = matchXbriProductsToSunset(localProducts, sunsetItems, config);
+  const matchedSunsetIds = new Set<string | number>();
+  for (const m of matched) {
+    if (m.matchedItem?.id != null) {
+      matchedSunsetIds.add(m.matchedItem.id);
+    }
+  }
+
+  const newItems: NewSunsetItemRow[] = [];
+  for (const item of sunsetItems) {
+    if (matchedSunsetIds.has(item.id)) continue;
+    if (!item.usdPrice || item.usdPrice <= 0) continue;
+
+    const segment = classifyTireSegment(item.subcategory, null, null);
+    const { netTransferArs, listPriceArs } = computeSunsetArsPrices(item.usdPrice, segment, config);
+
+    // Extract size and model
+    const rawKey = normSunsetSizeKey(item.size, item.fullName);
+    const cleanSize = item.size ? String(item.size).trim() : rawKey || item.fullName;
+    let cleanModel = item.patternName ? String(item.patternName).trim() : "";
+    if (!cleanModel) {
+      cleanModel = item.fullName.replace(cleanSize, "").replace(/\b(?:XBRI|TL|TT|PR|SET)\b/gi, "").trim();
+    }
+    if (!cleanModel) cleanModel = "Standard";
+
+    const cleanModelSlug = cleanModel.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const cleanSizeSlug = cleanSize.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const slug = `xbri-${cleanModelSlug}-${cleanSizeSlug}`.replace(/--+/g, "-").replace(/(^-|-$)/g, "");
+
+    newItems.push({
+      sunsetId: item.id,
+      item,
+      cleanSize,
+      cleanModel,
+      segment,
+      category: segment,
+      categories: [segment],
+      usdPrice: item.usdPrice,
+      netTransferArs,
+      listPriceArs,
+      slug,
+    });
+  }
+
+  return newItems;
+}

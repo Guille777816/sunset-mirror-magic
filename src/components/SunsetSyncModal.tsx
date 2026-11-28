@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { RefreshCw, Check, X, AlertTriangle, ArrowUpRight, ArrowDownRight, DownloadCloud } from "lucide-react";
+import { RefreshCw, Check, X, AlertTriangle, ArrowUpRight, ArrowDownRight, DownloadCloud, Plus, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchSunsetCatalog } from "@/lib/sunset-sync.functions";
 import {
   matchXbriProductsToSunset,
+  findNewSunsetItems,
   type LocalProductLike,
   type MatchedSunsetRow,
+  type NewSunsetItemRow,
   type SunsetSyncConfig,
   type SunsetSyncItem,
 } from "@/lib/sunset-sync.helpers";
@@ -64,11 +66,14 @@ export function SunsetSyncModal({ open, onClose, products, onUpdated }: Props) {
   const [sunsetItems, setSunsetItems] = useState<SunsetSyncItem[]>([]);
   const [includeSizeOnly, setIncludeSizeOnly] = useState(false);
   const [onlyChanged, setOnlyChanged] = useState(true);
-  const [filterMode, setFilterMode] = useState<"updates" | "exact" | "size_only" | "none" | "all">("updates");
+  const [filterMode, setFilterMode] = useState<"updates" | "exact" | "size_only" | "none" | "new_items" | "all">("updates");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [selectedNewIds, setSelectedNewIds] = useState<Set<string | number>>(new Set());
   const [applying, setApplying] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [progress, setProgress] = useState<{ current: number; total: number } | null>(null);
   const [applySummary, setApplySummary] = useState<{ updated: number; errors: number } | null>(null);
+  const [importSummary, setImportSummary] = useState<{ imported: number; errors: number } | null>(null);
 
   useEffect(() => {
     try {
@@ -101,6 +106,17 @@ export function SunsetSyncModal({ open, onClose, products, onUpdated }: Props) {
     if (!sunsetItems.length) return [];
     return matchXbriProductsToSunset(products, sunsetItems, config);
   }, [products, sunsetItems, config]);
+
+  const newItems = useMemo<NewSunsetItemRow[]>(() => {
+    if (!sunsetItems.length) return [];
+    return findNewSunsetItems(products, sunsetItems, config);
+  }, [products, sunsetItems, config]);
+
+  useEffect(() => {
+    if (newItems.length > 0) {
+      setSelectedNewIds(new Set(newItems.map((n) => n.sunsetId)));
+    }
+  }, [newItems]);
 
   // Auto-select eligible rows whenever matches or match preference changes
   useEffect(() => {
@@ -201,6 +217,61 @@ export function SunsetSyncModal({ open, onClose, products, onUpdated }: Props) {
       setApplySummary({ updated: targets.length - errors, errors });
     } finally {
       setApplying(false);
+      setProgress(null);
+    }
+  }
+
+  async function handleImportSelected() {
+    const targets = newItems.filter((n) => selectedNewIds.has(n.sunsetId));
+    if (!targets.length) return;
+
+    const ok = window.confirm(
+      `¿Importar y dar de alta ${targets.length} modelos nuevos de XBRI en Le Radial?\n\n` +
+        `• Se darán de alta con su medida y dibujo.\n` +
+        `• Precio calculado en pesos con dólar a $${config.rateUsd.toLocaleString("es-AR")}.\n` +
+        `• Quedarán activos inmediatamente en la tienda para la venta.`,
+    );
+    if (!ok) return;
+
+    setImporting(true);
+    setProgress({ current: 0, total: targets.length });
+    setImportSummary(null);
+
+    const BATCH_SIZE = 10;
+    let done = 0;
+    let errors = 0;
+
+    try {
+      for (let i = 0; i < targets.length; i += BATCH_SIZE) {
+        const slice = targets.slice(i, i + BATCH_SIZE);
+        const rowsToInsert = slice.map((n, idx) => ({
+          brand: "XBRI",
+          model: n.cleanModel,
+          size: n.cleanSize,
+          category: n.category,
+          categories: n.categories,
+          price_ars: n.listPriceArs,
+          stock: n.item.inStock ? 8 : 4,
+          is_active: true,
+          is_featured: false,
+          free_shipping: false,
+          slug: `${n.slug}-${Date.now().toString().slice(-4)}${idx}`,
+        }));
+
+        const { error } = await supabase.from("products").insert(rowsToInsert as never);
+        if (error) {
+          console.error("Error inserting new XBRI products:", error);
+          errors += slice.length;
+        } else {
+          done += slice.length;
+        }
+        setProgress({ current: done + errors, total: targets.length });
+      }
+
+      await onUpdated();
+      setImportSummary({ imported: done, errors });
+    } finally {
+      setImporting(false);
       setProgress(null);
     }
   }
@@ -342,6 +413,7 @@ export function SunsetSyncModal({ open, onClose, products, onUpdated }: Props) {
               {(
                 [
                   { id: "updates", label: `Con cambios (${stats.pendingDiff}: ↑${stats.up} / ↓${stats.down})` },
+                  { id: "new_items", label: `¡Nuevos en fábrica! (${newItems.length})`, isNew: true },
                   { id: "exact", label: `Exactas Medida+Modelo (${stats.exact})` },
                   { id: "size_only", label: `Solo Medida (${stats.sizeOnly})` },
                   { id: "none", label: `Sin stock/precio Sunset (${stats.none})` },
@@ -352,12 +424,15 @@ export function SunsetSyncModal({ open, onClose, products, onUpdated }: Props) {
                   key={f.id}
                   type="button"
                   onClick={() => setFilterMode(f.id)}
-                  className={`rounded-full px-3 py-1 text-xs font-bold border transition cursor-pointer ${
+                  className={`rounded-full px-3 py-1 text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${
                     filterMode === f.id
                       ? "bg-primary text-white border-primary"
-                      : "bg-muted/50 text-secondary border-border hover:bg-muted"
+                      : (f as any).isNew && newItems.length > 0
+                        ? "bg-blue-50 text-blue-700 border-blue-300 hover:bg-blue-100 font-black"
+                        : "bg-muted/50 text-secondary border-border hover:bg-muted"
                   }`}
                 >
+                  {(f as any).isNew && <Sparkles className="h-3.5 w-3.5 text-blue-600" />}
                   {f.label}
                 </button>
               ))}
@@ -387,10 +462,122 @@ export function SunsetSyncModal({ open, onClose, products, onUpdated }: Props) {
             </div>
           )}
 
+          {importSummary && (
+            <div className="mb-3 flex items-center gap-2 rounded-xl border border-blue-500/40 bg-blue-500/10 p-3 text-sm font-semibold text-blue-700">
+              <Check className="h-4 w-4 shrink-0" />
+              <span>
+                ¡Importación terminada! Se dieron de alta {importSummary.imported} modelos nuevos de XBRI en tu catálogo
+                {importSummary.errors > 0 ? ` (${importSummary.errors} con error)` : ""}.
+              </span>
+            </div>
+          )}
+
           {loading ? (
             <div className="py-16 text-center text-sm text-muted-foreground">
               Descargando lista oficial en vivo desde Sunset Paraguay (`xbri.com.py`)...
             </div>
+          ) : filterMode === "new_items" ? (
+            <table className="w-full text-left text-xs border-collapse">
+              <thead className="sticky top-0 bg-muted text-[11px] font-bold uppercase text-muted-foreground">
+                <tr>
+                  <th className="p-2 w-8">
+                    <input
+                      type="checkbox"
+                      checked={
+                        newItems.length > 0 &&
+                        newItems.every((n) => selectedNewIds.has(n.sunsetId))
+                      }
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setSelectedNewIds(() => {
+                          const next = new Set<string | number>();
+                          if (checked) {
+                            for (const n of newItems) next.add(n.sunsetId);
+                          }
+                          return next;
+                        });
+                      }}
+                    />
+                  </th>
+                  <th className="p-2">Modelo / Dibujo Nuevo</th>
+                  <th className="p-2">Medida</th>
+                  <th className="p-2">Segmento</th>
+                  <th className="p-2 text-right">Costo Fábrica</th>
+                  <th className="p-2 text-right">Neto Transf.</th>
+                  <th className="p-2 text-right">Lista Web a Guardar</th>
+                  <th className="p-2 text-center">Estado</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {newItems.map((n) => {
+                  const checked = selectedNewIds.has(n.sunsetId);
+                  return (
+                    <tr key={String(n.sunsetId)} className="hover:bg-muted/30">
+                      <td className="p-2">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            const on = e.target.checked;
+                            setSelectedNewIds((prev) => {
+                              const next = new Set(prev);
+                              if (on) next.add(n.sunsetId);
+                              else next.delete(n.sunsetId);
+                              return next;
+                            });
+                          }}
+                        />
+                      </td>
+                      <td className="p-2">
+                        <div className="font-bold text-secondary flex items-center gap-1.5">
+                          <span className="rounded bg-blue-100 text-blue-800 text-[10px] px-1 py-0.5 font-black uppercase">
+                            NUEVO
+                          </span>
+                          XBRI {n.cleanModel}
+                        </div>
+                        <div className="text-[10px] text-muted-foreground truncate max-w-xs">
+                          {n.item.fullName}
+                        </div>
+                      </td>
+                      <td className="p-2 font-bold text-secondary">
+                        {n.cleanSize}
+                      </td>
+                      <td className="p-2">
+                        <span className="inline-block rounded px-2 py-0.5 text-[10px] font-bold uppercase bg-neutral-100 text-neutral-800">
+                          {n.category}
+                        </span>
+                      </td>
+                      <td className="p-2 text-right font-bold text-neutral-700">
+                        USD {n.usdPrice}
+                        {n.item.inStock ? (
+                          <span className="ml-1 text-[10px] text-emerald-600 font-normal">● stock</span>
+                        ) : (
+                          <span className="ml-1 text-[10px] text-amber-600 font-normal">○ fáb</span>
+                        )}
+                      </td>
+                      <td className="p-2 text-right text-muted-foreground font-semibold">
+                        {fmtArs(n.netTransferArs)}
+                      </td>
+                      <td className="p-2 text-right font-bold text-emerald-700 text-sm">
+                        {fmtArs(n.listPriceArs)}
+                      </td>
+                      <td className="p-2 text-center">
+                        <span className="inline-block rounded-full bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 text-[10px] font-bold">
+                          Listo para dar de alta
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {newItems.length === 0 && (
+                  <tr>
+                    <td colSpan={8} className="p-8 text-center text-muted-foreground">
+                      No hay modelos nuevos en fábrica sin cargar. Tu catálogo ya tiene todos los modelos de Sunset.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           ) : (
             <table className="w-full text-left text-xs border-collapse">
               <thead className="sticky top-0 bg-muted text-[11px] font-bold uppercase text-muted-foreground">
@@ -529,30 +716,52 @@ export function SunsetSyncModal({ open, onClose, products, onUpdated }: Props) {
         {/* Footer */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/40 px-5 py-3">
           <div className="text-xs text-muted-foreground">
-            {applying && progress
-              ? `Actualizando precios en Supabase: ${progress.current} / ${progress.total}...`
-              : `${selectedIds.size} cubiertas XBRI seleccionadas para actualizar`}
+            {filterMode === "new_items" ? (
+              importing && progress ? (
+                `Importando modelos a Supabase: ${progress.current} / ${progress.total}...`
+              ) : (
+                `${selectedNewIds.size} modelos nuevos seleccionados para importar al catálogo`
+              )
+            ) : applying && progress ? (
+              `Actualizando precios en Supabase: ${progress.current} / ${progress.total}...`
+            ) : (
+              `${selectedIds.size} cubiertas XBRI seleccionadas para actualizar`
+            )}
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              disabled={applying}
+              disabled={applying || importing}
               className="rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-wider text-secondary hover:bg-muted cursor-pointer"
             >
               Cerrar
             </button>
-            <button
-              type="button"
-              onClick={handleApplySelected}
-              disabled={applying || loading || selectedIds.size === 0}
-              className="flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 px-5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-md disabled:opacity-50 cursor-pointer"
-            >
-              <Check className="h-4 w-4" />
-              {applying
-                ? `Aplicando ${progress?.current || 0}/${progress?.total || 0}...`
-                : `Actualizar precios (${selectedIds.size})`}
-            </button>
+            {filterMode === "new_items" ? (
+              <button
+                type="button"
+                onClick={handleImportSelected}
+                disabled={importing || loading || selectedNewIds.size === 0}
+                className="flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-700 px-5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-md disabled:opacity-50 cursor-pointer"
+              >
+                <Plus className="h-4 w-4" />
+                {importing
+                  ? `Importando ${progress?.current || 0}/${progress?.total || 0}...`
+                  : `Importar seleccionados (${selectedNewIds.size})`}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleApplySelected}
+                disabled={applying || loading || selectedIds.size === 0}
+                className="flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 px-5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-md disabled:opacity-50 cursor-pointer"
+              >
+                <Check className="h-4 w-4" />
+                {applying
+                  ? `Aplicando ${progress?.current || 0}/${progress?.total || 0}...`
+                  : `Actualizar precios (${selectedIds.size})`}
+              </button>
+            )}
           </div>
         </div>
       </div>
