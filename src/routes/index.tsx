@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Phone, ShoppingCart, User, Users, Search, Truck, AlertTriangle, MapPin, Plus, Instagram, Facebook, Star, ChevronDown, Camera, CreditCard, CheckCircle2, ShieldCheck, Lock } from "lucide-react";
+import { Phone, ShoppingCart, User, Users, Search, Truck, AlertTriangle, MapPin, Plus, Instagram, Facebook, Star, ChevronDown, Camera, CreditCard, CheckCircle2, ShieldCheck, Lock, ExternalLink } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import heroTire from "@/assets/hero-tire.jpg";
@@ -1625,35 +1625,54 @@ function FaqSection({ whatsappHref }: { whatsappHref: string }) {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="rounded-2xl bg-white p-4 border border-blue-100 shadow-xs">
-              <div className="flex items-center gap-2 font-bold text-sm text-neutral-900 mb-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#009EE3] shrink-0" />
-                Protección al Comprador
+            <div className="rounded-2xl bg-white p-4 border border-blue-100 shadow-xs flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 font-bold text-sm text-neutral-900 mb-1.5">
+                  <Lock className="h-4 w-4 text-[#009EE3] shrink-0" />
+                  Privacidad absoluta
+                </div>
+                <p className="text-xs text-neutral-600 leading-relaxed">
+                  Encriptamos los datos con los más altos estándares online (TLS y certificación PCI-DSS). Nadie ve tus datos financieros. Jamás. A Le Radial solo se le envía la acreditación del pago y tu e-mail.
+                </p>
               </div>
-              <p className="text-xs text-neutral-600 leading-relaxed">
-                Mercado Pago resguarda tu pago. Si el producto no llega o difiere de lo acordado, tu dinero te es devuelto.
-              </p>
             </div>
 
-            <div className="rounded-2xl bg-white p-4 border border-blue-100 shadow-xs">
-              <div className="flex items-center gap-2 font-bold text-sm text-neutral-900 mb-1.5">
-                <Lock className="h-4 w-4 text-emerald-600 shrink-0" />
-                Datos Privados y Cifrados
+            <div className="rounded-2xl bg-white p-4 border border-blue-100 shadow-xs flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 font-bold text-sm text-neutral-900 mb-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                  Contás con nuestra ayuda
+                </div>
+                <p className="text-xs text-neutral-600 leading-relaxed">
+                  Aunque no es común, si tuvieras algún problema con la compra, Mercado Pago interviene y te acompaña para seguir tu caso y ayudarte a resolverlo rápidamente.
+                </p>
               </div>
-              <p className="text-xs text-neutral-600 leading-relaxed">
-                Certificado SSL activo. Nunca guardamos números de tarjeta; las transacciones se realizan en servidores oficiales seguros.
-              </p>
             </div>
 
-            <div className="rounded-2xl bg-white p-4 border border-blue-100 shadow-xs">
-              <div className="flex items-center gap-2 font-bold text-sm text-neutral-900 mb-1.5">
-                <Truck className="h-4 w-4 text-amber-600 shrink-0" />
-                Seguimiento de Envío
+            <div className="rounded-2xl bg-white p-4 border border-blue-100 shadow-xs flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2 font-bold text-sm text-neutral-900 mb-1.5">
+                  <ShieldCheck className="h-4 w-4 text-amber-600 shrink-0" />
+                  100% de tu dinero protegido
+                </div>
+                <p className="text-xs text-neutral-600 leading-relaxed">
+                  Si tu pedido no llegara a destino o difiriera de lo acordado, tu compra está siempre protegida y Mercado Pago te devuelve el 100% de tu dinero.
+                </p>
               </div>
-              <p className="text-xs text-neutral-600 leading-relaxed">
-                Despachamos con transportes de confianza y te enviamos el número de guía para rastrear tu pedido hasta tu puerta.
-              </p>
             </div>
+          </div>
+
+          <div className="mt-5 pt-4 border-t border-blue-100 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-500">
+            <span>Operaciones procesadas mediante la pasarela segura de Mercado Pago Argentina.</span>
+            <a
+              href="https://www.mercadopago.com.ar/ayuda/proteccion-a-compradores_283"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-bold text-[#009EE3] hover:underline"
+            >
+              Conocé el Programa de Protección al Comprador en Mercado Pago
+              <ExternalLink className="h-3 w-3" />
+            </a>
           </div>
         </div>
 
