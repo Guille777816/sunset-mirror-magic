@@ -93,6 +93,7 @@ export function SunsetStoreView({
   const [brandSearchText, setBrandSearchText] = useState<string>("");
   const [textSearch, setTextSearch] = useState<string>("");
   const [maxPrice, setMaxPrice] = useState<number>(0);
+  const [sortBy, setSortBy] = useState<"price-asc" | "price-desc" | "brand-asc">("price-asc");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   // Sync when selectedMeasure prop changes
@@ -156,9 +157,9 @@ export function SunsetStoreView({
     return counts;
   }, [products]);
 
-  // Filtered products logic
+  // Filtered and sorted products logic
   const filteredProducts = useMemo(() => {
-    return products.filter((p) => {
+    const list = products.filter((p) => {
       // 1. Category
       if (selectedCategory && selectedCategory !== "todas") {
         const normSelected = NORMALIZE_CAT[selectedCategory.toLowerCase().trim()] || selectedCategory.toLowerCase().trim();
@@ -199,7 +200,21 @@ export function SunsetStoreView({
 
       return true;
     });
-  }, [products, selectedCategory, filterWidth, filterAspect, filterRim, filterBrand, textSearch, maxPrice]);
+
+    // Ordenar: por defecto desde el precio más económico al más alto (como en sunset.com.py)
+    return list.sort((a, b) => {
+      const priceA = Number(a.price_ars) > 0 ? Number(a.price_ars) : Infinity;
+      const priceB = Number(b.price_ars) > 0 ? Number(b.price_ars) : Infinity;
+      if (sortBy === "price-desc") {
+        return (priceB === Infinity ? -1 : priceB) - (priceA === Infinity ? -1 : priceA);
+      }
+      if (sortBy === "brand-asc") {
+        return (a.brand || "").localeCompare(b.brand || "");
+      }
+      // Por defecto: menor precio primero (price-asc)
+      return priceA - priceB;
+    });
+  }, [products, selectedCategory, filterWidth, filterAspect, filterRim, filterBrand, textSearch, maxPrice, sortBy]);
 
   const hasActiveFilters = Boolean(
     selectedCategory || filterWidth || filterAspect || filterRim || filterBrand || textSearch || maxPrice > 0
@@ -211,7 +226,7 @@ export function SunsetStoreView({
   // Reiniciar paginación al cambiar cualquier filtro
   useEffect(() => {
     setVisibleCount(24);
-  }, [selectedCategory, filterWidth, filterAspect, filterRim, filterBrand, textSearch, maxPrice]);
+  }, [selectedCategory, filterWidth, filterAspect, filterRim, filterBrand, textSearch, maxPrice, sortBy]);
 
   const displayedProducts = useMemo(() => {
     return filteredProducts.slice(0, visibleCount);
@@ -515,15 +530,32 @@ export function SunsetStoreView({
                 Mostrando {filteredProducts.length === 0 ? 0 : 1}-{Math.min(visibleCount, filteredProducts.length)} de {filteredProducts.length} resultado{filteredProducts.length !== 1 ? "s" : ""}
               </span>
 
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={clearAllFilters}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-3.5 py-1.5 text-xs font-bold text-neutral-700 transition hover:bg-red-50 hover:text-red-600 hover:border-red-200"
-                >
-                  <Trash2 className="h-3.5 w-3.5" /> Limpiar filtros
-                </button>
-              )}
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-neutral-500 uppercase tracking-wider hidden sm:inline">
+                    Ordenar:
+                  </span>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as any)}
+                    className="rounded-xl border border-neutral-200 bg-neutral-50 py-1.5 px-3 text-xs font-bold text-neutral-800 focus:border-neutral-900 focus:bg-white focus:outline-none transition cursor-pointer"
+                  >
+                    <option value="price-asc">Menor precio primero</option>
+                    <option value="price-desc">Mayor precio primero</option>
+                    <option value="brand-asc">Marca (A-Z)</option>
+                  </select>
+                </div>
+
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={clearAllFilters}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-3.5 py-1.5 text-xs font-bold text-neutral-700 transition hover:bg-red-50 hover:text-red-600 hover:border-red-200"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Limpiar filtros
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Listado de Tarjetas estilo Sunset */}
