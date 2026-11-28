@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Phone, ShoppingCart, User, Users, Search, Truck, AlertTriangle, MapPin, Plus, Instagram, Facebook, Star, ChevronDown, Camera, CreditCard, CheckCircle2 } from "lucide-react";
+import { Phone, ShoppingCart, User, Users, Search, Truck, AlertTriangle, MapPin, Plus, Instagram, Facebook, Star, ChevronDown, Camera, CreditCard, CheckCircle2, ShieldCheck, Lock } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import heroTire from "@/assets/hero-tire.jpg";
@@ -1558,50 +1558,121 @@ function TestimonialForm({ onClose }: { onClose: () => void }) {
   );
 }
 
-/* ─────────── FAQ ─────────── */
+/* ─────────── FAQ & COMPRA PROTEGIDA ─────────── */
 function FaqSection({ whatsappHref }: { whatsappHref: string }) {
   const [open, setOpen] = useState<number | null>(0);
   const items = [
     {
-      q: "¿Cómo es el envío?",
-      a: "Realizamos envíos a toda la Argentina a través de transportes de confianza. El costo depende del destino y la cantidad de cubiertas. Coordinamos el envío por WhatsApp una vez confirmada tu compra. La venta es 100% online con despacho directo a domicilio o transporte. No contamos con local de atención al público ni punto de retiro presencial.",
+      q: "¿Cómo protege Mercado Pago mi compra en Le Radial?",
+      a: "Al abonar a través de Mercado Pago, tu operación está 100% resguardada por su Programa Oficial de Protección al Comprador. Esto significa que la plataforma actúa como garante de la transacción: si el producto no llegara a destino o difiriera de la medida y modelo acordado, podés iniciar un reclamo directamente desde tu aplicación de Mercado Pago y obtener el reintegro de tu dinero. Comprás con la misma seguridad y tranquilidad que en las plataformas más grandes del país.",
     },
     {
-      q: "¿Tienen garantía?",
-      a: "Sí. Todas nuestras cubiertas son 100% nuevas y cuentan con la garantía oficial del fabricante contra defectos de fabricación. Ante cualquier inconveniente, contactanos y te asesoramos con el proceso.",
+      q: "¿El sitio cuenta con candado de seguridad SSL y es seguro ingresar mis datos?",
+      a: "Sí, absolutamente. Todo nuestro sitio web opera bajo protocolo HTTPS con Certificado SSL activo (el candado de seguridad que ves en la barra de tu navegador), lo que garantiza que todos tus datos viajan con encriptación de 256 bits de punta a punta. Además, los pagos se procesan en los servidores seguros y blindados de Mercado Pago y las redes bancarias oficiales. En Le Radial jamás almacenamos números de tarjeta de crédito, débito ni claves bancarias.",
     },
     {
-      q: "¿Qué formas de pago aceptan?",
-      a: "Aceptamos transferencia bancaria y tarjeta de crédito/débito directamente al confirmar el pedido. Los datos aparecen al finalizar la compra.",
+      q: "¿Qué medios de pago seguros y con respaldo puedo utilizar?",
+      a: "Podés elegir entre múltiples métodos con protección ante fraudes o errores:\n• Mercado Pago (dinero en cuenta): Pago inmediato con soporte y mediación directa desde la app.\n• Tarjetas de crédito y débito: Posibilidad de pagar en cuotas fijas, con respaldo de tu banco emisor y derecho a contracargo.\n• Tarjetas virtuales: Podés generar una tarjeta digital temporal o de uso único desde la app de tu banco (Galicia, Santander, BBVA, Mercado Pago, etc.) para pagar online sin exponer los números de tu plástico físico.\n• Transferencia bancaria directa: Con comprobante oficial y seguimiento de pedido en tiempo real.",
     },
     {
-      q: "¿Cómo sé qué medida es la mía?",
-      a: "Mirá el flanco lateral de tu cubierta actual. Ahí encontrás una secuencia como 175/70R14: el primer número es el ancho, el segundo el alto y el último el aro. Usá el buscador por medida para encontrar tu cubierta rápido.",
+      q: "¿Cómo es el envío y qué respaldo tengo si se demora o no llega?",
+      a: "Realizamos envíos a toda la Argentina a través de transportes y empresas de encomienda de primera línea. Apenas se despachan tus cubiertas, te enviamos por WhatsApp el número de guía y remito para el seguimiento en tiempo real. En el caso eventual de cualquier demora o inconveniente con la empresa transportista, contás tanto con nuestro soporte personalizado por WhatsApp para resolverlo o gestionar el reenvío, como con el respaldo del reclamo en Mercado Pago.",
+    },
+    {
+      q: "¿Tienen garantía oficial de fábrica y factura?",
+      a: "Sí. Todas nuestras cubiertas son 100% nuevas de fábrica y cuentan con garantía oficial de cada fabricante contra defectos de fabricación. Emitimos la factura correspondiente y te brindamos asesoramiento técnico ante cualquier consulta.",
+    },
+    {
+      q: "¿Cómo sé qué medida exacta lleva mi vehículo?",
+      a: "Podés verificar el flanco lateral de tu neumático actual (por ejemplo: 235/75R15 o 205/55R16) o fijarte en la etiqueta que se encuentra en el parante de la puerta del conductor. Luego ponés esa medida en nuestro buscador de Le Radial y el sistema te ordenará todas las marcas disponibles desde la más económica hasta la más alta para que elijas la mejor opción.",
     },
   ];
 
   return (
     <section id="faq" className="bg-background py-16">
-      <div className="container mx-auto max-w-3xl px-4">
+      <div className="container mx-auto max-w-4xl px-4">
         <div className="mb-8 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-primary">Ayuda</p>
+          <p className="text-xs font-bold uppercase tracking-[0.3em] text-primary">Ayuda y Seguridad</p>
           <h2 className="mt-1 text-2xl font-black text-secondary md:text-3xl">Preguntas frecuentes</h2>
+          <p className="mt-2 text-sm text-muted-foreground max-w-xl mx-auto">
+            Comprá con total confianza. Tu dinero y tus datos cuentan con protección integral en cada pedido.
+          </p>
         </div>
+
+        {/* Banner destacado: Compra protegida con Mercado Pago & Conexión SSL */}
+        <div className="mb-10 overflow-hidden rounded-3xl border border-blue-200/80 bg-gradient-to-br from-blue-50/90 via-white to-sky-50/70 p-6 sm:p-8 shadow-sm">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-blue-100 pb-6 mb-6">
+            <div className="flex items-center gap-4">
+              <div className="grid h-13 w-13 sm:h-14 sm:w-14 shrink-0 place-items-center rounded-2xl bg-[#009EE3] text-white shadow-md shadow-blue-500/20">
+                <ShieldCheck className="h-7 w-7 sm:h-8 sm:w-8" />
+              </div>
+              <div>
+                <span className="inline-block rounded-full bg-blue-100 px-3 py-0.5 text-[11px] font-black uppercase tracking-wider text-[#009EE3]">
+                  Respaldo Oficial
+                </span>
+                <h3 className="mt-1 text-xl sm:text-2xl font-black text-neutral-900 tracking-tight">
+                  Tu compra 100% protegida con Mercado Pago
+                </h3>
+                <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">
+                  Protegemos tu dinero de principio a fin ante cualquier eventualidad.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 text-xs font-bold text-emerald-700 shrink-0">
+              <Lock className="h-3.5 w-3.5 text-emerald-600" />
+              Conexión SSL Cifrada (HTTPS)
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="rounded-2xl bg-white p-4 border border-blue-100 shadow-xs">
+              <div className="flex items-center gap-2 font-bold text-sm text-neutral-900 mb-1.5">
+                <CheckCircle2 className="h-4 w-4 text-[#009EE3] shrink-0" />
+                Protección al Comprador
+              </div>
+              <p className="text-xs text-neutral-600 leading-relaxed">
+                Mercado Pago resguarda tu pago. Si el producto no llega o difiere de lo acordado, tu dinero te es devuelto.
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-white p-4 border border-blue-100 shadow-xs">
+              <div className="flex items-center gap-2 font-bold text-sm text-neutral-900 mb-1.5">
+                <Lock className="h-4 w-4 text-emerald-600 shrink-0" />
+                Datos Privados y Cifrados
+              </div>
+              <p className="text-xs text-neutral-600 leading-relaxed">
+                Certificado SSL activo. Nunca guardamos números de tarjeta; las transacciones se realizan en servidores oficiales seguros.
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-white p-4 border border-blue-100 shadow-xs">
+              <div className="flex items-center gap-2 font-bold text-sm text-neutral-900 mb-1.5">
+                <Truck className="h-4 w-4 text-amber-600 shrink-0" />
+                Seguimiento de Envío
+              </div>
+              <p className="text-xs text-neutral-600 leading-relaxed">
+                Despachamos con transportes de confianza y te enviamos el número de guía para rastrear tu pedido hasta tu puerta.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Acordeón de preguntas */}
         <div className="space-y-3">
           {items.map((it, i) => {
             const isOpen = open === i;
             return (
-              <div key={i} className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+              <div key={i} className="overflow-hidden rounded-2xl border bg-card shadow-sm transition hover:border-neutral-300">
                 <button
                   onClick={() => setOpen(isOpen ? null : i)}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
                   aria-expanded={isOpen}
                 >
                   <span className="text-sm font-bold text-secondary md:text-base">{it.q}</span>
-                  <ChevronDown className={`h-5 w-5 shrink-0 text-primary transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                  <ChevronDown className={`h-5 w-5 shrink-0 text-primary transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
                 </button>
                 {isOpen && (
-                  <div className="border-t bg-muted/40 px-5 py-4 text-sm leading-relaxed text-muted-foreground">
+                  <div className="border-t bg-muted/40 px-5 py-4 text-sm leading-relaxed text-muted-foreground whitespace-pre-line">
                     {it.a}
                   </div>
                 )}
@@ -1609,10 +1680,11 @@ function FaqSection({ whatsappHref }: { whatsappHref: string }) {
             );
           })}
         </div>
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-          ¿Tenés otra pregunta?{" "}
+
+        <p className="mt-8 text-center text-sm text-muted-foreground">
+          ¿Tenés otra duda o querés consultar stock por WhatsApp?{" "}
           <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="font-bold text-primary hover:underline">
-            Escribinos por WhatsApp
+            Chatear con un asesor
           </a>
         </p>
       </div>
