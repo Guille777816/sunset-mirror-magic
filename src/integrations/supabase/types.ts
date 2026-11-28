@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      sorteo_participantes: {
+        Row: {
+          created_at: string
+          dni: string
+          email: string | null
+          id: string
+          medida_neumatico: string | null
+          nombre_completo: string
+          ticket_number: number
+          tipo_vehiculo: string
+          usuario_redes: string | null
+          vehiculo_modelo: string
+          whatsapp: string
+        }
+        Insert: {
+          created_at?: string
+          dni: string
+          email?: string | null
+          id?: string
+          medida_neumatico?: string | null
+          nombre_completo: string
+          ticket_number?: number
+          tipo_vehiculo: string
+          usuario_redes?: string | null
+          vehiculo_modelo: string
+          whatsapp: string
+        }
+        Update: {
+          created_at?: string
+          dni?: string
+          email?: string | null
+          id?: string
+          medida_neumatico?: string | null
+          nombre_completo?: string
+          ticket_number?: number
+          tipo_vehiculo?: string
+          usuario_redes?: string | null
+          vehiculo_modelo?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
       banners: {
         Row: {
           created_at: string

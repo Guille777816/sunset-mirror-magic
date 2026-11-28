@@ -533,6 +533,21 @@ function Index() {
         </div>
       </div>
 
+      {/* Top Banner Sorteo Navideño */}
+      <div className="bg-gradient-to-r from-red-600 via-red-700 to-amber-600 text-white text-xs py-2 px-4 shadow-inner">
+        <div className="container mx-auto flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 font-medium">
+            <span className="font-bold bg-white/20 px-2 py-0.5 rounded text-[10px] tracking-wider uppercase">🎄 Sorteo 23/12</span>
+            <span>¡Sorteamos <strong>4 Neumáticos XBRI Ecology</strong> a elección para tu Sedán o SUV por Lotería Nacional!</span>
+          </div>
+          <Link
+            to="/sorteo"
+            className="shrink-0 bg-white text-red-700 hover:bg-amber-100 font-extrabold px-3 py-1 rounded-full text-xs shadow transition-all duration-200"
+          >
+            Obtener mi número gratis →
+          </Link>
+        </div>
+      </div>
 
       {/* Header */}
       <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
