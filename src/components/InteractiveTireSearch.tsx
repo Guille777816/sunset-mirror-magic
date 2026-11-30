@@ -14,7 +14,7 @@ const DEFAULT_PASSENGER_WIDTHS = [
   "145", "155", "165", "170", "175", "185", "195", "205", "215", "225", "235", "245", "255", "265", "275", "285", "295", "305", "315"
 ];
 const DEFAULT_COMMERCIAL_WIDTHS = [
-  "7.50", "8.25", "9.00", "10.00", "11.00", "11L", "12.00", "12.5L", "14.9", "16.9", "18.4", "23.1", "295", "315", "385"
+  "7.50", "8.25", "9.00", "10.00", "10.5", "11.00", "11L", "11.2", "12.00", "12.4", "12.5", "12.5L", "13.6", "14.9", "16.9", "18.4", "23.1", "295", "315", "385"
 ];
 const DEFAULT_ASPECTS = [
   "25", "30", "35", "40", "45", "50", "55", "60", "65", "70", "75", "80", "85"
@@ -84,9 +84,11 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
         return;
       }
 
-      const m2 = s.match(/([0-9]{2}(?:\.[0-9]{1,2})?)\s*(?:X|\/)\s*([0-9]{1,2}(?:\.[0-9]{1,2})?)\s*(?:R|-|\s)?\s*([0-9]{2}(?:\.[0-9])?)/i);
+      const m2 = s.match(/([0-9]{1,2}(?:\.[0-9]{1,2})?)\s*(?:X|\/)\s*([0-9]{1,2}(?:\.[0-9]{1,2})?)\s*(?:R|-|\s)?\s*([0-9]{2}(?:\.[0-9])?)/i);
       if (m2) {
-        list.push({ w: m2[1], h: m2[2], r: m2[3], isCommercial: false });
+        const isAgroOrComm = p.category === "agricolas" || p.category === "industriales" || p.category === "camiones" || (p.categories && (p.categories.includes("agricolas") || p.categories.includes("industriales") || p.categories.includes("camiones")));
+        const isCommercial = isAgroOrComm || parseFloat(m2[1]) <= 20;
+        list.push({ w: m2[1], h: m2[2], r: m2[3], isCommercial: !!isCommercial });
         return;
       }
 
@@ -154,27 +156,34 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
     return arr.length > 0 ? arr : DEFAULT_RIMS;
   }, [parsedTires, selectedWidth, selectedAspect]);
 
-  // Detección automática si el usuario escribe una medida completa (ej: 205/55R16 o 205 55 16)
+  // Detección automática si el usuario escribe una medida completa (ej: 205/55R16, 10.5 x 16, 11L 15)
   const detectedFullMeasure = useMemo(() => {
-    if (!trayFilterQuery || trayFilterQuery.trim().length < 5) return null;
-    const clean = trayFilterQuery.trim();
-    const mMet = clean.match(/(\d{3})\s*(?:[\/\-\s]+)\s*(\d{2})\s*(?:Z?R|\-|\s)?\s*(\d{2})\b/i);
-    if (mMet) {
-      return { width: mMet[1], aspect: mMet[2], rim: mMet[3] };
+    if (!trayFilterQuery || trayFilterQuery.trim().length < 4) return null;
+    let clean = trayFilterQuery.trim();
+    clean = clean.replace(/(\d+),(\d+)/g, "$1.$2");
+
+    // Medidas de 3 partes métricas/decimales (ej: 205/55R16, 205 55 16, 10.5/65-16, 31x10.50R15)
+    const m3Part = clean.match(/^(\d{1,3}(?:\.\d+)?)\s*(?:[\/\-xX\s]+)\s*(\d{1,2}(?:\.[0-9]+)?)\s*(?:Z?R\s*|[\/\-xX\s]+)\s*(\d{1,2}(?:\.[0-9])?)\b/i);
+    if (m3Part) {
+      return { width: m3Part[1], aspect: m3Part[2], rim: m3Part[3] };
     }
-    const mImp = clean.match(/(\d{1,2}(?:\.\d+)?)\s*[xX\s]\s*(\d{1,2}(?:\.\d+)?)\s*(?:[xXR\-\s]*)\s*(\d{1,2})\b/i);
-    if (mImp) {
-      return { width: mImp[1], aspect: mImp[2], rim: mImp[3] };
-    }
-    // Detección de medidas agrícolas de implemento (ej: 11L 15L, 11L 15, 11L-15, 11L-15SL, 12.5L-15)
-    const mAgroFull = clean.match(/(\d{1,2}(?:\.\d+)?L)\s*(?:[\/\-\s]*)\s*(\d{1,2})(?:[SL|TL|L|\s]*)$/i);
+
+    // Detección de medidas agrícolas de implemento con L (ej: 11L 15L, 11L 15, 11L-15, 11L-15SL, 12.5L-15)
+    const mAgroFull = clean.match(/^(\d{1,2}(?:\.\d+)?L)\s*(?:[\/\-\sx]*)\s*(\d{1,2})(?:[SL|TL|L|\s]*)$/i);
     if (mAgroFull) {
       return { width: mAgroFull[1].toUpperCase(), aspect: "STD", rim: mAgroFull[2] };
     }
-    const mAgroFull2 = clean.match(/(\d{1,2}L)[\s\-]*(\d{1,2})L?/i);
+    const mAgroFull2 = clean.match(/^(\d{1,2}L)[\s\-]*(\d{1,2})L?$/i);
     if (mAgroFull2) {
       return { width: mAgroFull2[1].toUpperCase(), aspect: "STD", rim: mAgroFull2[2] };
     }
+
+    // Detección de medidas de 2 partes (ej: 10.5 x 16, 10.5x16, 10.5-16, 10.5 16, 14.9-28, 18.4-34, 12.4-24)
+    const m2Part = clean.match(/^(\d{1,2}(?:\.\d+)?L?)\s*(?:[xX\/\-\s]+)\s*(\d{1,2}(?:\.[0-9])?)\s*(?:SL|TL|L)?$/i);
+    if (m2Part) {
+      return { width: m2Part[1].toUpperCase(), aspect: "STD", rim: m2Part[2] };
+    }
+
     return null;
   }, [trayFilterQuery]);
 
@@ -592,13 +601,15 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
               <Search className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400" />
             </div>
 
-            {/* Acceso directo si escribió una medida completa (ej: 205/55R16) */}
+            {/* Acceso directo si escribió una medida completa (ej: 205/55R16, 10.5 x 16) */}
             {detectedFullMeasure && (
               <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl flex items-center justify-between">
                 <div>
                   <span className="text-xs text-neutral-600">Medida detectada: </span>
                   <span className="text-sm font-black text-neutral-900">
-                    {detectedFullMeasure.width}/{detectedFullMeasure.aspect} R{detectedFullMeasure.rim}
+                    {detectedFullMeasure.width}
+                    {detectedFullMeasure.aspect && detectedFullMeasure.aspect !== "STD" ? `/${detectedFullMeasure.aspect}` : ""}{" "}
+                    R{detectedFullMeasure.rim}
                   </span>
                 </div>
                 <button
@@ -708,6 +719,19 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2 max-h-[240px] overflow-y-auto pr-1">
+                  {selectedWidth && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedAspect("STD");
+                        setTrayFilterQuery("");
+                        setOpenStep("rim");
+                      }}
+                      className="rounded-lg px-3.5 py-1.5 text-xs font-bold transition bg-neutral-200 text-neutral-800 hover:bg-[#E3151A] hover:text-white"
+                    >
+                      Cualquier perfil / STD
+                    </button>
+                  )}
                   {availableAspects
                     .filter((h) => !trayFilterQuery || h.includes(trayFilterQuery))
                     .map((h) => (

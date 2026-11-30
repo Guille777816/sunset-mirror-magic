@@ -146,8 +146,8 @@ export function SunsetStoreView({
       if (p.brand) brands.add(p.brand.trim());
 
       const s = cleanTireSize(p.size);
-      // Match 185/70R13, 265/70 R16, 295/80R22.5, 245/30ZR20
-      const m = s.match(/([0-9]{3})\s*(?:\/|\s*-\s*)([0-9]{2}(?:\.[0-9]+)?)\s*(?:Z?R|\-|\s)?\s*([0-9]{2}(?:\.[0-9])?)/i);
+      // Match 185/70R13, 265/70 R16, 295/80R22.5, 245/30ZR20, 10.5/65-16, 10.5/80-18, 31x10.50R15
+      const m = s.match(/([0-9]{1,3}(?:\.[0-9]+)?)\s*(?:\/|x|\s*-\s*)\s*([0-9]{1,2}(?:\.[0-9]+)?)\s*(?:Z?R|\-|\s|x)\s*([0-9]{1,2}(?:\.[0-9]+)?)/i);
       if (m) {
         widths.add(m[1]);
         aspects.add(m[2]);
@@ -225,22 +225,28 @@ export function SunsetStoreView({
         return false;
       }
 
-      // 4. Text search (Soporte inteligente para 11L 15L, stopwords y múltiples términos)
+      // 4. Text search (Soporte inteligente para 10.5 x 16, 11L 15L, stopwords y múltiples términos)
       if (textSearch.trim()) {
         const STOP_WORDS = new Set([
           "cubierta", "cubiertas", "neumatico", "neumaticos", "goma", "gomas",
-          "de", "para", "en", "el", "la", "los", "las", "un", "una"
+          "de", "para", "en", "el", "la", "los", "las", "un", "una",
+          "x", "r"
         ]);
         let q = textSearch.toLowerCase().trim();
+        // Reemplazar coma decimal por punto (ej: 10,5 -> 10.5)
+        q = q.replace(/(\d+),(\d+)/g, "$1.$2");
+        // Normalizar 10.5 x 16 o 10.5x16 -> 10.5 16
+        q = q.replace(/(\d+(?:\.\d+)?)\s*[xX]\s*(\d+(?:\.\d+)?)/g, "$1 $2");
         // Normalizar expresiones típicas de clientes como 11L 15L o 11L-15
         q = q.replace(/(\d+l)\s*(\d+)l\b/gi, "$1 $2");
         q = q.replace(/(\d+l)(\d{2})\b/gi, "$1 $2");
-        const tokens = q.split(/[\s\-/\.]+/).filter((t) => t && !STOP_WORDS.has(t));
+        // Split por espacios, guiones, barras pero preservando números con punto decimal
+        const tokens = q.split(/[\s\-/,;]+/).filter((t) => t && !STOP_WORDS.has(t));
 
         if (tokens.length > 0) {
           const catsList = getProductCategories(p);
           const hay = `${p.brand} ${p.model} ${p.size} ${p.category} ${catsList.join(" ")}`.toLowerCase();
-          const hayClean = hay.replace(/[\s\-/\.]+/g, " ");
+          const hayClean = hay.replace(/[\s\-/xX,;]+/g, " ");
 
           const matches = tokens.every((t) => {
             if (/^\d+l$/i.test(t) && !["11l", "12l", "10l", "14l", "16l", "19l", "21l", "30l"].includes(t)) {

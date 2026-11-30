@@ -57,8 +57,8 @@ export function AllSizesBrowser({ products, onSelectSize, selectedSize }: AllSiz
     (products || []).forEach((p) => {
       const s = cleanTireSize(p.size);
       if (!s) return;
-      // Extract rim like R16, R17.5, R22.5
-      const rimMatch = s.match(/R\s*([0-9]+(?:\.[0-9]+)?)/i);
+      // Extract rim like R16, R17.5, R22.5 or -16, -28, -15
+      const rimMatch = s.match(/(?:R|-|\s)([0-9]{2}(?:\.[0-9]+)?)(?:[a-zA-Z\s]*)$/i) || s.match(/R\s*([0-9]+(?:\.[0-9]+)?)/i);
       const rim = rimMatch ? rimMatch[1] : "Otras";
       if (!map.has(rim)) map.set(rim, new Set<string>());
       map.get(rim)!.add(s.replace(/([0-9]+)\/([0-9]+)R([0-9]+(?:\.[0-9]+)?)/i, "$1/$2 R$3"));

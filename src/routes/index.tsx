@@ -230,7 +230,7 @@ const widths = [
   "Todos",
   "145","155","165","175","185","195","205","215","225","235","245","255","265","275","285","295","305","315","320","385","400","405","460","600","650","850",
   "05.00","06.00","06.50","07.00","07.50","08.25","08.30","09.00","09.50",
-  "10.00","10.5/80","11.00","11L","12.00","12.4","12.5L","12.5/80","13.00","13.6","14.00","14.9","15.5",
+  "10.00","10.5","10.5/80","11.00","11L","12.00","12.4","12.5","12.5L","12.5/80","13.00","13.6","14.00","14.9","15.5",
   "16.70","16.90","17.5","18.4","19.5","20.5","20.8","21.00","23.1","23.5","24.5",
   "27","28.00","30.5","31.00","32.00","33.00","35.00",
 ];
@@ -287,31 +287,42 @@ function parseMeasureDetails(raw?: string | null): { w?: string; h?: string; r?:
     s = decodeURIComponent(s);
   } catch {}
   s = s.replace(/%2f/gi, "/").replace(/%20/g, " ").trim();
-  // Imperial: 31x10.50xr15, 31x10.50r15, 33x12.50R15
-  const mImp = s.match(/(\d{1,2}(?:\.\d+)?)\s*[xX\s]\s*(\d{1,2}(?:\.\d+)?)\s*(?:[xXR\-\s]*)\s*(\d{1,2})\b/i);
-  if (mImp) {
-    return { w: mImp[1], h: mImp[2], r: mImp[3] };
+  s = s.replace(/(\d+),(\d+)/g, "$1.$2");
+
+  // 3-part Imperial / decimal / metric: 31x10.50xr15, 31x10.50r15, 33x12.50R15, 10.5/65R16, 10.5/65-16
+  const m3Part = s.match(/^(\d{1,3}(?:\.\d+)?)\s*(?:[\/\-xX\s]+)\s*(\d{1,2}(?:\.[0-9]+)?)\s*(?:Z?R\s*|[\/\-xX\s]+)\s*(\d{1,2}(?:\.[0-9])?)\b/i);
+  if (m3Part) {
+    return { w: m3Part[1], h: m3Part[2], r: m3Part[3] };
   }
+
   // Metric: 205/55R16, 205-55r16, 185 60 15, 245/30ZR20, 235/75R15
   const mMet = s.match(/(\d{3})\s*(?:[\/\-\s]+)\s*(\d{2}(?:\.\d+)?)\s*(?:Z?R|\-|\s)?\s*(\d{2}(?:\.[0-9])?)\b/i);
   if (mMet) {
     return { w: mMet[1], h: mMet[2], r: mMet[3] };
   }
+
   // Implement / Agro: 11L-15, 11L 15, 11L 15L, 11L15, 11L-15SL, 12.5L-15
   const mAgro = s.match(/(\d{1,2}(?:\.\d+)?L)\s*(?:[\/\-\sx]*)\s*(\d{1,2})(?:SL|TL|L)?\b/i);
   if (mAgro) {
     return { w: mAgro[1].toUpperCase(), h: "STD", r: mAgro[2] };
   }
+
+  // 2-part measures: 10.5 x 16, 10.5x16, 10.5-16, 10.5 16, 14.9-28, 18.4-34, 12.4-24, 7.50-16
+  const m2Part = s.match(/^(\d{1,2}(?:\.\d+)?)\s*(?:[\/\-xX\s]+)\s*(\d{1,2}(?:\.[0-9])?)\b/i);
+  if (m2Part) {
+    return { w: m2Part[1], h: "STD", r: m2Part[2] };
+  }
+
   return {};
 }
 
 function formatMeasureSlug(w?: string, h?: string, r?: string): string {
   if (!w || w === "Todos") return "";
   const cleanW = w.trim();
-  const cleanH = h && h !== "Todos" ? h.trim() : "";
+  const cleanH = h && h !== "Todos" && h !== "STD" ? h.trim() : "";
   const cleanR = r && r !== "Todos" ? r.trim() : "";
   if (cleanW.includes(".") || (cleanH && cleanH.includes("."))) {
-    return `${cleanW}x${cleanH || "0"}${cleanR ? `r${cleanR}` : ""}`.toLowerCase();
+    return `${cleanW}x${cleanH || cleanR}${cleanH && cleanR ? `r${cleanR}` : ""}`.toLowerCase();
   }
   return `${cleanW}${cleanH ? `-${cleanH}` : ""}${cleanR ? `r${cleanR}` : ""}`.toLowerCase();
 }
@@ -324,7 +335,7 @@ function syncUrl(category: string | null, w?: string, h?: string, r?: string) {
   }
   if (w && w !== "Todos") {
     const cleanW = w.trim();
-    const cleanH = h && h !== "Todos" ? h.trim() : "";
+    const cleanH = h && h !== "Todos" && h !== "STD" ? h.trim() : "";
     const cleanR = r && r !== "Todos" ? r.trim() : "";
     const measureStr = `${cleanW}${cleanH ? `/${cleanH}` : ""}${cleanR ? `R${cleanR}` : ""}`;
     params.set("medida", measureStr);
