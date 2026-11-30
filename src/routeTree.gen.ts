@@ -11,20 +11,20 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AgricolasRouteImport } from './routes/agricolas'
+import { Route as AutosRouteImport } from './routes/autos'
+import { Route as CamionesRouteImport } from './routes/camiones'
+import { Route as CamionetasRouteImport } from './routes/camionetas'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PoliticaDevolucionesRouteImport } from './routes/politica-devoluciones'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ProductoSlugRouteImport } from './routes/producto.$slug'
-import { Route as CategoriaCategoryRouteImport } from './routes/categoria.$category'
-import { Route as AutosRouteImport } from './routes/autos'
-import { Route as CamionetasRouteImport } from './routes/camionetas'
+import { Route as SorteoRouteImport } from './routes/sorteo'
 import { Route as SuvRouteImport } from './routes/suv'
-import { Route as CamionesRouteImport } from './routes/camiones'
-import { Route as AgricolasRouteImport } from './routes/agricolas'
+import { Route as CategoriaCategoryRouteImport } from './routes/categoria.$category'
 import { Route as MedidaMedidaRouteImport } from './routes/medida.$medida'
+import { Route as ProductoSlugRouteImport } from './routes/producto.$slug'
 import { Route as ApiPublicCatalogoRouteImport } from './routes/api/public/catalogo'
 import { Route as ApiPublicMpWebhookRouteImport } from './routes/api/public/mp-webhook'
-import { Route as SorteoRouteImport } from './routes/sorteo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,6 +34,26 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgricolasRoute = AgricolasRouteImport.update({
+  id: '/agricolas',
+  path: '/agricolas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AutosRoute = AutosRouteImport.update({
+  id: '/autos',
+  path: '/autos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CamionesRoute = CamionesRouteImport.update({
+  id: '/camiones',
+  path: '/camiones',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CamionetasRoute = CamionetasRouteImport.update({
+  id: '/camionetas',
+  path: '/camionetas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -51,24 +71,9 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ProductoSlugRoute = ProductoSlugRouteImport.update({
-  id: '/producto/$slug',
-  path: '/producto/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CategoriaCategoryRoute = CategoriaCategoryRouteImport.update({
-  id: '/categoria/$category',
-  path: '/categoria/$category',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AutosRoute = AutosRouteImport.update({
-  id: '/autos',
-  path: '/autos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CamionetasRoute = CamionetasRouteImport.update({
-  id: '/camionetas',
-  path: '/camionetas',
+const SorteoRoute = SorteoRouteImport.update({
+  id: '/sorteo',
+  path: '/sorteo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SuvRoute = SuvRouteImport.update({
@@ -76,19 +81,19 @@ const SuvRoute = SuvRouteImport.update({
   path: '/suv',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CamionesRoute = CamionesRouteImport.update({
-  id: '/camiones',
-  path: '/camiones',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AgricolasRoute = AgricolasRouteImport.update({
-  id: '/agricolas',
-  path: '/agricolas',
+const CategoriaCategoryRoute = CategoriaCategoryRouteImport.update({
+  id: '/categoria/$category',
+  path: '/categoria/$category',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MedidaMedidaRoute = MedidaMedidaRouteImport.update({
   id: '/medida/$medida',
   path: '/medida/$medida',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductoSlugRoute = ProductoSlugRouteImport.update({
+  id: '/producto/$slug',
+  path: '/producto/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicCatalogoRoute = ApiPublicCatalogoRouteImport.update({
@@ -101,99 +106,136 @@ const ApiPublicMpWebhookRoute = ApiPublicMpWebhookRouteImport.update({
   path: '/api/public/mp-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SorteoRoute = SorteoRouteImport.update({
-  id: '/sorteo',
-  path: '/sorteo',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/agricolas': typeof AgricolasRoute
+  '/autos': typeof AutosRoute
+  '/camiones': typeof CamionesRoute
+  '/camionetas': typeof CamionetasRoute
   '/login': typeof LoginRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/producto/$slug': typeof ProductoSlugRoute
+  '/sorteo': typeof SorteoRoute
+  '/suv': typeof SuvRoute
   '/categoria/$category': typeof CategoriaCategoryRoute
+  '/medida/$medida': typeof MedidaMedidaRoute
+  '/producto/$slug': typeof ProductoSlugRoute
   '/api/public/catalogo': typeof ApiPublicCatalogoRoute
   '/api/public/mp-webhook': typeof ApiPublicMpWebhookRoute
-  '/sorteo': typeof SorteoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/agricolas': typeof AgricolasRoute
+  '/autos': typeof AutosRoute
+  '/camiones': typeof CamionesRoute
+  '/camionetas': typeof CamionetasRoute
   '/login': typeof LoginRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/producto/$slug': typeof ProductoSlugRoute
+  '/sorteo': typeof SorteoRoute
+  '/suv': typeof SuvRoute
   '/categoria/$category': typeof CategoriaCategoryRoute
+  '/medida/$medida': typeof MedidaMedidaRoute
+  '/producto/$slug': typeof ProductoSlugRoute
   '/api/public/catalogo': typeof ApiPublicCatalogoRoute
   '/api/public/mp-webhook': typeof ApiPublicMpWebhookRoute
-  '/sorteo': typeof SorteoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/agricolas': typeof AgricolasRoute
+  '/autos': typeof AutosRoute
+  '/camiones': typeof CamionesRoute
+  '/camionetas': typeof CamionetasRoute
   '/login': typeof LoginRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/producto/$slug': typeof ProductoSlugRoute
+  '/sorteo': typeof SorteoRoute
+  '/suv': typeof SuvRoute
   '/categoria/$category': typeof CategoriaCategoryRoute
+  '/medida/$medida': typeof MedidaMedidaRoute
+  '/producto/$slug': typeof ProductoSlugRoute
   '/api/public/catalogo': typeof ApiPublicCatalogoRoute
   '/api/public/mp-webhook': typeof ApiPublicMpWebhookRoute
-  '/sorteo': typeof SorteoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/admin'
+    | '/agricolas'
+    | '/autos'
+    | '/camiones'
+    | '/camionetas'
     | '/login'
     | '/politica-devoluciones'
     | '/sitemap.xml'
-    | '/producto/$slug'
+    | '/sorteo'
+    | '/suv'
     | '/categoria/$category'
+    | '/medida/$medida'
+    | '/producto/$slug'
     | '/api/public/catalogo'
     | '/api/public/mp-webhook'
-    | '/sorteo'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
+    | '/agricolas'
+    | '/autos'
+    | '/camiones'
+    | '/camionetas'
     | '/login'
     | '/politica-devoluciones'
     | '/sitemap.xml'
-    | '/producto/$slug'
+    | '/sorteo'
+    | '/suv'
     | '/categoria/$category'
+    | '/medida/$medida'
+    | '/producto/$slug'
     | '/api/public/catalogo'
     | '/api/public/mp-webhook'
-    | '/sorteo'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/agricolas'
+    | '/autos'
+    | '/camiones'
+    | '/camionetas'
     | '/login'
     | '/politica-devoluciones'
     | '/sitemap.xml'
-    | '/producto/$slug'
+    | '/sorteo'
+    | '/suv'
     | '/categoria/$category'
+    | '/medida/$medida'
+    | '/producto/$slug'
     | '/api/public/catalogo'
     | '/api/public/mp-webhook'
-    | '/sorteo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AgricolasRoute: typeof AgricolasRoute
+  AutosRoute: typeof AutosRoute
+  CamionesRoute: typeof CamionesRoute
+  CamionetasRoute: typeof CamionetasRoute
   LoginRoute: typeof LoginRoute
   PoliticaDevolucionesRoute: typeof PoliticaDevolucionesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  ProductoSlugRoute: typeof ProductoSlugRoute
+  SorteoRoute: typeof SorteoRoute
+  SuvRoute: typeof SuvRoute
   CategoriaCategoryRoute: typeof CategoriaCategoryRoute
+  MedidaMedidaRoute: typeof MedidaMedidaRoute
+  ProductoSlugRoute: typeof ProductoSlugRoute
   ApiPublicCatalogoRoute: typeof ApiPublicCatalogoRoute
   ApiPublicMpWebhookRoute: typeof ApiPublicMpWebhookRoute
-  SorteoRoute: typeof SorteoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -210,6 +252,34 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agricolas': {
+      id: '/agricolas'
+      path: '/agricolas'
+      fullPath: '/agricolas'
+      preLoaderRoute: typeof AgricolasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/autos': {
+      id: '/autos'
+      path: '/autos'
+      fullPath: '/autos'
+      preLoaderRoute: typeof AutosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/camiones': {
+      id: '/camiones'
+      path: '/camiones'
+      fullPath: '/camiones'
+      preLoaderRoute: typeof CamionesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/camionetas': {
+      id: '/camionetas'
+      path: '/camionetas'
+      fullPath: '/camionetas'
+      preLoaderRoute: typeof CamionetasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -233,32 +303,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/producto/$slug': {
-      id: '/producto/$slug'
-      path: '/producto/$slug'
-      fullPath: '/producto/$slug'
-      preLoaderRoute: typeof ProductoSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/categoria/$category': {
-      id: '/categoria/$category'
-      path: '/categoria/$category'
-      fullPath: '/categoria/$category'
-      preLoaderRoute: typeof CategoriaCategoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/autos': {
-      id: '/autos'
-      path: '/autos'
-      fullPath: '/autos'
-      preLoaderRoute: typeof AutosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/camionetas': {
-      id: '/camionetas'
-      path: '/camionetas'
-      fullPath: '/camionetas'
-      preLoaderRoute: typeof CamionetasRouteImport
+    '/sorteo': {
+      id: '/sorteo'
+      path: '/sorteo'
+      fullPath: '/sorteo'
+      preLoaderRoute: typeof SorteoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/suv': {
@@ -268,18 +317,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SuvRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/camiones': {
-      id: '/camiones'
-      path: '/camiones'
-      fullPath: '/camiones'
-      preLoaderRoute: typeof CamionesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/agricolas': {
-      id: '/agricolas'
-      path: '/agricolas'
-      fullPath: '/agricolas'
-      preLoaderRoute: typeof AgricolasRouteImport
+    '/categoria/$category': {
+      id: '/categoria/$category'
+      path: '/categoria/$category'
+      fullPath: '/categoria/$category'
+      preLoaderRoute: typeof CategoriaCategoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/medida/$medida': {
@@ -287,6 +329,13 @@ declare module '@tanstack/react-router' {
       path: '/medida/$medida'
       fullPath: '/medida/$medida'
       preLoaderRoute: typeof MedidaMedidaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/producto/$slug': {
+      id: '/producto/$slug'
+      path: '/producto/$slug'
+      fullPath: '/producto/$slug'
+      preLoaderRoute: typeof ProductoSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/catalogo': {
@@ -303,33 +352,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMpWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sorteo': {
-      id: '/sorteo'
-      path: '/sorteo'
-      fullPath: '/sorteo'
-      preLoaderRoute: typeof SorteoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AgricolasRoute: AgricolasRoute,
+  AutosRoute: AutosRoute,
+  CamionesRoute: CamionesRoute,
+  CamionetasRoute: CamionetasRoute,
   LoginRoute: LoginRoute,
   PoliticaDevolucionesRoute: PoliticaDevolucionesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  ProductoSlugRoute: ProductoSlugRoute,
-  CategoriaCategoryRoute: CategoriaCategoryRoute,
-  AutosRoute: AutosRoute,
-  CamionetasRoute: CamionetasRoute,
+  SorteoRoute: SorteoRoute,
   SuvRoute: SuvRoute,
-  CamionesRoute: CamionesRoute,
-  AgricolasRoute: AgricolasRoute,
+  CategoriaCategoryRoute: CategoriaCategoryRoute,
   MedidaMedidaRoute: MedidaMedidaRoute,
+  ProductoSlugRoute: ProductoSlugRoute,
   ApiPublicCatalogoRoute: ApiPublicCatalogoRoute,
   ApiPublicMpWebhookRoute: ApiPublicMpWebhookRoute,
-  SorteoRoute: SorteoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

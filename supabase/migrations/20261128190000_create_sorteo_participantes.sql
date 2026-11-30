@@ -31,6 +31,14 @@ FOR SELECT
 TO anon, authenticated 
 USING (true);
 
+DROP POLICY IF EXISTS "Permitir eliminacion y gestion en admin" ON public.sorteo_participantes;
+CREATE POLICY "Permitir eliminacion y gestion en admin" 
+ON public.sorteo_participantes 
+FOR ALL 
+TO anon, authenticated 
+USING (true) 
+WITH CHECK (true);
+
 -- Comentarios explicativos
 COMMENT ON TABLE public.sorteo_participantes IS 'Participantes registrados en el sorteo de 4 neumáticos XBRI Ecology de Le Radial';
 COMMENT ON COLUMN public.sorteo_participantes.ticket_number IS 'Número correlativo asignado para jugar con la Lotería Nacional';
