@@ -10,6 +10,7 @@ import tireCar from "@/assets/tire-car.jpg";
 import tireSuv from "@/assets/tire-suv.jpg";
 import tireTruck from "@/assets/tire-truck.jpg";
 import tireAgro from "@/assets/tire-agro.jpg";
+import tireMoto from "@/assets/tire-moto.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { listPublicProducts } from "@/lib/products.functions";
 import { getSettings, parseBranches } from "@/lib/settings.functions";
@@ -154,10 +155,11 @@ const CATEGORY_CONFIG = [
   { slug: "camiones",     label: "Camiones",     img: tireTruck },
   { slug: "agricolas",    label: "Agrícolas",    img: tireAgro },
   { slug: "industriales", label: "Industriales", img: tireTruck },
+  { slug: "motos",        label: "Motos",        img: tireMoto },
 ];
 
 const categoryImg: Record<string, string> = {
-  autos: tireCar, camionetas: tireSuv, suv: tireSuv, camiones: tireTruck, agricolas: tireAgro, industriales: tireTruck,
+  autos: tireCar, camionetas: tireSuv, suv: tireSuv, camiones: tireTruck, agricolas: tireAgro, industriales: tireTruck, motos: tireMoto,
 };
 
 const NORMALIZE_CAT: Record<string, string> = {
@@ -178,7 +180,10 @@ const NORMALIZE_CAT: Record<string, string> = {
   vial: "industriales",
   construccion: "industriales",
   mineria: "industriales",
+  moto: "motos",
   motos: "motos",
+  motocicleta: "motos",
+  motocicletas: "motos",
   bateria: "baterias",
   baterias: "baterias",
   lona: "lonas",
@@ -189,14 +194,30 @@ const NORMALIZE_CAT: Record<string, string> = {
   lubricantes: "aceites",
 };
 
+const MOTO_KEYWORDS = [
+  "starcross", "scorcher", "road 6", "pilot road", "commander",
+  "anakee", "ac 10", "city grip", "bib mouse", "bib mousse", "reggae", "tourance"
+];
+
+function isMotoItem(p: any): boolean {
+  const m = String(p?.model || "").toLowerCase();
+  const b = String(p?.brand || "").toLowerCase();
+  return MOTO_KEYWORDS.some((kw) => m.includes(kw)) || (b.includes("michelin") && m.includes("tracker"));
+}
+
 // Un producto puede pertenecer a varias categorías (columna `categories`).
 export function productCategories(p: any): string[] {
+  if (isMotoItem(p)) return ["motos"];
   const list = Array.isArray(p?.categories) ? p.categories.filter(Boolean) : [];
   const raw = list.length ? list : (p?.category ? [p.category] : []);
-  return raw.map((c: any) => {
+  const res = raw.map((c: any) => {
     const s = String(c).toLowerCase().trim();
     return NORMALIZE_CAT[s] || s;
   });
+  if (p?.size && (p.size.toUpperCase().includes("11L") || p.size.toUpperCase().includes("12.5L"))) {
+    if (!res.includes("agricolas")) res.push("agricolas");
+  }
+  return res;
 }
 function inCategory(p: any, slug: string): boolean {
   return productCategories(p).includes(slug);
@@ -209,7 +230,7 @@ const widths = [
   "Todos",
   "145","155","165","175","185","195","205","215","225","235","245","255","265","275","285","295","305","315","320","385","400","405","460","600","650","850",
   "05.00","06.00","06.50","07.00","07.50","08.25","08.30","09.00","09.50",
-  "10.00","10.5/80","11.00","12.4","12.5/80","13.00","13.6","14.00","14.9","15.5",
+  "10.00","10.5/80","11.00","11L","12.00","12.4","12.5L","12.5/80","13.00","13.6","14.00","14.9","15.5",
   "16.70","16.90","17.5","18.4","19.5","20.5","20.8","21.00","23.1","23.5","24.5",
   "27","28.00","30.5","31.00","32.00","33.00","35.00",
 ];
@@ -227,6 +248,7 @@ const VALID_NAV_CATEGORIES = new Set([
   "camiones",
   "agricolas",
   "industriales",
+  "motos",
   "baterias",
   "lonas",
   "ofertas",
@@ -274,6 +296,11 @@ function parseMeasureDetails(raw?: string | null): { w?: string; h?: string; r?:
   const mMet = s.match(/(\d{3})\s*(?:[\/\-\s]+)\s*(\d{2}(?:\.\d+)?)\s*(?:Z?R|\-|\s)?\s*(\d{2}(?:\.[0-9])?)\b/i);
   if (mMet) {
     return { w: mMet[1], h: mMet[2], r: mMet[3] };
+  }
+  // Implement / Agro: 11L-15, 11L 15, 11L 15L, 11L15, 11L-15SL, 12.5L-15
+  const mAgro = s.match(/(\d{1,2}(?:\.\d+)?L)\s*(?:[\/\-\sx]*)\s*(\d{1,2})(?:SL|TL|L)?\b/i);
+  if (mAgro) {
+    return { w: mAgro[1].toUpperCase(), h: "STD", r: mAgro[2] };
   }
   return {};
 }
@@ -462,13 +489,13 @@ function Index() {
   const whatsappHref = settings?.whatsapp ? `https://wa.me/${settings.whatsapp}` : "https://wa.me/5491123951455";
   const businessHours = settings?.hours || (settings as any)?.business_hours || "Lunes a Viernes de 8:00 a 17:00";
 
-  // Search filter
+  // Search filter (Soporte integral para medidas métricas e implementos 11L, 12.5L, etc.)
   const searchResults = useMemo(() => {
     if (!searchActive) return [];
     const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const norm = (s: string) => String(s || "").replace(/\s+/g, " ").trim();
-    const widthRe = w === "Todos" ? null : new RegExp(`(^|\\s|LT)${esc(w)}(?=[\\s/\\-x])`, "i");
-    const heightRe = h === "Todos" ? null : new RegExp(`(?:/|x)\\s*${esc(h)}(?=\\s*[R\\-\\s])`, "i");
+    const widthRe = w === "Todos" ? null : new RegExp(`(^|[\\s/\\-x]|LT)${esc(w)}(?=[\\s/\\-x]|$)`, "i");
+    const heightRe = (h === "Todos" || h === "STD" || !h) ? null : new RegExp(`(?:/|x)\\s*${esc(h)}(?=\\s*[R\\-\\s])`, "i");
     const rimStripped = r.replace(/^0+(?=\d)/, "");
     const rimRe = r === "Todos" ? null : new RegExp(`(R|-|\\s)${esc(rimStripped)}(?![0-9.])`, "i");
     return products.filter((p) => {
@@ -495,6 +522,8 @@ function Index() {
   const camionetas = useMemo(() => products.filter((p) => inCategory(p, "camionetas")), [products]);
   const suv = useMemo(() => products.filter((p) => inCategory(p, "suv")), [products]);
   const camiones = useMemo(() => products.filter((p) => inCategory(p, "camiones")), [products]);
+  const agricolas = useMemo(() => products.filter((p) => inCategory(p, "agricolas")), [products]);
+  const motos = useMemo(() => products.filter((p) => inCategory(p, "motos")), [products]);
 
   // Handle nav category click
   function handleCategoryNav(slug: string) {

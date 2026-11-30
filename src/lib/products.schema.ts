@@ -7,6 +7,7 @@ export const CATEGORY_VALUES = [
   "camiones",
   "agricolas",
   "industriales",
+  "motos",
   "baterias",
   "lonas",
   "aceites",

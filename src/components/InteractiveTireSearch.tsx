@@ -14,7 +14,7 @@ const DEFAULT_PASSENGER_WIDTHS = [
   "145", "155", "165", "170", "175", "185", "195", "205", "215", "225", "235", "245", "255", "265", "275", "285", "295", "305", "315"
 ];
 const DEFAULT_COMMERCIAL_WIDTHS = [
-  "7.50", "8.25", "9.00", "10.00", "11.00", "12.00", "295", "315", "385"
+  "7.50", "8.25", "9.00", "10.00", "11.00", "11L", "12.00", "12.5L", "14.9", "16.9", "18.4", "23.1", "295", "315", "385"
 ];
 const DEFAULT_ASPECTS = [
   "25", "30", "35", "40", "45", "50", "55", "60", "65", "70", "75", "80", "85"
@@ -95,6 +95,20 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
         list.push({ w: m3[1], h: "STD", r: m3[2], isCommercial: true });
         return;
       }
+
+      // Medidas agrícolas de implemento (ej: 11L-15, 11L 15, 11L-15SL, 12.5L-15)
+      const mAgroL = s.match(/([0-9]{1,2}(?:\.[0-9]+)?L)\s*(?:-|x|\/|\s)\s*([0-9]{1,2}(?:\.[0-9]+)?)(?:SL|TL)?/i);
+      if (mAgroL) {
+        list.push({ w: mAgroL[1].toUpperCase(), h: "STD", r: mAgroL[2], isCommercial: true });
+        return;
+      }
+
+      // Medidas agrícolas tradicionales (ej: 14.9-28, 18.4-34, 23.1-26, 12.4-24)
+      const mAgroStd = s.match(/([0-9]{1,2}(?:\.[0-9]+)?)\s*(?:-|\/)\s*([0-9]{1,2}(?:\.[0-9]+)?)/i);
+      if (mAgroStd && parseFloat(mAgroStd[2]) >= 12) {
+        list.push({ w: mAgroStd[1], h: "STD", r: mAgroStd[2], isCommercial: true });
+        return;
+      }
     });
     return list;
   }, [products]);
@@ -152,6 +166,15 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
     if (mImp) {
       return { width: mImp[1], aspect: mImp[2], rim: mImp[3] };
     }
+    // Detección de medidas agrícolas de implemento (ej: 11L 15L, 11L 15, 11L-15, 11L-15SL, 12.5L-15)
+    const mAgroFull = clean.match(/(\d{1,2}(?:\.\d+)?L)\s*(?:[\/\-\s]*)\s*(\d{1,2})(?:[SL|TL|L|\s]*)$/i);
+    if (mAgroFull) {
+      return { width: mAgroFull[1].toUpperCase(), aspect: "STD", rim: mAgroFull[2] };
+    }
+    const mAgroFull2 = clean.match(/(\d{1,2}L)[\s\-]*(\d{1,2})L?/i);
+    if (mAgroFull2) {
+      return { width: mAgroFull2[1].toUpperCase(), aspect: "STD", rim: mAgroFull2[2] };
+    }
     return null;
   }, [trayFilterQuery]);
 
@@ -171,11 +194,11 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
       if (!q) return;
 
       if (openStep === "width") {
-        const matches = [...passengerWidths, ...commercialWidths].filter((w) => w.includes(q));
+        const matches = [...passengerWidths, ...commercialWidths].filter((w) => w.toUpperCase().includes(q.toUpperCase()));
         if (matches.length > 0) {
           handleSelectWidth(matches[0]);
-        } else if (/^\d{2,3}(?:\.\d+)?$/.test(q)) {
-          handleSelectWidth(q);
+        } else if (/^\d{1,3}(?:\.\d+)?L?$/i.test(q)) {
+          handleSelectWidth(q.toUpperCase());
         }
       } else if (openStep === "aspect") {
         const matches = availableAspects.filter((h) => h.includes(q));
@@ -201,9 +224,16 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
     setSelectedAspect("");
     setSelectedRim("");
     setTrayFilterQuery("");
-    setTimeout(() => {
-      setOpenStep("aspect");
-    }, 120);
+    // Si es una medida agrícola de implemento con sufijo 'L' (ej: 11L, 12.5L), no lleva perfil -> saltar directo al Aro
+    if (w.toUpperCase().endsWith("L")) {
+      setTimeout(() => {
+        setOpenStep("rim");
+      }, 120);
+    } else {
+      setTimeout(() => {
+        setOpenStep("aspect");
+      }, 120);
+    }
   };
 
   const handleSelectAspect = (h: string) => {
@@ -219,9 +249,10 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
     setSelectedRim(r);
     setOpenStep(null);
     setTrayFilterQuery("");
+    const isAgroL = selectedWidth && selectedWidth.toUpperCase().endsWith("L");
     onSearch({
       width: selectedWidth || undefined,
-      aspect: selectedAspect || undefined,
+      aspect: isAgroL ? "STD" : (selectedAspect || undefined),
       rim: r || undefined,
     });
   };

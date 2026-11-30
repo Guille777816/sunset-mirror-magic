@@ -38,11 +38,33 @@ export const listPublicProducts = createServerFn({ method: "GET" }).handler(asyn
     const { data, error } = await (Promise.race([queryPromise, timeoutPromise]) as any);
     if (error) throw new Error(error.message);
 
-    const mapped = (data ?? []).map((p: any) => ({
-      ...p,
-      image_url: p.image_url && p.image_url.startsWith("data:") && p.image_url.length > 350000 ? null : p.image_url,
-      vehicle_image_url: p.vehicle_image_url && p.vehicle_image_url.startsWith("data:") && p.vehicle_image_url.length > 350000 ? null : p.vehicle_image_url,
-    }));
+    const MOTO_KEYWORDS = [
+      "starcross", "scorcher", "road 6", "pilot road", "commander",
+      "anakee", "ac 10", "city grip", "bib mouse", "bib mousse", "reggae", "tourance"
+    ];
+
+    const mapped = (data ?? []).map((p: any) => {
+      let cat = p.category;
+      let cats = Array.isArray(p.categories) ? [...p.categories] : (p.category ? [p.category] : []);
+      const mLow = String(p.model || "").toLowerCase();
+      const bLow = String(p.brand || "").toLowerCase();
+      const isMoto = MOTO_KEYWORDS.some((kw) => mLow.includes(kw)) || (bLow.includes("michelin") && mLow.includes("tracker"));
+
+      if (isMoto) {
+        cat = "motos";
+        cats = ["motos"];
+      } else if (p.size && (p.size.toUpperCase().includes("11L") || p.size.toUpperCase().includes("12.5L"))) {
+        if (!cats.includes("agricolas")) cats.push("agricolas");
+      }
+
+      return {
+        ...p,
+        category: cat,
+        categories: cats,
+        image_url: p.image_url && p.image_url.startsWith("data:") && p.image_url.length > 350000 ? null : p.image_url,
+        vehicle_image_url: p.vehicle_image_url && p.vehicle_image_url.startsWith("data:") && p.vehicle_image_url.length > 350000 ? null : p.vehicle_image_url,
+      };
+    });
 
     cachedPublicProducts = mapped;
     cachedPublicProductsTime = Date.now();

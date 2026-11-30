@@ -16,6 +16,7 @@ import { Route as AutosRouteImport } from './routes/autos'
 import { Route as CamionesRouteImport } from './routes/camiones'
 import { Route as CamionetasRouteImport } from './routes/camionetas'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MotosRouteImport } from './routes/motos'
 import { Route as PoliticaDevolucionesRouteImport } from './routes/politica-devoluciones'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SorteoRouteImport } from './routes/sorteo'
@@ -59,6 +60,11 @@ const CamionetasRoute = CamionetasRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MotosRoute = MotosRouteImport.update({
+  id: '/motos',
+  path: '/motos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PoliticaDevolucionesRoute = PoliticaDevolucionesRouteImport.update({
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/camiones': typeof CamionesRoute
   '/camionetas': typeof CamionetasRoute
   '/login': typeof LoginRoute
+  '/motos': typeof MotosRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sorteo': typeof SorteoRoute
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/camiones': typeof CamionesRoute
   '/camionetas': typeof CamionetasRoute
   '/login': typeof LoginRoute
+  '/motos': typeof MotosRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sorteo': typeof SorteoRoute
@@ -152,6 +160,7 @@ export interface FileRoutesById {
   '/camiones': typeof CamionesRoute
   '/camionetas': typeof CamionetasRoute
   '/login': typeof LoginRoute
+  '/motos': typeof MotosRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sorteo': typeof SorteoRoute
@@ -172,6 +181,7 @@ export interface FileRouteTypes {
     | '/camiones'
     | '/camionetas'
     | '/login'
+    | '/motos'
     | '/politica-devoluciones'
     | '/sitemap.xml'
     | '/sorteo'
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/camiones'
     | '/camionetas'
     | '/login'
+    | '/motos'
     | '/politica-devoluciones'
     | '/sitemap.xml'
     | '/sorteo'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/camiones'
     | '/camionetas'
     | '/login'
+    | '/motos'
     | '/politica-devoluciones'
     | '/sitemap.xml'
     | '/sorteo'
@@ -227,6 +239,7 @@ export interface RootRouteChildren {
   CamionesRoute: typeof CamionesRoute
   CamionetasRoute: typeof CamionetasRoute
   LoginRoute: typeof LoginRoute
+  MotosRoute: typeof MotosRoute
   PoliticaDevolucionesRoute: typeof PoliticaDevolucionesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SorteoRoute: typeof SorteoRoute
@@ -287,6 +300,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/motos': {
+      id: '/motos'
+      path: '/motos'
+      fullPath: '/motos'
+      preLoaderRoute: typeof MotosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/politica-devoluciones': {
@@ -363,6 +383,7 @@ const rootRouteChildren: RootRouteChildren = {
   CamionesRoute: CamionesRoute,
   CamionetasRoute: CamionetasRoute,
   LoginRoute: LoginRoute,
+  MotosRoute: MotosRoute,
   PoliticaDevolucionesRoute: PoliticaDevolucionesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SorteoRoute: SorteoRoute,

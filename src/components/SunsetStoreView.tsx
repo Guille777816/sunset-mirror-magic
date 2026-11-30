@@ -35,6 +35,7 @@ const CATEGORY_NAMES: Record<string, string> = {
   camiones: "Camiones",
   agricolas: "Agrícolas",
   industriales: "Industriales",
+  motos: "Motos",
 };
 
 const NORMALIZE_CAT: Record<string, string> = {
@@ -55,7 +56,10 @@ const NORMALIZE_CAT: Record<string, string> = {
   vial: "industriales",
   construccion: "industriales",
   mineria: "industriales",
+  moto: "motos",
   motos: "motos",
+  motocicleta: "motos",
+  motocicletas: "motos",
   bateria: "baterias",
   baterias: "baterias",
   lona: "lonas",
@@ -66,13 +70,29 @@ const NORMALIZE_CAT: Record<string, string> = {
   lubricantes: "aceites",
 };
 
+const MOTO_KEYWORDS = [
+  "starcross", "scorcher", "road 6", "pilot road", "commander",
+  "anakee", "ac 10", "city grip", "bib mouse", "bib mousse", "reggae", "tourance"
+];
+
+function isMotoItem(p: any): boolean {
+  const m = String(p?.model || "").toLowerCase();
+  const b = String(p?.brand || "").toLowerCase();
+  return MOTO_KEYWORDS.some((kw) => m.includes(kw)) || (b.includes("michelin") && m.includes("tracker"));
+}
+
 function getProductCategories(p: any): string[] {
+  if (isMotoItem(p)) return ["motos"];
   const list = Array.isArray(p?.categories) ? p.categories.filter(Boolean) : [];
   const raw = list.length ? list : (p?.category ? [p.category] : []);
-  return raw.map((c: any) => {
+  const res = raw.map((c: any) => {
     const s = String(c).toLowerCase().trim();
     return NORMALIZE_CAT[s] || s;
   });
+  if (p?.size && (p.size.toUpperCase().includes("11L") || p.size.toUpperCase().includes("12.5L"))) {
+    if (!res.includes("agricolas")) res.push("agricolas");
+  }
+  return res;
 }
 
 export function SunsetStoreView({
@@ -132,11 +152,24 @@ export function SunsetStoreView({
         widths.add(m[1]);
         aspects.add(m[2]);
         rims.add(m[3]);
+      } else {
+        // Implement and agro sizing (ej: 11L-15, 11L 15, 12.5L-15, 14.9-28)
+        const mAgroL = s.match(/([0-9]{1,2}(?:\.[0-9]+)?L)\s*(?:-|x|\/|\s)\s*([0-9]{1,2}(?:\.[0-9]+)?)/i);
+        if (mAgroL) {
+          widths.add(mAgroL[1].toUpperCase());
+          rims.add(mAgroL[2]);
+        } else {
+          const mAgroStd = s.match(/([0-9]{1,2}(?:\.[0-9]+)?)\s*(?:-|\/)\s*([0-9]{1,2}(?:\.[0-9]+)?)/i);
+          if (mAgroStd && parseFloat(mAgroStd[2]) >= 12) {
+            widths.add(mAgroStd[1]);
+            rims.add(mAgroStd[2]);
+          }
+        }
       }
     });
 
     return {
-      availableWidths: Array.from(widths).sort((a, b) => parseInt(a) - parseInt(b)),
+      availableWidths: Array.from(widths).sort((a, b) => parseFloat(a) - parseFloat(b)),
       availableAspects: Array.from(aspects).sort((a, b) => parseInt(a) - parseInt(b)),
       availableRims: Array.from(rims).sort((a, b) => parseFloat(a) - parseFloat(b)),
       availableBrands: Array.from(brands).sort(),
@@ -171,8 +204,14 @@ export function SunsetStoreView({
 
       // 2. Measure filters
       const sizeStr = cleanTireSize(p.size).toLowerCase();
-      if (filterWidth && !sizeStr.includes(filterWidth.toLowerCase())) return false;
-      if (filterAspect && !sizeStr.includes(filterAspect.toLowerCase())) return false;
+      if (filterWidth) {
+        const fw = filterWidth.toLowerCase().trim();
+        const wRegex = new RegExp(`(^|[\\s/\\-x])(?:LT)?${fw.replace(/([.*+?^${}()|[\]\\])/g, "\\$1")}(?=[\\s/\\-x]|$)`, "i");
+        if (!wRegex.test(sizeStr) && !sizeStr.includes(fw)) return false;
+      }
+      if (filterAspect && filterAspect !== "STD") {
+        if (!sizeStr.includes(filterAspect.toLowerCase())) return false;
+      }
       if (filterRim) {
         const rimNorm = filterRim.replace(/^r/i, "").trim();
         const rimPattern = new RegExp(`(?:r|\\-|\\s)${rimNorm}(?![0-9.])`, "i");
@@ -186,11 +225,32 @@ export function SunsetStoreView({
         return false;
       }
 
-      // 4. Text search
+      // 4. Text search (Soporte inteligente para 11L 15L, stopwords y múltiples términos)
       if (textSearch.trim()) {
-        const q = textSearch.toLowerCase();
-        const hay = `${p.brand} ${p.model} ${p.size} ${p.category}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+        const STOP_WORDS = new Set([
+          "cubierta", "cubiertas", "neumatico", "neumaticos", "goma", "gomas",
+          "de", "para", "en", "el", "la", "los", "las", "un", "una"
+        ]);
+        let q = textSearch.toLowerCase().trim();
+        // Normalizar expresiones típicas de clientes como 11L 15L o 11L-15
+        q = q.replace(/(\d+l)\s*(\d+)l\b/gi, "$1 $2");
+        q = q.replace(/(\d+l)(\d{2})\b/gi, "$1 $2");
+        const tokens = q.split(/[\s\-/\.]+/).filter((t) => t && !STOP_WORDS.has(t));
+
+        if (tokens.length > 0) {
+          const catsList = getProductCategories(p);
+          const hay = `${p.brand} ${p.model} ${p.size} ${p.category} ${catsList.join(" ")}`.toLowerCase();
+          const hayClean = hay.replace(/[\s\-/\.]+/g, " ");
+
+          const matches = tokens.every((t) => {
+            if (/^\d+l$/i.test(t) && !["11l", "12l", "10l", "14l", "16l", "19l", "21l", "30l"].includes(t)) {
+              const num = t.slice(0, -1);
+              return hayClean.includes(num) || hayClean.includes(t);
+            }
+            return hayClean.includes(t);
+          });
+          if (!matches) return false;
+        }
       }
 
       // 5. Max price

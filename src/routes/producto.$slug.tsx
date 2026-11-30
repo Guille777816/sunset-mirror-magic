@@ -15,6 +15,7 @@ import tireCar from "@/assets/tire-car.jpg";
 import tireSuv from "@/assets/tire-suv.jpg";
 import tireTruck from "@/assets/tire-truck.jpg";
 import tireAgro from "@/assets/tire-agro.jpg";
+import tireMoto from "@/assets/tire-moto.jpg";
 import { cleanTireSize } from "@/lib/utils";
 
 function cleanSlugCandidate(raw: string): string {
@@ -266,6 +267,7 @@ function buildFichaBriefDescription(p?: ProductMetaInput | null): string {
     camiones: "camiones",
     agricolas: "agrícolas",
     industriales: "industriales",
+    motos: "motos",
   };
   const cat = catMap[catRaw.toLowerCase()] || catRaw.toLowerCase();
 
@@ -299,6 +301,7 @@ function buildProductMetaDescription(p?: ProductMetaInput | null): string {
     camiones: "camiones",
     agricolas: "agrícolas",
     industriales: "industriales",
+    motos: "motos",
   };
   const catText = catMap[catRaw.toLowerCase()] || catRaw.toLowerCase();
   const forCat = catText ? ` para ${catText}` : "";
@@ -329,6 +332,7 @@ const categoryImg: Record<string, string> = {
   camiones: tireTruck,
   agricolas: tireAgro,
   industriales: tireTruck,
+  motos: tireMoto,
 };
 
 export const Route = createFileRoute("/producto/$slug")({
