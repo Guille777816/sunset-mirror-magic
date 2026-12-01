@@ -4,16 +4,29 @@ import { requireSupabaseAuth } from "@/lib/supabase-auth-middleware";
 import { supabase } from "@/integrations/supabase/client";
 import { productIdSchema, productSchema } from "@/lib/products.schema";
 import { assertAdmin } from "@/lib/products.server";
+import {
+  resolveProductListImages,
+  type SiblingImageLookup,
+} from "@/lib/product-image-resolver";
 
 // Cache en memoria a nivel de Worker/Servidor para evitar consultas pesadas repetidas
 // de 7.800+ productos a Supabase en cada visita (elimina tiempos de 4-8s y timeouts 500)
 let cachedPublicProducts: any[] | null = null;
 let cachedPublicProductsTime = 0;
+let cachedSiblingImageLookup: SiblingImageLookup | null = null;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutos de caché en memoria del servidor
+
+export function getCachedSiblingImageLookup(): SiblingImageLookup | null {
+  if (cachedSiblingImageLookup && Date.now() - cachedPublicProductsTime < CACHE_TTL_MS) {
+    return cachedSiblingImageLookup;
+  }
+  return null;
+}
 
 export function invalidatePublicProductsCache() {
   cachedPublicProducts = null;
   cachedPublicProductsTime = 0;
+  cachedSiblingImageLookup = null;
 }
 
 export const listPublicProducts = createServerFn({ method: "GET" }).handler(async () => {
@@ -61,14 +74,15 @@ export const listPublicProducts = createServerFn({ method: "GET" }).handler(asyn
         ...p,
         category: cat,
         categories: cats,
-        image_url: p.image_url && p.image_url.startsWith("data:") && p.image_url.length > 350000 ? null : p.image_url,
-        vehicle_image_url: p.vehicle_image_url && p.vehicle_image_url.startsWith("data:") && p.vehicle_image_url.length > 350000 ? null : p.vehicle_image_url,
       };
     });
 
-    cachedPublicProducts = mapped;
+    const { products: resolvedProducts, lookup } = resolveProductListImages(mapped);
+
+    cachedPublicProducts = resolvedProducts;
     cachedPublicProductsTime = Date.now();
-    return mapped;
+    cachedSiblingImageLookup = lookup;
+    return resolvedProducts;
   } catch (err) {
     console.error("[listPublicProducts] Error fetching from Supabase:", err);
     // Resiliencia crítica: si la base de datos se satura o demora, devolvemos la última caché disponible

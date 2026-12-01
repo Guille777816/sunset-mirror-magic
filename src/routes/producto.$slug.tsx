@@ -17,6 +17,12 @@ import tireTruck from "@/assets/tire-truck.jpg";
 import tireAgro from "@/assets/tire-agro.jpg";
 import tireMoto from "@/assets/tire-moto.jpg";
 import { cleanTireSize } from "@/lib/utils";
+import {
+  buildSiblingImageLookup,
+  resolveDirectProductImage,
+  resolveProductImageWithLookup,
+} from "@/lib/product-image-resolver";
+import { getCachedSiblingImageLookup } from "@/lib/products.functions";
 
 function cleanSlugCandidate(raw: string): string {
   let s = (raw || "").toLowerCase().trim();
@@ -39,6 +45,33 @@ function cleanSlugCandidate(raw: string): string {
   return s.replace(/^-|-$/g, "");
 }
 
+async function hydrateResolvedProductImage(product: any) {
+  if (!product) return null;
+  const cachedLookup = getCachedSiblingImageLookup();
+  let resolved = resolveProductImageWithLookup(product, cachedLookup);
+
+  if (!resolved && !cachedLookup && product.brand) {
+    const { data: siblings } = await supabase
+      .from("products")
+      .select("brand,model,image_url")
+      .ilike("brand", String(product.brand).trim())
+      .eq("is_active", true)
+      .not("image_url", "is", null)
+      .limit(400);
+    if (siblings && siblings.length > 0) {
+      const localLookup = buildSiblingImageLookup(siblings);
+      resolved = resolveProductImageWithLookup(product, localLookup);
+    } else {
+      resolved = resolveDirectProductImage(product);
+    }
+  }
+
+  return {
+    ...product,
+    image_url: resolved,
+  };
+}
+
 export const getProductBySlug = createServerFn({ method: "GET" })
   .inputValidator((i: unknown) => z.object({ slug: z.string().min(1) }).parse(i))
   .handler(async ({ data }) => {
@@ -52,7 +85,7 @@ export const getProductBySlug = createServerFn({ method: "GET" })
       .eq("is_active", true)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    if (p) return p;
+    if (p) return hydrateResolvedProductImage(p);
 
     // 2. Normalized match (recovering from old urls or cleaned urls)
     const cleaned = cleanSlugCandidate(raw);
@@ -63,7 +96,7 @@ export const getProductBySlug = createServerFn({ method: "GET" })
         .eq("slug", cleaned)
         .eq("is_active", true)
         .maybeSingle();
-      if (pClean) return pClean;
+      if (pClean) return hydrateResolvedProductImage(pClean);
     }
 
     // 3. Partial / ilike match
@@ -75,7 +108,7 @@ export const getProductBySlug = createServerFn({ method: "GET" })
         .eq("is_active", true)
         .limit(1)
         .maybeSingle();
-      if (pLike) return pLike;
+      if (pLike) return hydrateResolvedProductImage(pLike);
     }
 
     return null;

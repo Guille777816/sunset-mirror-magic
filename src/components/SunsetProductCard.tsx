@@ -130,6 +130,7 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
               alt={`${p.brand} ${p.model} ${p.size}`}
               loading={eager ? "eager" : "lazy"}
               decoding="async"
+              referrerPolicy="no-referrer"
               className="max-h-full max-w-full object-contain drop-shadow transition-transform duration-300 group-hover/flip:scale-105"
               onError={(e) => {
                 const el = e.currentTarget;

@@ -35,7 +35,7 @@ const SALES_POOL: (Omit<SaleNotification, "timeAgo" | "qty"> & { defaultQty?: nu
     model: "Primacy 5",
     size: "205/55 R16",
     slug: "michelin-primacy-5-205-55-r16-94v-xl",
-    image_url: "https://cdn.shopify.com/s/files/1/0780/9535/1865/files/neumatico-michelin-primacy-4_f0122e20-3023-455b-8874-cefcdd7bf9b4.jpg?v=1790925375",
+    image_url: "https://cdn.shopify.com/s/files/1/0780/9535/1865/files/neumatico-michelin-primacy-5-01.webp?v=1790922985",
   },
   {
     customer: "Logística Pampeana",
@@ -84,7 +84,7 @@ const SALES_POOL: (Omit<SaleNotification, "timeAgo" | "qty"> & { defaultQty?: nu
     model: "EfficientGrip",
     size: "195/65 R15",
     slug: "goodyear-efficientgrip-195-65-r15-91h",
-    image_url: "https://cdn.shopify.com/s/files/1/0780/9535/1865/files/neumatico-goodyear-efficientgrip-performance_e3ea0185-520e-4dd1-8769-cf56a93cb3aa.jpg?v=1790925370",
+    image_url: "https://cdn.shopify.com/s/files/1/0780/9535/1865/files/neumatico-goodyear-efficientgrip-suv-01.webp?v=1790923208",
   },
   {
     customer: "Flota Transporte Aconcagua",
@@ -104,7 +104,7 @@ const SALES_POOL: (Omit<SaleNotification, "timeAgo" | "qty"> & { defaultQty?: nu
     model: "Kinergy ST",
     size: "175/65 R14",
     slug: "hankook-hankook-kinergy-st-175-65-r14-82t",
-    image_url: "https://cdn.shopify.com/s/files/1/0780/9535/1865/files/neumatico-hankook-kinergy-st-h735_c0b991da-10eb-4b2a-a9a3-958863fbe567.jpg?v=1790925376",
+    image_url: "https://cdn.shopify.com/s/files/1/0780/9535/1865/files/neumatico-hankook-kinergy-eco2-01.webp?v=1790923172",
   },
   {
     customer: "Agroservicios del Sur",
@@ -133,7 +133,7 @@ const SALES_POOL: (Omit<SaleNotification, "timeAgo" | "qty"> & { defaultQty?: nu
     model: "Destination A/T",
     size: "235/75 R15",
     slug: "nasser-firestone-destination-a-t-2-235-75r16-106s",
-    image_url: "https://cdn.shopify.com/s/files/1/0780/9535/1865/files/neumatico-firestone-destination-a-t_adfe8952-4fe3-488b-a25e-aa782e21b714.jpg?v=1790925372",
+    image_url: "/images/products/nasser-firestone-destination-le2-225-60r17-99t.webp",
   },
 ];
 
@@ -235,6 +235,7 @@ export function LiveSalesNotification() {
             src={current.image_url}
             alt={`${current.brand} ${current.model}`}
             loading="lazy"
+            referrerPolicy="no-referrer"
             className="w-full h-full object-contain"
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = "/images/featured/fastway.webp";
