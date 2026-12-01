@@ -48,27 +48,38 @@ function cleanSlugCandidate(raw: string): string {
 async function hydrateResolvedProductImage(product: any) {
   if (!product) return null;
   const cachedLookup = getCachedSiblingImageLookup();
-  let resolved = resolveProductImageWithLookup(product, cachedLookup);
+  if (cachedLookup) {
+    return {
+      ...product,
+      image_url: resolveProductImageWithLookup(product, cachedLookup),
+    };
+  }
 
-  if (!resolved && !cachedLookup && product.brand) {
+  const direct = resolveDirectProductImage(product);
+  if (direct) {
+    return { ...product, image_url: direct };
+  }
+
+  if (product.brand) {
     const { data: siblings } = await supabase
       .from("products")
-      .select("brand,model,image_url")
+      .select("brand,model,category,categories,image_url")
       .ilike("brand", String(product.brand).trim())
       .eq("is_active", true)
       .not("image_url", "is", null)
       .limit(400);
     if (siblings && siblings.length > 0) {
       const localLookup = buildSiblingImageLookup(siblings);
-      resolved = resolveProductImageWithLookup(product, localLookup);
-    } else {
-      resolved = resolveDirectProductImage(product);
+      return {
+        ...product,
+        image_url: resolveProductImageWithLookup(product, localLookup),
+      };
     }
   }
 
   return {
     ...product,
-    image_url: resolved,
+    image_url: resolveProductImageWithLookup(product, null),
   };
 }
 

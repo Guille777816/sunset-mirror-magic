@@ -12,6 +12,8 @@ export interface ProductImageInput {
   brand?: string | null;
   model?: string | null;
   slug?: string | null;
+  category?: string | null;
+  categories?: string[] | null;
   image_url?: string | null;
   vehicle_image_url?: string | null;
 }
@@ -19,6 +21,9 @@ export interface ProductImageInput {
 export interface SiblingImageLookup {
   exact: Map<string, string>;
   prefix: Map<string, string>;
+  code: Map<string, string>;
+  brandCategory: Map<string, string>;
+  brandAny: Map<string, string>;
 }
 
 export const POSADAS_LOCAL_IMAGE_MAP: Record<string, string> = {
@@ -122,30 +127,150 @@ export function isBrokenOrPlaceholderImageUrl(url?: string | null): boolean {
 }
 
 export function normalizeImageBrand(brand?: string | null): string {
-  const b = String(brand || "").trim().toUpperCase();
+  const b = String(brand || "").trim().toUpperCase().replace(/\s+/g, " ");
   if (!b) return "";
   if (b === "BRIDGSTONE" || b === "BRIDGESTONE") return "BRIDGESTONE";
+  if (b === "GOOD WAY" || b === "GOODWAY") return "GOODWAY";
+  if (b === "STT COOPER" || b === "COOPER") return "COOPER";
   if (b.includes("PIRELLI")) return "PIRELLI";
   return b;
 }
 
-export function normalizeImageModelKey(model?: string | null): string {
-  return String(model || "")
+export function normalizeImageCategory(p: ProductImageInput): string {
+  const first =
+    Array.isArray(p.categories) && p.categories.length > 0 ? p.categories[0] : p.category;
+  const c = String(first || "").trim().toLowerCase();
+  if (c === "auto" || c === "autos" || c === "pasajero") return "autos";
+  if (c === "camioneta" || c === "camionetas" || c === "camioneta-comercial") return "camionetas";
+  if (c === "suv") return "suv";
+  if (c === "camion" || c === "camiones" || c === "pesados" || c === "transporte") return "camiones";
+  if (c === "agricola" || c === "agricolas" || c === "agro") return "agricolas";
+  if (c === "industrial" || c === "industriales" || c === "vial") return "industriales";
+  if (c === "moto" || c === "motos") return "motos";
+  return c || "autos";
+}
+
+function applyModelAliases(raw: string): string {
+  return raw
     .toUpperCase()
+    .replace(/\bSCORPON\b/g, "SCORPION")
+    .replace(/\bSCORP\b/g, "SCORPION")
+    .replace(/\bCRONO\b/g, "CHRONO")
+    .replace(/\bCINTURATO\s*P[\s-]*7\b/g, "CINTURATO P7")
+    .replace(/\bCINTURATO\s*P[\s-]*1\b/g, "CINTURATO P1")
+    .replace(/\bSC6\b/g, "SPORTCONTACT 6")
+    .replace(/\bPCC\b/g, "PREMIUMCONTACT C")
+    .replace(/\bPREMIUMCONTACT[\s-]*C\b/g, "PREMIUMCONTACT C")
+    .replace(/\bMAX\s*0?60\+?\b/g, "SP SPORT MAXX 060")
+    .replace(/\bMAX\s*0?50\+?\b/g, "SP SPORT MAXX 050")
+    .replace(/\bN['’]?\s*BLUE\b/g, "NBLUE")
+    .replace(/\b([A-Z]{2,3})\s*-\s*(\d{1,3})\b/g, "$1$2")
+    .replace(/\b(PT|AT|HP|PS|TA|TM|PD|AG|ZE|HF|CP|SW)\s+(\d{1,3})\b/g, "$1$2");
+}
+
+export function normalizeImageModelKey(model?: string | null): string {
+  return applyModelAliases(String(model || ""))
     .replace(/\b\d{2,3}(?:\.\d+)?[/-]\d{2,3}(?:\.\d+)?\s*Z?R?\s*\d{2}(?:\.\d+)?[A-Z]*\b/g, " ")
     .replace(/\b\d{2,3}(?:\/\d{2,3})?[A-Z]\b/g, " ")
     .replace(/\b\d{1,2}PR\b/g, " ")
     .replace(
-      /\b(?:XL|LT|LTR|SUV|RF|ROF|SSR|MO|MO1|AO|N0|N1|ZPS|ZP|RUNFLAT|RUN|FLAT|TL|TT|RWL|OWL|BSW|SW|FR|MFS|S-I|EV|EVC|VOL|AUDI|VOLVO|BMW|STAR|C|E|B)\b/g,
+      /\b(?:XL|LT|LTR|SUV|RF|ROF|SSR|MO|MO1|AO|N0|N1|ZPS|ZP|RUNFLAT|RUNFLT|RUN|FLAT|TL|TT|RWL|OWL|BSW|SW|FR|MFS|S-I|EV|EVC|VOL|AUDI|VOLVO|BMW|STAR|BRZ|MEX|C|E|B)\b/g,
       " ",
     )
     .replace(/[^A-Z0-9]+/g, " ")
     .trim();
 }
 
+const DISTINCTIVE_MODEL_FAMILIES: ReadonlySet<string> = new Set([
+  "PT3",
+  "PT5",
+  "AT5",
+  "AT25",
+  "AT02",
+  "PS71",
+  "HP91",
+  "TA21",
+  "TM95",
+  "PD22",
+  "CHRONO",
+  "POTENZA",
+  "DUELER",
+  "WRANGLER",
+  "GRABBER",
+  "EAGLE",
+  "PRIMEMAX",
+  "SCORPION",
+  "CINTURATO",
+  "NBLUE",
+  "MTR",
+  "ATR",
+  "MAXX",
+  "SPORTCONTACT",
+  "PREMIUMCONTACT",
+  "ECOCONTACT",
+  "ULTRACONTACT",
+  "PILOT",
+  "PRIMACY",
+  "KINERGY",
+  "ECSTA",
+  "SOLUS",
+  "GRANDTREK",
+  "DESTINATION",
+]);
+
+function extractModelCodes(modelKey: string): string[] {
+  const toks = modelKey.split(" ").filter(Boolean);
+  const codes: string[] = [];
+  for (const t of toks) {
+    if (DISTINCTIVE_MODEL_FAMILIES.has(t)) {
+      codes.push(t);
+    } else if (/^[A-Z]{2,4}\d{1,4}$/.test(t) && !/^\d/.test(t)) {
+      codes.push(t);
+    }
+  }
+  return codes;
+}
+
 function getTwoTokenPrefix(modelKey: string): string {
   const toks = modelKey.split(" ").filter((t) => t.length >= 2);
   return toks.length >= 2 ? `${toks[0]} ${toks[1]}` : "";
+}
+
+export function getCategoryFallbackImage(p: ProductImageInput): string {
+  const modelLow = String(p.model || "").toLowerCase();
+  const cat = normalizeImageCategory(p);
+
+  if (modelLow.includes("cámara") || modelLow.includes("camara")) {
+    return "https://www.gyscubiertas.com.py/userfiles/images/agregados/600/camara-marathon.jpg";
+  }
+  if (cat === "motos" || modelLow.includes("tourance") || modelLow.includes("metzeler")) {
+    return "/images/products/posadas-mt60-delantera-1-5c2876.webp";
+  }
+  if (
+    cat === "agricolas" ||
+    modelLow.includes("tractor") ||
+    modelLow.includes("trator") ||
+    modelLow.includes("implemento")
+  ) {
+    return "https://www.gyscubiertas.com.py/userfiles/images/productos/600/bkt-tr-273-r.jpg";
+  }
+  if (cat === "industriales" || modelLow.includes("otr") || modelLow.includes("industrial")) {
+    return "https://www.gyscubiertas.com.py/userfiles/images/productos/600/bkt-fl-252-r.jpg";
+  }
+  if (cat === "camiones") {
+    return "/images/featured/xcurve.webp";
+  }
+  if (
+    cat === "camionetas" ||
+    cat === "suv" ||
+    modelLow.includes("mud") ||
+    modelLow.includes("m/t") ||
+    modelLow.includes("a/t") ||
+    modelLow.includes("stt")
+  ) {
+    return "/images/featured/brutus.webp";
+  }
+  return "/images/featured/fastway.webp";
 }
 
 export function resolveDirectProductImage(p: ProductImageInput): string | null {
@@ -171,6 +296,15 @@ export function resolveDirectProductImage(p: ProductImageInput): string | null {
       }
     }
   }
+  if (brand === "PIRELLI") {
+    if (/cinturato\s*p[\s-]*7/i.test(model)) return "/images/products/posadas-cinturato-p7-img-1-4e3aef.webp";
+    if (/cinturato\s*p[\s-]*1/i.test(model)) return "/images/products/posadas-cinturato-p1-img-1-3c7c98.webp";
+    if (/scorp[io]*n.*atr/i.test(model)) return "/images/products/posadas-scorpion-atr-img-1-869632.webp";
+    if (/mtr|mud/i.test(model)) return "/images/products/posadas-scorpion-mtr-img-1-c3e7db.webp";
+  }
+  if (model.toLowerCase().includes("cámara") || model.toLowerCase().includes("camara")) {
+    return "https://www.gyscubiertas.com.py/userfiles/images/agregados/600/camara-marathon.jpg";
+  }
 
   return null;
 }
@@ -182,52 +316,90 @@ function pickPreferredImage(current: string | undefined, candidate: string): str
   return score(candidate) > score(current) ? candidate : current;
 }
 
+const PASSENGER_LIGHT_CATS = new Set(["autos", "suv", "camionetas"]);
+
 export function buildSiblingImageLookup(products: ReadonlyArray<ProductImageInput>): SiblingImageLookup {
   const exact = new Map<string, string>();
   const prefix = new Map<string, string>();
+  const code = new Map<string, string>();
+  const brandCategory = new Map<string, string>();
+  const brandAny = new Map<string, string>();
 
   for (const p of products) {
     const resolved = resolveDirectProductImage(p);
     if (!resolved) continue;
     const brand = normalizeImageBrand(p.brand);
     const modelKey = normalizeImageModelKey(p.model);
-    if (!brand || !modelKey) continue;
+    const cat = normalizeImageCategory(p);
+    if (!brand) continue;
 
-    const exactKey = `${brand}::${modelKey}`;
-    exact.set(exactKey, pickPreferredImage(exact.get(exactKey), resolved));
+    if (modelKey) {
+      const exactKey = `${brand}::${modelKey}`;
+      exact.set(exactKey, pickPreferredImage(exact.get(exactKey), resolved));
 
-    const pref = getTwoTokenPrefix(modelKey);
-    if (pref) {
-      const prefKey = `${brand}::${pref}`;
-      prefix.set(prefKey, pickPreferredImage(prefix.get(prefKey), resolved));
+      const pref = getTwoTokenPrefix(modelKey);
+      if (pref) {
+        const prefKey = `${brand}::${pref}`;
+        prefix.set(prefKey, pickPreferredImage(prefix.get(prefKey), resolved));
+      }
+
+      for (const c of extractModelCodes(modelKey)) {
+        const codeKey = `${brand}::${c}`;
+        code.set(codeKey, pickPreferredImage(code.get(codeKey), resolved));
+      }
+    }
+
+    const bcKey = `${brand}::${cat}`;
+    brandCategory.set(bcKey, pickPreferredImage(brandCategory.get(bcKey), resolved));
+
+    if (PASSENGER_LIGHT_CATS.has(cat)) {
+      brandAny.set(brand, pickPreferredImage(brandAny.get(brand), resolved));
     }
   }
 
-  return { exact, prefix };
+  return { exact, prefix, code, brandCategory, brandAny };
 }
 
 export function resolveProductImageWithLookup(
   p: ProductImageInput,
   lookup?: SiblingImageLookup | null,
-): string | null {
+): string {
   const direct = resolveDirectProductImage(p);
   if (direct) return direct;
-  if (!lookup) return null;
 
-  const brand = normalizeImageBrand(p.brand);
-  const modelKey = normalizeImageModelKey(p.model);
-  if (!brand || !modelKey) return null;
+  if (lookup) {
+    const brand = normalizeImageBrand(p.brand);
+    const modelKey = normalizeImageModelKey(p.model);
+    const cat = normalizeImageCategory(p);
 
-  const exactHit = lookup.exact.get(`${brand}::${modelKey}`);
-  if (exactHit) return exactHit;
+    if (brand && modelKey) {
+      const exactHit = lookup.exact.get(`${brand}::${modelKey}`);
+      if (exactHit) return exactHit;
 
-  const pref = getTwoTokenPrefix(modelKey);
-  if (pref) {
-    const prefHit = lookup.prefix.get(`${brand}::${pref}`);
-    if (prefHit) return prefHit;
+      const pref = getTwoTokenPrefix(modelKey);
+      if (pref) {
+        const prefHit = lookup.prefix.get(`${brand}::${pref}`);
+        if (prefHit) return prefHit;
+      }
+
+      for (const c of extractModelCodes(modelKey)) {
+        const codeHit = lookup.code.get(`${brand}::${c}`);
+        if (codeHit) return codeHit;
+      }
+    }
+
+    if (brand) {
+      const bcHit = lookup.brandCategory.get(`${brand}::${cat}`);
+      if (bcHit) return bcHit;
+
+      if (PASSENGER_LIGHT_CATS.has(cat)) {
+        const anyHit = lookup.brandAny.get(brand);
+        if (anyHit) return anyHit;
+      }
+    }
   }
 
-  return null;
+  return getCategoryFallbackImage(p);
 }
 
 export function resolveProductListImages<T extends ProductImageInput>(products: T[]): {
