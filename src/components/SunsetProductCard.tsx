@@ -7,6 +7,8 @@ import { useCart } from "@/lib/cart";
 import { useCurrency } from "@/lib/currency";
 import { BrandLogo } from "./BrandLogo";
 import { cleanTireSize } from "@/lib/utils";
+import { resolveVehicleBackdrop } from "@/lib/product-enrichment";
+import { openPrintableCatalogSheet } from "@/lib/catalog-sheet";
 
 interface Product {
   id: string;
@@ -57,26 +59,9 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
   const customVehicleImg = (p as any).vehicle_image_url || settings?.category_images?.[`vehicle:${p.id}`] || (p.slug ? settings?.category_images?.[`vehicle:${p.slug}`] : null);
   const customVehicleLabel = (p as any).vehicle_tag || settings?.category_images?.[`vehicle_label:${p.id}`] || (p.slug ? settings?.category_images?.[`vehicle_label:${p.slug}`] : null);
 
-  const defaultVehicleImg = isPickup
-    ? "/images/featured/brutus-bg.jpg"
-    : isTruck
-    ? "/images/featured/xcurve-bg.jpg"
-    : isIndustrial || isAgro
-    ? "https://www.gyscubiertas.com.py/userfiles/images/agregados/600/bkt-xl-grip-r.jpg"
-    : "/images/featured/fastway-bg.jpg";
-
-  const vehicleImg = customVehicleImg || defaultVehicleImg;
-  const vehicleLabel = customVehicleLabel || (
-    isPickup
-      ? "Camioneta / SUV"
-      : isTruck
-      ? "Camión Pesado"
-      : isIndustrial
-      ? "Vial / Industrial"
-      : isAgro
-      ? "Agro / Campo"
-      : "Auto / Calle"
-  );
+  const autoBackdrop = resolveVehicleBackdrop(p);
+  const vehicleImg = customVehicleImg || autoBackdrop.image;
+  const vehicleLabel = customVehicleLabel || autoBackdrop.label;
 
   const tireImg = p.image_url || fallbackImg;
 
@@ -238,19 +223,24 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
               rel="noopener noreferrer"
               download
               className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#22C55E] to-[#059669] px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:scale-105 hover:from-[#16A34A] hover:to-[#047857]"
-              title="Descargar catálogo en PDF"
+              title="Descargar catálogo oficial en PDF"
             >
               <Download className="h-3.5 w-3.5" /> Catálogo
             </a>
           ) : (
-            <Link
-              to="/producto/$slug"
-              params={{ slug: p.slug }}
+            <button
+              type="button"
+              onClick={() =>
+                openPrintableCatalogSheet(
+                  { ...p, image_url: tireImg, vehicle_image_url: vehicleImg, vehicle_tag: vehicleLabel },
+                  { whatsapp: settings?.whatsapp, phone: settings?.phone },
+                )
+              }
               className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#22C55E] to-[#059669] px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:scale-105 hover:from-[#16A34A] hover:to-[#047857]"
-              title="Ver catálogo"
+              title="Abrir y descargar Ficha Técnica en PDF"
             >
               <Download className="h-3.5 w-3.5" /> Catálogo
-            </Link>
+            </button>
           )}
           <Link
             to="/producto/$slug"

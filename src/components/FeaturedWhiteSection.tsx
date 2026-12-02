@@ -7,6 +7,7 @@ import { useCurrency } from "@/lib/currency";
 import { useCart } from "@/lib/cart";
 import { BrandLogo } from "./BrandLogo";
 import { cleanTireSize } from "@/lib/utils";
+import { resolveVehicleBackdrop } from "@/lib/product-enrichment";
 
 interface Product {
   id: string;
@@ -76,13 +77,9 @@ export function FeaturedWhiteSection({ products }: FeaturedWhiteSectionProps) {
             const customVehicleBg = (p as any).vehicle_image_url || settings?.category_images?.[`vehicle:${p.id}`] || (p.slug ? settings?.category_images?.[`vehicle:${p.slug}`] : null);
             const customVehicleLabel = (p as any).vehicle_tag || settings?.category_images?.[`vehicle_label:${p.id}`] || (p.slug ? settings?.category_images?.[`vehicle_label:${p.slug}`] : null);
 
-            const vehicleBg = customVehicleBg || (isPickup
-              ? "/images/featured/brutus-bg.jpg"
-              : isTruck
-              ? "/images/featured/xcurve-bg.jpg"
-              : "/images/featured/fastway-bg.jpg");
-
-            const vehicleLabel = customVehicleLabel || (isPickup ? "Camionetas" : isTruck ? "Camión" : "Auto");
+            const autoBackdrop = resolveVehicleBackdrop(p);
+            const vehicleBg = customVehicleBg || autoBackdrop.image;
+            const vehicleLabel = customVehicleLabel || autoBackdrop.label;
 
             const mainCategory = Array.isArray(p.categories) && p.categories.length > 0 
               ? p.categories[0] 

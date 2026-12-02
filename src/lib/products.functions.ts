@@ -5,6 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { productIdSchema, productSchema } from "@/lib/products.schema";
 import { assertAdmin } from "@/lib/products.server";
 import {
+  normalizeImageBrand,
+  normalizeImageModelKey,
   resolveProductListImages,
   type SiblingImageLookup,
 } from "@/lib/product-image-resolver";
@@ -14,6 +16,7 @@ import {
 let cachedPublicProducts: any[] | null = null;
 let cachedPublicProductsTime = 0;
 let cachedSiblingImageLookup: SiblingImageLookup | null = null;
+let cachedCatalogByModel: Map<string, string> | null = null;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutos de caché en memoria del servidor
 
 export function getCachedSiblingImageLookup(): SiblingImageLookup | null {
@@ -23,10 +26,18 @@ export function getCachedSiblingImageLookup(): SiblingImageLookup | null {
   return null;
 }
 
+export function getCachedCatalogByModel(): Map<string, string> | null {
+  if (cachedCatalogByModel && Date.now() - cachedPublicProductsTime < CACHE_TTL_MS) {
+    return cachedCatalogByModel;
+  }
+  return null;
+}
+
 export function invalidatePublicProductsCache() {
   cachedPublicProducts = null;
   cachedPublicProductsTime = 0;
   cachedSiblingImageLookup = null;
+  cachedCatalogByModel = null;
 }
 
 export const listPublicProducts = createServerFn({ method: "GET" }).handler(async () => {
@@ -79,10 +90,33 @@ export const listPublicProducts = createServerFn({ method: "GET" }).handler(asyn
 
     const { products: resolvedProducts, lookup } = resolveProductListImages(mapped);
 
-    cachedPublicProducts = resolvedProducts;
+    // Heredar automáticamente catalog_url PDF entre medidas del mismo modelo (sin inflar el payload)
+    const catalogMap = new Map<string, string>();
+    for (const p of resolvedProducts) {
+      const cu = typeof p.catalog_url === "string" ? p.catalog_url.trim() : "";
+      if (!cu || !/^https?:\/\//i.test(cu)) continue;
+      const b = normalizeImageBrand(p.brand);
+      const mk = normalizeImageModelKey(p.model);
+      if (b && mk && !catalogMap.has(`${b}::${mk}`)) {
+        catalogMap.set(`${b}::${mk}`, cu);
+      }
+    }
+
+    const enrichedProducts = resolvedProducts.map((p: any) => {
+      if (p.catalog_url && /^https?:\/\//i.test(String(p.catalog_url).trim())) {
+        return p;
+      }
+      const b = normalizeImageBrand(p.brand);
+      const mk = normalizeImageModelKey(p.model);
+      const inheritedCatalog = b && mk ? catalogMap.get(`${b}::${mk}`) : undefined;
+      return inheritedCatalog ? { ...p, catalog_url: inheritedCatalog } : p;
+    });
+
+    cachedPublicProducts = enrichedProducts;
     cachedPublicProductsTime = Date.now();
     cachedSiblingImageLookup = lookup;
-    return resolvedProducts;
+    cachedCatalogByModel = catalogMap;
+    return enrichedProducts;
   } catch (err) {
     console.error("[listPublicProducts] Error fetching from Supabase:", err);
     // Resiliencia crítica: si la base de datos se satura o demora, devolvemos la última caché disponible

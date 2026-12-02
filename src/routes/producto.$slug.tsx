@@ -19,10 +19,19 @@ import tireMoto from "@/assets/tire-moto.jpg";
 import { cleanTireSize } from "@/lib/utils";
 import {
   buildSiblingImageLookup,
+  normalizeImageBrand,
+  normalizeImageModelKey,
   resolveDirectProductImage,
   resolveProductImageWithLookup,
 } from "@/lib/product-image-resolver";
-import { getCachedSiblingImageLookup } from "@/lib/products.functions";
+import {
+  buildRichTireDescription,
+  buildRichTireSpecs,
+  isWeakOrMissingDescription,
+  resolveVehicleBackdrop,
+} from "@/lib/product-enrichment";
+import { openPrintableCatalogSheet } from "@/lib/catalog-sheet";
+import { getCachedCatalogByModel, getCachedSiblingImageLookup } from "@/lib/products.functions";
 
 function cleanSlugCandidate(raw: string): string {
   let s = (raw || "").toLowerCase().trim();
@@ -48,38 +57,68 @@ function cleanSlugCandidate(raw: string): string {
 async function hydrateResolvedProductImage(product: any) {
   if (!product) return null;
   const cachedLookup = getCachedSiblingImageLookup();
-  if (cachedLookup) {
-    return {
-      ...product,
-      image_url: resolveProductImageWithLookup(product, cachedLookup),
-    };
-  }
+  const cachedCatalogMap = getCachedCatalogByModel();
+  const normBrand = normalizeImageBrand(product.brand);
+  const normModel = normalizeImageModelKey(product.model);
+  const familyKey = normBrand && normModel ? `${normBrand}::${normModel}` : "";
 
-  const direct = resolveDirectProductImage(product);
-  if (direct) {
-    return { ...product, image_url: direct };
-  }
+  let resolvedImage: string | null = cachedLookup
+    ? resolveProductImageWithLookup(product, cachedLookup)
+    : resolveDirectProductImage(product);
 
-  if (product.brand) {
+  let resolvedCatalog: string | null =
+    typeof product.catalog_url === "string" && /^https?:\/\//i.test(product.catalog_url.trim())
+      ? product.catalog_url.trim()
+      : (familyKey && cachedCatalogMap?.get(familyKey)) || null;
+
+  let resolvedDescription: string | null =
+    !isWeakOrMissingDescription(product.description) ? String(product.description).trim() : null;
+
+  const needsSiblingLookup = (!resolvedImage && !cachedLookup) || !resolvedDescription || !resolvedCatalog;
+
+  if (needsSiblingLookup && product.brand) {
     const { data: siblings } = await supabase
       .from("products")
-      .select("brand,model,category,categories,image_url")
+      .select("brand,model,category,categories,image_url,description,catalog_url")
       .ilike("brand", String(product.brand).trim())
       .eq("is_active", true)
-      .not("image_url", "is", null)
       .limit(400);
+
     if (siblings && siblings.length > 0) {
-      const localLookup = buildSiblingImageLookup(siblings);
-      return {
-        ...product,
-        image_url: resolveProductImageWithLookup(product, localLookup),
-      };
+      if (!resolvedImage) {
+        const localLookup = buildSiblingImageLookup(siblings);
+        resolvedImage = resolveProductImageWithLookup(product, localLookup);
+      }
+
+      if (familyKey && (!resolvedDescription || !resolvedCatalog)) {
+        for (const sib of siblings as any[]) {
+          const sibKey = `${normalizeImageBrand(sib.brand)}::${normalizeImageModelKey(sib.model)}`;
+          if (sibKey !== familyKey) continue;
+          if (!resolvedDescription && !isWeakOrMissingDescription(sib.description)) {
+            resolvedDescription = String(sib.description).trim();
+          }
+          if (!resolvedCatalog && typeof sib.catalog_url === "string" && /^https?:\/\//i.test(sib.catalog_url.trim())) {
+            resolvedCatalog = sib.catalog_url.trim();
+          }
+          if (resolvedDescription && resolvedCatalog) break;
+        }
+      }
     }
+  }
+
+  if (!resolvedImage) {
+    resolvedImage = resolveProductImageWithLookup(product, null);
+  }
+
+  if (!resolvedDescription) {
+    resolvedDescription = buildRichTireDescription(product);
   }
 
   return {
     ...product,
-    image_url: resolveProductImageWithLookup(product, null),
+    image_url: resolvedImage,
+    catalog_url: resolvedCatalog,
+    description: resolvedDescription,
   };
 }
 
@@ -507,6 +546,7 @@ function ProductDetail() {
   const { data: s } = useQuery({ queryKey: ["settings"], queryFn: () => fetchS() });
   const cart = useCart();
   const [selectedQty, setSelectedQty] = useState(1);
+  const [activePhotoTab, setActivePhotoTab] = useState<"tire" | "vehicle">("tire");
 
   if (!p) {
     const wa = (s?.whatsapp || "5491178292980").replace(/[^0-9]/g, "");
@@ -545,10 +585,29 @@ function ProductDetail() {
   const msg = encodeURIComponent(`Hola! Estoy interesado en ${fullName}.`);
   const rawCatalog = cleanText(p.catalog_url);
   const catalogUrl = /^https?:\/\//i.test(rawCatalog) ? rawCatalog : "";
-  const catalogMsg = encodeURIComponent(
-    `Hola! Quisiera solicitar el catálogo / ficha técnica de ${fullName}.`
-  );
-  const catalogHref = catalogUrl || (wa ? `https://wa.me/${wa}?text=${catalogMsg}` : undefined);
+  const autoBackdrop = resolveVehicleBackdrop(p);
+  const customVehicleImg =
+    (p as any).vehicle_image_url ||
+    s?.category_images?.[`vehicle:${p.id}`] ||
+    (p.slug ? s?.category_images?.[`vehicle:${p.slug}`] : null);
+  const customVehicleLabel =
+    (p as any).vehicle_tag ||
+    s?.category_images?.[`vehicle_label:${p.id}`] ||
+    (p.slug ? s?.category_images?.[`vehicle_label:${p.slug}`] : null);
+  const vehicleImg = customVehicleImg || autoBackdrop.image;
+  const vehicleLabel = customVehicleLabel || autoBackdrop.label;
+  const tireDisplaySrc =
+    optimizeImg(p.image_url, 900) ||
+    categoryImg[
+      (Array.isArray((p as any).categories) && (p as any).categories.length
+        ? (p as any).categories[0]
+        : p.category) as string
+    ] ||
+    tireCar;
+  const tireSpecs = buildRichTireSpecs({ ...p, vehicle_tag: vehicleLabel });
+  const displayDescription = isWeakOrMissingDescription(p.description)
+    ? buildRichTireDescription(p)
+    : p.description;
 
   return (
     <div className="min-h-screen bg-background">
@@ -560,47 +619,106 @@ function ProductDetail() {
           <ArrowLeft className="h-4 w-4" /> Volver
         </Link>
         <div className="grid gap-8 md:grid-cols-2">
-          <div className="relative overflow-hidden rounded-2xl bg-muted shadow-[var(--shadow-product)]">
-            {Number(p.price_ars) > 0 && (
-              <div className="absolute bottom-4 left-4 z-10 rounded-xl bg-black/85 backdrop-blur-md px-3.5 py-2 text-white shadow-lg border border-white/15">
-                <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 block leading-tight">
-                  15% OFF Transferencia
-                </span>
-                <span className="text-lg font-black tracking-tight text-white block">
-                  $ {Math.round(Number(p.price_ars) * 0.85).toLocaleString("es-AR")}
-                </span>
-              </div>
-            )}
-            <img
-              src={
-                optimizeImg(p.image_url, 900) ||
-                categoryImg[
-                  (Array.isArray((p as any).categories) && (p as any).categories.length
-                    ? (p as any).categories[0]
-                    : p.category) as string
-                ] ||
-                tireCar
-              }
-              alt={fullName}
-              referrerPolicy="no-referrer"
-              onError={(e) => {
-                const el = e.currentTarget;
-                const original = p.image_url || "";
-                const placeholder =
-                  categoryImg[
-                    (Array.isArray((p as any).categories) && (p as any).categories.length
-                      ? (p as any).categories[0]
-                      : p.category) as string
-                  ] || tireCar;
-                if (original && el.src !== original && !el.dataset.triedOriginal) {
-                  el.dataset.triedOriginal = "1";
-                  el.src = original;
-                } else if (el.src !== placeholder) {
-                  el.src = placeholder;
+          <div className="space-y-3">
+            <div className="relative overflow-hidden rounded-2xl bg-muted shadow-[var(--shadow-product)]">
+              {Number(p.price_ars) > 0 && (
+                <div className="absolute bottom-4 left-4 z-10 rounded-xl bg-black/85 backdrop-blur-md px-3.5 py-2 text-white shadow-lg border border-white/15">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 block leading-tight">
+                    15% OFF Transferencia
+                  </span>
+                  <span className="text-lg font-black tracking-tight text-white block">
+                    $ {Math.round(Number(p.price_ars) * 0.85).toLocaleString("es-AR")}
+                  </span>
+                </div>
+              )}
+              {activePhotoTab === "vehicle" && (
+                <div className="absolute top-4 left-4 z-10 rounded-lg bg-black/75 backdrop-blur-md px-3 py-1 text-[11px] font-black uppercase tracking-wider text-white border border-white/20">
+                  {vehicleLabel}
+                </div>
+              )}
+              <img
+                src={activePhotoTab === "vehicle" ? vehicleImg : tireDisplaySrc}
+                alt={activePhotoTab === "vehicle" ? `${fullName} — ${vehicleLabel}` : fullName}
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const el = e.currentTarget;
+                  if (activePhotoTab === "vehicle") {
+                    if (!el.src.endsWith(autoBackdrop.image)) el.src = autoBackdrop.image;
+                    return;
+                  }
+                  const original = p.image_url || "";
+                  const placeholder =
+                    categoryImg[
+                      (Array.isArray((p as any).categories) && (p as any).categories.length
+                        ? (p as any).categories[0]
+                        : p.category) as string
+                    ] || tireCar;
+                  if (original && el.src !== original && !el.dataset.triedOriginal) {
+                    el.dataset.triedOriginal = "1";
+                    el.src = original;
+                  } else if (el.src !== placeholder) {
+                    el.src = placeholder;
+                  }
+                }}
+                className={
+                  activePhotoTab === "vehicle"
+                    ? "aspect-square w-full object-cover"
+                    : "aspect-square w-full object-contain bg-neutral-50 p-4"
                 }
-              }}
-              className="aspect-square w-full object-cover"
-            />
+              />
+            </div>
+
+            {/* Selector visual: Neumático / Puesto en vehículo */}
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setActivePhotoTab("tire")}
+                className={`flex items-center gap-3 rounded-xl border p-2 text-left transition ${
+                  activePhotoTab === "tire"
+                    ? "border-primary bg-primary/5 ring-1 ring-primary/30"
+                    : "border-neutral-200 bg-white hover:border-neutral-300"
+                }`}
+              >
+                <img
+                  src={tireDisplaySrc}
+                  alt="Diseño de banda"
+                  referrerPolicy="no-referrer"
+                  className="h-12 w-12 rounded-lg object-contain bg-neutral-50 p-1 shrink-0"
+                />
+                <div className="min-w-0">
+                  <span className="block text-[11px] font-black uppercase tracking-wider text-secondary">
+                    Diseño de banda
+                  </span>
+                  <span className="block text-[11px] text-muted-foreground truncate">
+                    Vista del neumático
+                  </span>
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActivePhotoTab("vehicle")}
+                className={`flex items-center gap-3 rounded-xl border p-2 text-left transition ${
+                  activePhotoTab === "vehicle"
+                    ? "border-primary bg-primary/5 ring-1 ring-primary/30"
+                    : "border-neutral-200 bg-white hover:border-neutral-300"
+                }`}
+              >
+                <img
+                  src={vehicleImg}
+                  alt={vehicleLabel}
+                  referrerPolicy="no-referrer"
+                  className="h-12 w-12 rounded-lg object-cover shrink-0"
+                />
+                <div className="min-w-0">
+                  <span className="block text-[11px] font-black uppercase tracking-wider text-secondary">
+                    En vehículo
+                  </span>
+                  <span className="block text-[11px] text-muted-foreground truncate">
+                    {vehicleLabel}
+                  </span>
+                </div>
+              </button>
+            </div>
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.3em] text-primary">
@@ -775,16 +893,35 @@ function ProductDetail() {
                     <Phone className="h-3.5 w-3.5" /> {phone}
                   </a>
                 )}
-                {catalogHref && (
+                {catalogUrl ? (
                   <a
-                    href={catalogHref}
+                    href={catalogUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    {...(catalogUrl ? { download: "" } : {})}
-                    className="inline-flex items-center gap-2 rounded-full border border-secondary/20 px-4 py-2 text-xs font-bold uppercase tracking-wider text-secondary hover:bg-secondary/5 transition"
+                    download
+                    className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-800 hover:bg-emerald-100 transition"
                   >
-                    <Download className="h-3.5 w-3.5" /> Catálogo
+                    <Download className="h-3.5 w-3.5" /> Catálogo PDF
                   </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openPrintableCatalogSheet(
+                        {
+                          ...p,
+                          image_url: p.image_url || tireDisplaySrc,
+                          vehicle_image_url: vehicleImg,
+                          vehicle_tag: vehicleLabel,
+                          description: displayDescription,
+                        },
+                        { whatsapp: wa, phone },
+                      )
+                    }
+                    className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-800 hover:bg-emerald-100 transition"
+                  >
+                    <Download className="h-3.5 w-3.5" /> Ficha / Catálogo PDF
+                  </button>
                 )}
               </div>
             </div>
@@ -807,15 +944,33 @@ function ProductDetail() {
             <p className="mt-3 text-sm text-muted-foreground">
               {p.stock > 0 ? `Stock disponible: ${p.stock}` : "Sin stock — consultar"}
             </p>
-            {isGenericVendorDescription(p.description) && (
-              <p className="mt-6 text-sm leading-relaxed text-foreground/90 font-medium">
-                {buildFichaBriefDescription(p)}
-              </p>
-            )}
-            {p.description && (
-              <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-foreground/80">
-                {formatDescription(p.description)}
-              </p>
+
+            {/* Ficha técnica estructurada automática */}
+            <div className="mt-6 rounded-2xl border border-neutral-200 bg-white overflow-hidden">
+              <div className="bg-neutral-50 px-4 py-2.5 border-b border-neutral-200">
+                <h2 className="text-xs font-black uppercase tracking-wider text-secondary">
+                  Especificaciones técnicas
+                </h2>
+              </div>
+              <dl className="divide-y divide-neutral-100 text-sm">
+                {tireSpecs.map((row) => (
+                  <div key={row.label} className="grid grid-cols-1 sm:grid-cols-3 gap-1 px-4 py-2.5">
+                    <dt className="font-semibold text-neutral-500">{row.label}</dt>
+                    <dd className="sm:col-span-2 font-bold text-neutral-900">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            {displayDescription && (
+              <div className="mt-5">
+                <h2 className="text-xs font-black uppercase tracking-wider text-secondary mb-2">
+                  Descripción del neumático
+                </h2>
+                <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/85">
+                  {formatDescription(displayDescription)}
+                </p>
+              </div>
             )}
             <div className="mt-8 flex items-center gap-6 border-t border-border/60 pt-6">
               <img src="/inmetro.webp" alt="INMETRO" className="h-14 w-auto object-contain" />
