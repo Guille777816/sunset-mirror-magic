@@ -15,6 +15,7 @@ import { Route as AgricolasRouteImport } from './routes/agricolas'
 import { Route as AutosRouteImport } from './routes/autos'
 import { Route as CamionesRouteImport } from './routes/camiones'
 import { Route as CamionetasRouteImport } from './routes/camionetas'
+import { Route as DirectorioRouteImport } from './routes/directorio'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MotosRouteImport } from './routes/motos'
 import { Route as PoliticaDevolucionesRouteImport } from './routes/politica-devoluciones'
@@ -25,7 +26,9 @@ import { Route as CategoriaCategoryRouteImport } from './routes/categoria.$categ
 import { Route as MedidaMedidaRouteImport } from './routes/medida.$medida'
 import { Route as ProductoSlugRouteImport } from './routes/producto.$slug'
 import { Route as ApiPublicCatalogoRouteImport } from './routes/api/public/catalogo'
+import { Route as ApiPublicDirectorioCronRouteImport } from './routes/api/public/directorio-cron'
 import { Route as ApiPublicMpWebhookRouteImport } from './routes/api/public/mp-webhook'
+import { Route as ApiPublicTelegramDirectorioRouteImport } from './routes/api/public/telegram-directorio'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -55,6 +58,11 @@ const CamionesRoute = CamionesRouteImport.update({
 const CamionetasRoute = CamionetasRouteImport.update({
   id: '/camionetas',
   path: '/camionetas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DirectorioRoute = DirectorioRouteImport.update({
+  id: '/directorio',
+  path: '/directorio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -107,11 +115,22 @@ const ApiPublicCatalogoRoute = ApiPublicCatalogoRouteImport.update({
   path: '/api/public/catalogo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicDirectorioCronRoute = ApiPublicDirectorioCronRouteImport.update({
+  id: '/api/public/directorio-cron',
+  path: '/api/public/directorio-cron',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMpWebhookRoute = ApiPublicMpWebhookRouteImport.update({
   id: '/api/public/mp-webhook',
   path: '/api/public/mp-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTelegramDirectorioRoute =
+  ApiPublicTelegramDirectorioRouteImport.update({
+    id: '/api/public/telegram-directorio',
+    path: '/api/public/telegram-directorio',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -120,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/autos': typeof AutosRoute
   '/camiones': typeof CamionesRoute
   '/camionetas': typeof CamionetasRoute
+  '/directorio': typeof DirectorioRoute
   '/login': typeof LoginRoute
   '/motos': typeof MotosRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
@@ -130,7 +150,9 @@ export interface FileRoutesByFullPath {
   '/medida/$medida': typeof MedidaMedidaRoute
   '/producto/$slug': typeof ProductoSlugRoute
   '/api/public/catalogo': typeof ApiPublicCatalogoRoute
+  '/api/public/directorio-cron': typeof ApiPublicDirectorioCronRoute
   '/api/public/mp-webhook': typeof ApiPublicMpWebhookRoute
+  '/api/public/telegram-directorio': typeof ApiPublicTelegramDirectorioRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -139,6 +161,7 @@ export interface FileRoutesByTo {
   '/autos': typeof AutosRoute
   '/camiones': typeof CamionesRoute
   '/camionetas': typeof CamionetasRoute
+  '/directorio': typeof DirectorioRoute
   '/login': typeof LoginRoute
   '/motos': typeof MotosRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
@@ -149,7 +172,9 @@ export interface FileRoutesByTo {
   '/medida/$medida': typeof MedidaMedidaRoute
   '/producto/$slug': typeof ProductoSlugRoute
   '/api/public/catalogo': typeof ApiPublicCatalogoRoute
+  '/api/public/directorio-cron': typeof ApiPublicDirectorioCronRoute
   '/api/public/mp-webhook': typeof ApiPublicMpWebhookRoute
+  '/api/public/telegram-directorio': typeof ApiPublicTelegramDirectorioRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -159,6 +184,7 @@ export interface FileRoutesById {
   '/autos': typeof AutosRoute
   '/camiones': typeof CamionesRoute
   '/camionetas': typeof CamionetasRoute
+  '/directorio': typeof DirectorioRoute
   '/login': typeof LoginRoute
   '/motos': typeof MotosRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
@@ -169,7 +195,9 @@ export interface FileRoutesById {
   '/medida/$medida': typeof MedidaMedidaRoute
   '/producto/$slug': typeof ProductoSlugRoute
   '/api/public/catalogo': typeof ApiPublicCatalogoRoute
+  '/api/public/directorio-cron': typeof ApiPublicDirectorioCronRoute
   '/api/public/mp-webhook': typeof ApiPublicMpWebhookRoute
+  '/api/public/telegram-directorio': typeof ApiPublicTelegramDirectorioRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -180,6 +208,7 @@ export interface FileRouteTypes {
     | '/autos'
     | '/camiones'
     | '/camionetas'
+    | '/directorio'
     | '/login'
     | '/motos'
     | '/politica-devoluciones'
@@ -190,7 +219,9 @@ export interface FileRouteTypes {
     | '/medida/$medida'
     | '/producto/$slug'
     | '/api/public/catalogo'
+    | '/api/public/directorio-cron'
     | '/api/public/mp-webhook'
+    | '/api/public/telegram-directorio'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -199,6 +230,7 @@ export interface FileRouteTypes {
     | '/autos'
     | '/camiones'
     | '/camionetas'
+    | '/directorio'
     | '/login'
     | '/motos'
     | '/politica-devoluciones'
@@ -209,7 +241,9 @@ export interface FileRouteTypes {
     | '/medida/$medida'
     | '/producto/$slug'
     | '/api/public/catalogo'
+    | '/api/public/directorio-cron'
     | '/api/public/mp-webhook'
+    | '/api/public/telegram-directorio'
   id:
     | '__root__'
     | '/'
@@ -218,6 +252,7 @@ export interface FileRouteTypes {
     | '/autos'
     | '/camiones'
     | '/camionetas'
+    | '/directorio'
     | '/login'
     | '/motos'
     | '/politica-devoluciones'
@@ -228,7 +263,9 @@ export interface FileRouteTypes {
     | '/medida/$medida'
     | '/producto/$slug'
     | '/api/public/catalogo'
+    | '/api/public/directorio-cron'
     | '/api/public/mp-webhook'
+    | '/api/public/telegram-directorio'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -238,6 +275,7 @@ export interface RootRouteChildren {
   AutosRoute: typeof AutosRoute
   CamionesRoute: typeof CamionesRoute
   CamionetasRoute: typeof CamionetasRoute
+  DirectorioRoute: typeof DirectorioRoute
   LoginRoute: typeof LoginRoute
   MotosRoute: typeof MotosRoute
   PoliticaDevolucionesRoute: typeof PoliticaDevolucionesRoute
@@ -248,7 +286,9 @@ export interface RootRouteChildren {
   MedidaMedidaRoute: typeof MedidaMedidaRoute
   ProductoSlugRoute: typeof ProductoSlugRoute
   ApiPublicCatalogoRoute: typeof ApiPublicCatalogoRoute
+  ApiPublicDirectorioCronRoute: typeof ApiPublicDirectorioCronRoute
   ApiPublicMpWebhookRoute: typeof ApiPublicMpWebhookRoute
+  ApiPublicTelegramDirectorioRoute: typeof ApiPublicTelegramDirectorioRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -293,6 +333,13 @@ declare module '@tanstack/react-router' {
       path: '/camionetas'
       fullPath: '/camionetas'
       preLoaderRoute: typeof CamionetasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/directorio': {
+      id: '/directorio'
+      path: '/directorio'
+      fullPath: '/directorio'
+      preLoaderRoute: typeof DirectorioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -365,11 +412,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicCatalogoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/directorio-cron': {
+      id: '/api/public/directorio-cron'
+      path: '/api/public/directorio-cron'
+      fullPath: '/api/public/directorio-cron'
+      preLoaderRoute: typeof ApiPublicDirectorioCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/mp-webhook': {
       id: '/api/public/mp-webhook'
       path: '/api/public/mp-webhook'
       fullPath: '/api/public/mp-webhook'
       preLoaderRoute: typeof ApiPublicMpWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/telegram-directorio': {
+      id: '/api/public/telegram-directorio'
+      path: '/api/public/telegram-directorio'
+      fullPath: '/api/public/telegram-directorio'
+      preLoaderRoute: typeof ApiPublicTelegramDirectorioRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -382,6 +443,7 @@ const rootRouteChildren: RootRouteChildren = {
   AutosRoute: AutosRoute,
   CamionesRoute: CamionesRoute,
   CamionetasRoute: CamionetasRoute,
+  DirectorioRoute: DirectorioRoute,
   LoginRoute: LoginRoute,
   MotosRoute: MotosRoute,
   PoliticaDevolucionesRoute: PoliticaDevolucionesRoute,
@@ -392,7 +454,9 @@ const rootRouteChildren: RootRouteChildren = {
   MedidaMedidaRoute: MedidaMedidaRoute,
   ProductoSlugRoute: ProductoSlugRoute,
   ApiPublicCatalogoRoute: ApiPublicCatalogoRoute,
+  ApiPublicDirectorioCronRoute: ApiPublicDirectorioCronRoute,
   ApiPublicMpWebhookRoute: ApiPublicMpWebhookRoute,
+  ApiPublicTelegramDirectorioRoute: ApiPublicTelegramDirectorioRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

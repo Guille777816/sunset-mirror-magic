@@ -17,6 +17,7 @@ import { listAllTestimonials, setTestimonialApproved, deleteTestimonial } from "
 import { Upload, Trash2, Pencil, Plus, X, ImageIcon, LayoutGrid, Settings2, Package, ClipboardList, Image as ImageLucide, MessageSquare, Star, Check, Tag, RotateCcw, FileText, Store, MapPin, Clock, Phone, Zap, Car, Sparkles, ExternalLink, DownloadCloud, Ticket, Trophy, Gift, Search, RefreshCw, Copy, Users, AlertTriangle } from "lucide-react";
 import { BrandLogo, DEFAULT_BRAND_LOGO_MAP } from "@/components/BrandLogo";
 import { SunsetSyncModal } from "@/components/SunsetSyncModal";
+import { LeRadialDirectorioWorkspace } from "@/components/directorio/LeRadialDirectorioWorkspace";
 import { optimizeAndReadImage } from "@/lib/image-utils";
 import { cleanTireSize } from "@/lib/utils";
 
@@ -150,7 +151,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   ...OTHER_CATEGORIES,
 };
 
-type Tab = "productos" | "marcas" | "pedidos" | "sorteo" | "sucursales" | "banners" | "testimonios" | "imagenes" | "ajustes";
+type Tab = "productos" | "directorio" | "marcas" | "pedidos" | "sorteo" | "sucursales" | "banners" | "testimonios" | "imagenes" | "ajustes";
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -555,6 +556,7 @@ function AdminPage() {
         <div className="container mx-auto flex gap-1 px-4 pb-0 overflow-x-auto">
           {([ 
             { id: "productos", label: "Productos", icon: Package },
+            { id: "directorio", label: "Directorio IA", icon: Sparkles },
             { id: "marcas", label: "Marcas y Logos", icon: Tag },
             { id: "pedidos", label: "Pedidos", icon: ClipboardList },
             { id: "sorteo", label: "Sorteo 23/Dic", icon: Ticket },
@@ -958,6 +960,9 @@ function AdminPage() {
             )}
           </div>
         )}
+
+        {/* ── TAB: DIRECTORIO IA ── */}
+        {tab === "directorio" && <LeRadialDirectorioWorkspace />}
 
         {/* ── TAB: MARCAS Y LOGOS ── */}
         {tab === "marcas" && <BrandLogosPanel />}
