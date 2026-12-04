@@ -952,6 +952,82 @@ function Index() {
         <FeaturedWhiteSection products={products as any[]} />
       )}
 
+      {/* Showcase audiovisual propio Le Radial (formato vertical 9:16 + bloque comercial) */}
+      {!isCatalogOpen && !viewAllSizes && (
+        <section id="banners" className="w-full bg-slate-950 py-14 md:py-20 text-white border-y border-slate-800">
+          <div className="container mx-auto px-4 max-w-6xl">
+            <div className="grid items-center gap-10 md:grid-cols-12">
+              <div className="md:col-span-7 space-y-5 text-center md:text-left">
+                <span className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-red-400">
+                  Línea 4x4 · SUV · All-Terrain
+                </span>
+                <h2 className="text-3xl font-black tracking-tight text-white md:text-5xl leading-tight">
+                  Rendimiento real en asfalto y todo terreno
+                </h2>
+                <p className="text-sm md:text-base text-slate-300 max-w-xl mx-auto md:mx-0">
+                  Equipá tu camioneta o SUV con cubiertas de primeras marcas: Yokohama Geolandar, Continental, Michelin, Bridgestone, Firestone, Pirelli y Goodyear con entrega a todo el país.
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2 pt-2 text-left max-w-xl mx-auto md:mx-0">
+                  <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+                    <div className="text-xs font-bold uppercase tracking-wider text-emerald-400">15% OFF Transferencia</div>
+                    <p className="mt-1 text-xs text-slate-300">O pagá en 6 cuotas fijas con todas las tarjetas a través de Mercado Pago.</p>
+                  </div>
+                  <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+                    <div className="text-xs font-bold uppercase tracking-wider text-sky-400">Envíos a toda Argentina</div>
+                    <p className="mt-1 text-xs text-slate-300">Despacho rápido a domicilio o sucursal y envío gratis llevando el juego de 4.</p>
+                  </div>
+                </div>
+                <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleCategoryNav("camionetas")}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#E3151A] hover:bg-red-700 px-6 py-3 text-sm font-bold text-white shadow-lg transition cursor-pointer"
+                  >
+                    Ver cubiertas para Camionetas →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setW("Todos");
+                      setH("Todos");
+                      setR("Todos");
+                      setSearchActive(false);
+                      setActiveCategory(null);
+                      setActiveTextQuery("");
+                      setActiveBrand("YOKOHAMA");
+                      setViewAllSizes(false);
+                      syncUrl(null, undefined, undefined, undefined, "YOKOHAMA", null);
+                      setTimeout(() => {
+                        document.getElementById("tienda-catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }, 50);
+                    }}
+                    className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 hover:bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-100 transition cursor-pointer"
+                  >
+                    Ver catálogo Yokohama
+                  </button>
+                </div>
+              </div>
+
+              <div className="md:col-span-5 flex justify-center">
+                <div className="relative w-full max-w-[320px] sm:max-w-[340px] aspect-[9/16] overflow-hidden rounded-[28px] border border-white/15 bg-black shadow-2xl shadow-black/60">
+                  <video
+                    src="/videos/leradial-showcase.mp4"
+                    poster="/videos/leradial-showcase-poster.jpg"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full object-cover"
+                    aria-label="Video destacado neumáticos 4x4 Le Radial"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Carruseles auto-scroll por categoría */}
       {!isCatalogOpen && !viewAllSizes && (
         <>
