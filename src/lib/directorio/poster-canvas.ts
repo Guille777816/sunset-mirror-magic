@@ -192,8 +192,8 @@ export async function renderLeRadialPosterDataUrl(
 
   const [logoImg, tireImg, vehicleImg, docImg] = await Promise.all([
     loadImageCorsSafe("/images/logo-leradial.webp"),
-    loadImageCorsSafe(post.productImageUrl || "/images/featured/fastway.webp"),
-    loadImageCorsSafe(post.vehicleImageUrl || "/images/featured/fastway-bg.jpg"),
+    loadImageCorsSafe(post.productImageUrl || "/images/continental-premiumcontact-7.webp"),
+    loadImageCorsSafe(post.vehicleImageUrl || "/images/vehicles/suv-highway.webp"),
     theme === "doc" ? loadImageCorsSafe("/images/doc-leradial-thumb.jpg") : Promise.resolve(null),
   ]);
 

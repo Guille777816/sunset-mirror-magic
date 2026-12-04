@@ -68,7 +68,7 @@ export function BranchLocationSection({
           </p>
         </div>
 
-        {/* Selector de Sucursales estilo Sunset.com.py (visible cuando hay más de 1 sucursal) */}
+        {/* Selector de Sucursales (visible cuando hay más de 1 sucursal) */}
         {list.length > 1 && (
           <div className="mb-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
             {list.map((b) => {

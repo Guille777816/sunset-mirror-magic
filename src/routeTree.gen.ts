@@ -20,7 +20,6 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as MotosRouteImport } from './routes/motos'
 import { Route as PoliticaDevolucionesRouteImport } from './routes/politica-devoluciones'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as SorteoRouteImport } from './routes/sorteo'
 import { Route as SuvRouteImport } from './routes/suv'
 import { Route as CategoriaCategoryRouteImport } from './routes/categoria.$category'
 import { Route as MedidaMedidaRouteImport } from './routes/medida.$medida'
@@ -85,11 +84,6 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SorteoRoute = SorteoRouteImport.update({
-  id: '/sorteo',
-  path: '/sorteo',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SuvRoute = SuvRouteImport.update({
   id: '/suv',
   path: '/suv',
@@ -144,7 +138,6 @@ export interface FileRoutesByFullPath {
   '/motos': typeof MotosRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sorteo': typeof SorteoRoute
   '/suv': typeof SuvRoute
   '/categoria/$category': typeof CategoriaCategoryRoute
   '/medida/$medida': typeof MedidaMedidaRoute
@@ -166,7 +159,6 @@ export interface FileRoutesByTo {
   '/motos': typeof MotosRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sorteo': typeof SorteoRoute
   '/suv': typeof SuvRoute
   '/categoria/$category': typeof CategoriaCategoryRoute
   '/medida/$medida': typeof MedidaMedidaRoute
@@ -189,7 +181,6 @@ export interface FileRoutesById {
   '/motos': typeof MotosRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/sorteo': typeof SorteoRoute
   '/suv': typeof SuvRoute
   '/categoria/$category': typeof CategoriaCategoryRoute
   '/medida/$medida': typeof MedidaMedidaRoute
@@ -213,7 +204,6 @@ export interface FileRouteTypes {
     | '/motos'
     | '/politica-devoluciones'
     | '/sitemap.xml'
-    | '/sorteo'
     | '/suv'
     | '/categoria/$category'
     | '/medida/$medida'
@@ -235,7 +225,6 @@ export interface FileRouteTypes {
     | '/motos'
     | '/politica-devoluciones'
     | '/sitemap.xml'
-    | '/sorteo'
     | '/suv'
     | '/categoria/$category'
     | '/medida/$medida'
@@ -257,7 +246,6 @@ export interface FileRouteTypes {
     | '/motos'
     | '/politica-devoluciones'
     | '/sitemap.xml'
-    | '/sorteo'
     | '/suv'
     | '/categoria/$category'
     | '/medida/$medida'
@@ -280,7 +268,6 @@ export interface RootRouteChildren {
   MotosRoute: typeof MotosRoute
   PoliticaDevolucionesRoute: typeof PoliticaDevolucionesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  SorteoRoute: typeof SorteoRoute
   SuvRoute: typeof SuvRoute
   CategoriaCategoryRoute: typeof CategoriaCategoryRoute
   MedidaMedidaRoute: typeof MedidaMedidaRoute
@@ -370,13 +357,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/sorteo': {
-      id: '/sorteo'
-      path: '/sorteo'
-      fullPath: '/sorteo'
-      preLoaderRoute: typeof SorteoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/suv': {
       id: '/suv'
       path: '/suv'
@@ -448,7 +428,6 @@ const rootRouteChildren: RootRouteChildren = {
   MotosRoute: MotosRoute,
   PoliticaDevolucionesRoute: PoliticaDevolucionesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
-  SorteoRoute: SorteoRoute,
   SuvRoute: SuvRoute,
   CategoriaCategoryRoute: CategoriaCategoryRoute,
   MedidaMedidaRoute: MedidaMedidaRoute,

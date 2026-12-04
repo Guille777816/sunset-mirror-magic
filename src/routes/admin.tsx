@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+﻿import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -16,7 +16,6 @@ import { listAllBanners, upsertBanner, deleteBanner } from "@/lib/banners.functi
 import { listAllTestimonials, setTestimonialApproved, deleteTestimonial } from "@/lib/testimonials.functions";
 import { Upload, Trash2, Pencil, Plus, X, ImageIcon, LayoutGrid, Settings2, Package, ClipboardList, Image as ImageLucide, MessageSquare, Star, Check, Tag, RotateCcw, FileText, Store, MapPin, Clock, Phone, Zap, Car, Sparkles, ExternalLink, DownloadCloud, Ticket, Trophy, Gift, Search, RefreshCw, Copy, Users, AlertTriangle } from "lucide-react";
 import { BrandLogo, DEFAULT_BRAND_LOGO_MAP } from "@/components/BrandLogo";
-import { SunsetSyncModal } from "@/components/SunsetSyncModal";
 import { LeRadialDirectorioWorkspace } from "@/components/directorio/LeRadialDirectorioWorkspace";
 import { optimizeAndReadImage } from "@/lib/image-utils";
 import { cleanTireSize } from "@/lib/utils";
@@ -151,7 +150,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   ...OTHER_CATEGORIES,
 };
 
-type Tab = "productos" | "directorio" | "marcas" | "pedidos" | "sorteo" | "sucursales" | "banners" | "testimonios" | "imagenes" | "ajustes";
+type Tab = "productos" | "directorio" | "marcas" | "pedidos" | "sucursales" | "banners" | "testimonios" | "imagenes" | "ajustes";
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -174,7 +173,6 @@ function AdminPage() {
   const [batchProgress, setBatchProgress] = useState<{ current: number; total: number } | null>(null);
   const [cleaningSizes, setCleaningSizes] = useState(false);
   const [cleaningProgress, setCleaningProgress] = useState<{ current: number; total: number } | null>(null);
-  const [sunsetSyncOpen, setSunsetSyncOpen] = useState(false);
 
   const fetchAll = useServerFn(listAllProducts);
   const save = useServerFn(upsertProduct);
@@ -536,15 +534,6 @@ function AdminPage() {
               </button>
             )}
             <button
-              type="button"
-              onClick={() => setSunsetSyncOpen(true)}
-              className="flex items-center gap-2 rounded-full bg-amber-500 hover:bg-amber-600 px-4 py-2.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-white shadow-md transition cursor-pointer"
-              title="Lee los precios XBRI en vivo desde Sunset Paraguay (xbri.com.py) y actualiza la web en 1 clic"
-            >
-              <DownloadCloud className="h-4 w-4" />
-              Sincronizar Sunset PY
-            </button>
-            <button
               onClick={() => setEditing({ ...empty })}
               className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-bold uppercase tracking-wider text-primary-foreground shadow-[var(--shadow-primary)] cursor-pointer"
             >
@@ -559,7 +548,6 @@ function AdminPage() {
             { id: "directorio", label: "Directorio IA", icon: Sparkles },
             { id: "marcas", label: "Marcas y Logos", icon: Tag },
             { id: "pedidos", label: "Pedidos", icon: ClipboardList },
-            { id: "sorteo", label: "Sorteo 23/Dic", icon: Ticket },
             { id: "sucursales", label: "Sucursales", icon: Store },
             { id: "banners", label: "Banners", icon: ImageLucide },
             { id: "testimonios", label: "Testimonios", icon: MessageSquare },
@@ -970,9 +958,6 @@ function AdminPage() {
         {/* ── TAB: PEDIDOS ── */}
         {tab === "pedidos" && <OrdersPanel />}
 
-        {/* ── TAB: SORTEO ── */}
-        {tab === "sorteo" && <SorteoPanel />}
-
         {/* ── TAB: SUCURSALES ── */}
         {tab === "sucursales" && <BranchesAdminPanel />}
 
@@ -1009,19 +994,6 @@ function AdminPage() {
           error={saveMut.error as any}
         />
       )}
-
-      <SunsetSyncModal
-        open={sunsetSyncOpen}
-        onClose={() => setSunsetSyncOpen(false)}
-        products={products as Product[]}
-        onUpdated={async () => {
-          await Promise.all([
-            qc.invalidateQueries({ queryKey: ["admin-products"] }),
-            qc.invalidateQueries({ queryKey: ["public-products"] }),
-            qc.invalidateQueries({ queryKey: ["product"] }),
-          ]);
-        }}
-      />
     </div>
   );
 }
@@ -1239,7 +1211,7 @@ function ImageManager({
                   <Car className="h-5 w-5 text-sky-600" /> Fotos Puestas en Vehículo (Efecto Hover)
                 </h3>
                 <p className="mt-1 text-xs text-muted-foreground max-w-2xl leading-relaxed">
-                  Asigná la foto exacta de cómo queda puesta la cubierta en un vehículo (ej: camioneta, auto o camión). Cuando el usuario pasa el mouse por encima en la portada, se visualiza esta foto correspondiente en lugar de la foto genérica de Brutus.
+                  Asigná la foto exacta de cómo queda puesta la cubierta en un vehículo (ej: camioneta, auto o camión). Cuando el usuario pasa el mouse por encima en la portada, se visualiza esta foto correspondiente.
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -1291,13 +1263,13 @@ function ImageManager({
           {/* Grilla de productos con su foto de vehículo */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {vehicleFilteredProducts.map((p) => {
-              const isPickup = p.category === "camionetas" || p.category === "suv" || p.model?.toLowerCase().includes("brutus");
-              const isTruck = p.category === "camiones" || p.category === "pesados" || p.model?.toLowerCase().includes("xcurve");
+              const isPickup = p.category === "camionetas" || p.category === "suv";
+              const isTruck = p.category === "camiones" || p.category === "pesados";
               const defaultVehicleImg = isPickup
-                ? "/images/featured/brutus-bg.jpg"
+                ? "/images/vehicles/pickup-mud-mt.webp"
                 : isTruck
-                ? "/images/featured/xcurve-bg.jpg"
-                : "/images/featured/fastway-bg.jpg";
+                ? "/images/vehicles/van-cargo.webp"
+                : "/images/vehicles/suv-highway.webp";
 
               const customVehicleImg = p.vehicle_image_url || categoryImages[`vehicle:${p.id}`] || (p.slug ? categoryImages[`vehicle:${p.slug}`] : null);
               const hasCustom = Boolean(customVehicleImg);
@@ -1738,13 +1710,13 @@ function ProductForm({
                   className={input + " flex-1"}
                   value={p.brand}
                   onChange={(e) => set("brand", e.target.value)}
-                  placeholder="Escribí cualquier marca (ej: Hankook, Continental, Bridgestone, XBRI...)"
+                  placeholder="Escribí cualquier marca (ej: Hankook, Continental, Bridgestone, Michelin...)"
                 />
                 <datalist id="known-brands-list">
                   {[
                     "Hankook", "Continental", "Bridgestone", "Michelin", "Pirelli", "Goodyear",
                     "Dunlop", "Yokohama", "Firestone", "Kumho", "Maxxis", "Toyo", "Cooper",
-                    "Nexen", "Falken", "BFGoodrich", "XBRI", "Linglong", "Firemax", "Sunset Tires",
+                    "Nexen", "Falken", "BFGoodrich", "Linglong", "Firemax",
                     "Fate", "Kelly", "General Tire", "GT Radial", "Federal"
                   ].map((b) => (
                     <option key={b} value={b} />
@@ -1943,7 +1915,7 @@ function ProductForm({
                     className="mt-1 h-8 w-full rounded-lg border border-emerald-400 bg-white px-2.5 text-xs font-bold text-emerald-950 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     value={catalogKeyword}
                     onChange={(e) => setCatalogKeyword(e.target.value)}
-                    placeholder="ej: FORZA HT, BRUTUS, SPORT PLUS F1..."
+                    placeholder="ej: PremiumContact 7, Primacy 4, Scorpion ATR..."
                   />
                   <p className="mt-1 text-[11px] font-normal text-emerald-800">
                     💡 <strong>Coincidencia inteligente:</strong> Si ponés <em>FORZA HT</em>, detecta tanto <em>FORZA HT</em> como <em>FORZA H/T</em> con o sin barra, todas las medidas de rodado y versiones de carga.
@@ -2244,15 +2216,15 @@ function SettingsPanel() {
         <div className="mb-4">
           <h3 className="text-base font-bold text-secondary">Logotipos de marcas oficiales</h3>
           <p className="text-xs text-muted-foreground mt-1">
-            Cada producto asocia de forma automática su logo oficial en la tienda según el nombre que tenga en el campo <strong>Marca</strong> (ej: XBRI, Firemax, Linglong, Pirelli). No necesitás subir un logo por cada neumático: se asigna solo.
+            Cada producto asocia de forma automática su logo oficial en la tienda según el nombre que tenga en el campo <strong>Marca</strong> (ej: Continental, Michelin, Pirelli, Firemax). No necesitás subir un logo por cada neumático: se asigna solo.
           </p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
           {[
-            { name: "XBRI", label: "XBRI Tires" },
+            { name: "Continental", label: "Continental" },
             { name: "Firemax", label: "Firemax" },
             { name: "Linglong", label: "Linglong" },
-            { name: "Sunset Tires", label: "Sunset Tires" },
+            { name: "Bridgestone", label: "Bridgestone" },
             { name: "Pirelli", label: "Pirelli" },
             { name: "Michelin", label: "Michelin" },
             { name: "Goodyear", label: "Goodyear" },
@@ -2588,7 +2560,7 @@ function BrandLogosPanel() {
   // Extract all unique brands from products in DB + default list + custom added
   const dbBrands = Array.from(new Set(products.map((p) => (p.brand || "").trim()).filter(Boolean)));
   const defaultBrands = [
-    "XBRI", "Linglong", "Sunset Tires", "Firemax", "Pirelli", "Michelin", "Goodyear",
+    "Linglong", "Firemax", "Pirelli", "Michelin", "Goodyear",
     "Hankook", "Continental", "Bridgestone", "Dunlop", "Yokohama", "Firestone", "Kumho",
     "Maxxis", "Toyo", "Cooper", "Nexen", "Falken", "BFGoodrich", "Fate",
     "Duraturn", "Durable", "Triangle", "Wanli", "Windforce", "Westlake", "Membat"
@@ -3326,7 +3298,7 @@ function BranchesAdminPanel() {
         <div>
           <h2 className="text-xl font-bold text-secondary">Gestión de Sucursales</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Configurá las sedes de atención con foto, dirección, horarios y mapa (estilo Sunset.com.py). Se muestran en la sección de inicio.
+            Configurá las sedes de atención con foto, dirección, horarios y mapa. Se muestran en la sección de inicio.
           </p>
         </div>
         <button
@@ -4016,694 +3988,6 @@ function TestimonialRow({
           <Trash2 className="h-3 w-3" /> Borrar
         </button>
       </div>
-    </div>
-  );
-}
-
-
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   PANEL DE PARTICIPANTES DEL GRAN SORTEO NAVIDEÑO (23 DE DICIEMBRE)
-───────────────────────────────────────────────────────────────────────────── */
-
-type SorteoParticipante = {
-  id: string;
-  ticket_number: number;
-  nombre_completo: string;
-  dni: string;
-  whatsapp: string;
-  email: string | null;
-  tipo_vehiculo: string;
-  vehiculo_modelo: string;
-  medida_neumatico: string | null;
-  usuario_redes: string | null;
-  created_at: string;
-};
-
-const SQL_SETUP_SCRIPT = `-- Copiá y pegá este script en el SQL Editor de Supabase y dale "Run":
-CREATE TABLE IF NOT EXISTS public.sorteo_participantes (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    ticket_number SERIAL UNIQUE,
-    nombre_completo TEXT NOT NULL,
-    dni TEXT UNIQUE NOT NULL,
-    whatsapp TEXT NOT NULL,
-    email TEXT,
-    tipo_vehiculo TEXT NOT NULL,
-    vehiculo_modelo TEXT NOT NULL,
-    medida_neumatico TEXT,
-    usuario_redes TEXT,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
-ALTER TABLE public.sorteo_participantes ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "Permitir inscripcion publica al sorteo" ON public.sorteo_participantes;
-CREATE POLICY "Permitir inscripcion publica al sorteo" 
-ON public.sorteo_participantes 
-FOR INSERT 
-TO anon, authenticated 
-WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Permitir lectura publica de tickets" ON public.sorteo_participantes;
-CREATE POLICY "Permitir lectura publica de tickets" 
-ON public.sorteo_participantes 
-FOR SELECT 
-TO anon, authenticated 
-USING (true);
-
-DROP POLICY IF EXISTS "Permitir eliminacion y gestion en admin" ON public.sorteo_participantes;
-CREATE POLICY "Permitir eliminacion y gestion en admin" 
-ON public.sorteo_participantes 
-FOR ALL 
-TO anon, authenticated 
-USING (true) 
-WITH CHECK (true);`;
-
-function SorteoPanel() {
-  const qc = useQueryClient();
-  const [search, setSearch] = useState("");
-  const [filterVehiculo, setFilterVehiculo] = useState<string>("todos");
-  const [copiedSql, setCopiedSql] = useState(false);
-
-  // Modal selector de ganador (Lotería Nacional)
-  const [modalGanador, setModalGanador] = useState(false);
-  const [numeroIngresado, setNumeroIngresado] = useState("");
-  const [ganadorSeleccionado, setGanadorSeleccionado] = useState<SorteoParticipante | null>(null);
-
-  const { data: participantes = [], isLoading, error, refetch, isRefetching } = useQuery({
-    queryKey: ["admin-sorteo-participantes"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("sorteo_participantes")
-        .select("*")
-        .order("ticket_number", { ascending: true });
-      if (error) throw error;
-      return (data || []) as SorteoParticipante[];
-    },
-  });
-
-  const deleteMut = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from("sorteo_participantes")
-        .delete()
-        .eq("id", id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["admin-sorteo-participantes"] });
-    },
-  });
-
-  // Métricas
-  const total = participantes.length;
-  const countSedan = participantes.filter((p) => (p.tipo_vehiculo || "").toLowerCase().includes("sedán") || (p.tipo_vehiculo || "").toLowerCase().includes("sedan")).length;
-  const countSuv = participantes.filter((p) => (p.tipo_vehiculo || "").toLowerCase().includes("suv")).length;
-  const countHatch = participantes.filter((p) => (p.tipo_vehiculo || "").toLowerCase().includes("hatch")).length;
-
-  // Filtrado
-  const filtrados = useMemo(() => {
-    let res = participantes;
-    if (filterVehiculo !== "todos") {
-      res = res.filter((p) => (p.tipo_vehiculo || "").toLowerCase().includes(filterVehiculo.toLowerCase()));
-    }
-    if (search.trim()) {
-      const q = search.toLowerCase().trim();
-      res = res.filter((p) => {
-        const tNum = String(p.ticket_number).padStart(4, "0");
-        return (
-          tNum.includes(q) ||
-          (p.nombre_completo || "").toLowerCase().includes(q) ||
-          (p.dni || "").includes(q) ||
-          (p.whatsapp || "").includes(q) ||
-          (p.vehiculo_modelo || "").toLowerCase().includes(q) ||
-          (p.medida_neumatico || "").toLowerCase().includes(q) ||
-          (p.usuario_redes || "").toLowerCase().includes(q)
-        );
-      });
-    }
-    return res;
-  }, [participantes, filterVehiculo, search]);
-
-  const handleCopySql = () => {
-    navigator.clipboard.writeText(SQL_SETUP_SCRIPT);
-    setCopiedSql(true);
-    setTimeout(() => setCopiedSql(false), 3000);
-  };
-
-  const handleExportCSV = () => {
-    if (!participantes.length) return;
-    const headers = [
-      "Ticket",
-      "Fecha Registro",
-      "Nombre y Apellido",
-      "DNI",
-      "WhatsApp",
-      "Email",
-      "Tipo Vehiculo",
-      "Modelo Vehiculo",
-      "Medida Neumatico",
-      "Usuario Redes"
-    ];
-    const rows = participantes.map((p) => [
-      `"${String(p.ticket_number).padStart(4, "0")}"`,
-      `"${new Date(p.created_at).toLocaleString("es-AR")}"`,
-      `"${(p.nombre_completo || "").replace(/"/g, '""')}"`,
-      `"${p.dni}"`,
-      `"${p.whatsapp}"`,
-      `"${p.email || ""}"`,
-      `"${(p.tipo_vehiculo || "").replace(/"/g, '""')}"`,
-      `"${(p.vehiculo_modelo || "").replace(/"/g, '""')}"`,
-      `"${(p.medida_neumatico || "").replace(/"/g, '""')}"`,
-      `"${(p.usuario_redes || "").replace(/"/g, '""')}"`
-    ]);
-    const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map((r) => r.join(";"))].join("\r\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", `participantes_sorteo_leradial_${new Date().toISOString().slice(0, 10)}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  const buscarGanadorPorNumero = (numStr: string) => {
-    const clean = parseInt(numStr.replace(/\D/g, ""), 10);
-    if (isNaN(clean)) return;
-    const match = participantes.find((p) => p.ticket_number === clean);
-    setGanadorSeleccionado(match || null);
-  };
-
-  const sortearAlAzar = () => {
-    if (!participantes.length) return;
-    const idx = Math.floor(Math.random() * participantes.length);
-    const eleg = participantes[idx];
-    setGanadorSeleccionado(eleg);
-    setNumeroIngresado(String(eleg.ticket_number).padStart(4, "0"));
-  };
-
-  const formatearTicket = (num: number) => "#" + String(num).padStart(4, "0");
-
-  const abrirWhatsAppGanador = (p: SorteoParticipante) => {
-    const clean = p.whatsapp.replace(/\D/g, "");
-    const msg = encodeURIComponent(
-      `¡Felicitaciones ${p.nombre_completo}! 🚗🎉\n\nTe escribimos de Le Radial SRL para avisarte que con tu número de ticket ${formatearTicket(
-        p.ticket_number
-      )} saliste GANADOR/A del Gran Sorteo Navideño por las 4 cubiertas XBRI Ecology!\n\nPor favor confirmanos tus datos y la medida (${p.medida_neumatico || "a coordinar"}) para coordinar la entrega o colocación.\n\n¡Muchas gracias por participar con nosotros!`
-    );
-    window.open(`https://api.whatsapp.com/send?phone=${clean}&text=${msg}`, "_blank");
-  };
-
-  // Detección de error de tabla no creada en Supabase
-  const isTableMissing = error && (
-    (error as any)?.code === "42P01" ||
-    (error as any)?.message?.toLowerCase().includes("does not exist") ||
-    (error as any)?.message?.toLowerCase().includes("not found") ||
-    (error as any)?.status === 404
-  );
-
-  return (
-    <div className="space-y-6">
-      {/* Encabezado */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-2xl bg-gradient-to-r from-red-950/40 via-card to-amber-950/30 p-6 border border-red-900/30">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="bg-red-600 text-white text-[10px] uppercase tracking-wider font-extrabold px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-sm">
-              <Gift className="h-3 w-3" /> Navidad 2026
-            </span>
-            <span className="text-xs text-amber-300 font-semibold flex items-center gap-1">
-              <Sparkles className="h-3 w-3" /> Sortea: 23 de Diciembre
-            </span>
-          </div>
-          <h2 className="text-2xl font-black text-secondary tracking-tight">
-            Participantes del Gran Sorteo XBRI
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Listado completo de personas registradas para el sorteo de 4 neumáticos XBRI Ecology por Lotería Nacional.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            to="/sorteo"
-            target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-background/80 px-3.5 py-2 text-xs font-semibold text-secondary hover:bg-muted transition"
-          >
-            <ExternalLink className="h-3.5 w-3.5" /> Ver Formulario Público
-          </Link>
-
-          <button
-            onClick={() => refetch()}
-            disabled={isLoading || isRefetching}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-background/80 px-3.5 py-2 text-xs font-semibold text-secondary hover:bg-muted transition"
-            title="Actualizar listado"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isRefetching ? "animate-spin" : ""}`} /> Refrescar
-          </button>
-
-          <button
-            onClick={handleExportCSV}
-            disabled={!participantes.length}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 text-xs font-bold transition shadow-sm disabled:opacity-50"
-            title="Descargar lista completa en Excel / CSV"
-          >
-            <DownloadCloud className="h-3.5 w-3.5" /> Descargar Excel (CSV)
-          </button>
-
-          <button
-            onClick={() => {
-              setModalGanador(true);
-              setGanadorSeleccionado(null);
-              setNumeroIngresado("");
-            }}
-            disabled={!participantes.length}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-2 text-xs font-black uppercase tracking-wider transition shadow-md disabled:opacity-50"
-          >
-            <Trophy className="h-4 w-4" /> Consultar Ganador (23/12)
-          </button>
-        </div>
-      </div>
-
-      {/* Alerta si la tabla no está creada en Supabase */}
-      {isTableMissing && (
-        <div className="rounded-2xl border-2 border-dashed border-amber-500/50 bg-amber-950/20 p-6 text-amber-200">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="h-6 w-6 text-amber-400 shrink-0 mt-0.5" />
-            <div className="space-y-3 flex-1">
-              <div>
-                <h3 className="text-base font-bold text-amber-300">
-                  Falta activar la tabla en Supabase (1 clic)
-                </h3>
-                <p className="text-xs text-amber-200/80 mt-1">
-                  La tabla <code className="bg-amber-900/60 px-1 py-0.5 rounded font-mono text-amber-100">sorteo_participantes</code> aún no existe en tu base de datos de Supabase. Copiá el siguiente código SQL y pegalo en el <strong>SQL Editor</strong> de Supabase para activarla al instante:
-                </p>
-              </div>
-
-              <div className="relative">
-                <pre className="bg-slate-950/80 p-3 rounded-xl text-[11px] font-mono text-slate-300 overflow-x-auto max-h-40 border border-slate-800">
-                  {SQL_SETUP_SCRIPT}
-                </pre>
-                <button
-                  onClick={handleCopySql}
-                  className="absolute top-2 right-2 inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1 rounded-lg text-xs font-bold transition shadow"
-                >
-                  <Copy className="h-3 w-3" /> {copiedSql ? "¡Copiado!" : "Copiar SQL"}
-                </button>
-              </div>
-
-              <div className="flex items-center gap-2 pt-1">
-                <button
-                  onClick={() => refetch()}
-                  className="inline-flex items-center gap-1.5 bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/40 px-3 py-1.5 rounded-xl text-xs font-semibold transition"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" /> Ya lo ejecuté, verificar ahora
-                </button>
-                <a
-                  href="https://supabase.com/dashboard/project/zentoxxhovjnqytrngrr/sql/new"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-xs text-amber-300 hover:underline inline-flex items-center gap-1"
-                >
-                  Abrir SQL Editor de Supabase <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Tarjetas de estadísticas */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="rounded-2xl bg-card p-4 border border-border shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>Total Inscriptos</span>
-            <Users className="h-4 w-4 text-primary" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-secondary">{total}</span>
-            <span className="text-xs text-muted-foreground">tickets emitidos</span>
-          </div>
-        </div>
-
-        <div className="rounded-2xl bg-card p-4 border border-border shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>Sedán</span>
-            <Car className="h-4 w-4 text-emerald-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-secondary">{countSedan}</span>
-            <span className="text-xs text-muted-foreground">{total ? Math.round((countSedan / total) * 100) : 0}%</span>
-          </div>
-        </div>
-
-        <div className="rounded-2xl bg-card p-4 border border-border shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>SUV</span>
-            <Car className="h-4 w-4 text-blue-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-secondary">{countSuv}</span>
-            <span className="text-xs text-muted-foreground">{total ? Math.round((countSuv / total) * 100) : 0}%</span>
-          </div>
-        </div>
-
-        <div className="rounded-2xl bg-card p-4 border border-border shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground text-xs font-medium">
-            <span>Hatchback</span>
-            <Car className="h-4 w-4 text-purple-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-black text-secondary">{countHatch}</span>
-            <span className="text-xs text-muted-foreground">{total ? Math.round((countHatch / total) * 100) : 0}%</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Barra de Filtros y Búsqueda */}
-      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-        <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Buscar por nombre, DNI, WhatsApp, ticket..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl border border-input bg-card pl-10 pr-4 py-2 text-sm text-secondary placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
-          />
-          {search && (
-            <button
-              onClick={() => setSearch("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:text-secondary"
-            >
-              Limpiar
-            </button>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-          {(["todos", "sedán", "suv", "hatchback"] as const).map((v) => (
-            <button
-              key={v}
-              onClick={() => setFilterVehiculo(v)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition capitalize ${
-                filterVehiculo === v
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-card text-muted-foreground hover:bg-muted hover:text-secondary border border-border"
-              }`}
-            >
-              {v}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Tabla de Participantes */}
-      {isLoading ? (
-        <div className="rounded-2xl bg-card p-12 text-center text-sm text-muted-foreground">
-          <RefreshCw className="h-6 w-6 animate-spin mx-auto mb-2 text-primary" />
-          Cargando participantes del sorteo...
-        </div>
-      ) : participantes.length === 0 ? (
-        <div className="rounded-2xl bg-card p-12 text-center border border-border">
-          <Gift className="h-12 w-12 text-muted-foreground/40 mx-auto mb-3" />
-          <h3 className="text-base font-bold text-secondary">Aún no hay participantes registrados</h3>
-          <p className="text-xs text-muted-foreground mt-1 max-w-md mx-auto">
-            Cuando las personas completen el formulario en <strong>leradial.com.ar/sorteo</strong> aparecerán en esta lista con su número oficial de ticket correlativo.
-          </p>
-          <div className="mt-4 flex justify-center gap-2">
-            <Link
-              to="/sorteo"
-              target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-primary-foreground px-4 py-2 text-xs font-bold transition"
-            >
-              <ExternalLink className="h-3.5 w-3.5" /> Abrir formulario para probarlo
-            </Link>
-          </div>
-        </div>
-      ) : filtrados.length === 0 ? (
-        <div className="rounded-2xl bg-card p-10 text-center text-sm text-muted-foreground border border-border">
-          No se encontraron participantes que coincidan con la búsqueda "{search}".
-        </div>
-      ) : (
-        <div className="overflow-hidden rounded-2xl bg-card border border-border shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-muted/70 text-left text-xs uppercase tracking-wider text-muted-foreground border-b border-border">
-                <tr>
-                  <th className="px-4 py-3 font-bold">Ticket</th>
-                  <th className="px-4 py-3 font-bold">Participante / DNI</th>
-                  <th className="px-4 py-3 font-bold">Contacto (WhatsApp / Email)</th>
-                  <th className="px-4 py-3 font-bold">Vehículo y Neumático</th>
-                  <th className="px-4 py-3 font-bold">Redes</th>
-                  <th className="px-4 py-3 font-bold">Fecha</th>
-                  <th className="px-4 py-3 font-bold text-right">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {filtrados.map((p) => {
-                  const dateStr = new Date(p.created_at).toLocaleString("es-AR", {
-                    day: "2-digit",
-                    month: "2-digit",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  });
-                  const waLimpio = (p.whatsapp || "").replace(/\D/g, "");
-
-                  return (
-                    <tr key={p.id} className="hover:bg-muted/40 transition">
-                      {/* Ticket # */}
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1 font-mono font-black text-xs px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/20">
-                          <Ticket className="h-3.5 w-3.5" />
-                          {formatearTicket(p.ticket_number)}
-                        </span>
-                      </td>
-
-                      {/* Participante */}
-                      <td className="px-4 py-3">
-                        <div className="font-bold text-secondary">{p.nombre_completo}</div>
-                        <div className="text-xs text-muted-foreground font-mono">DNI: {p.dni}</div>
-                      </td>
-
-                      {/* Contacto */}
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-xs text-secondary">{p.whatsapp}</span>
-                          <a
-                            href={`https://api.whatsapp.com/send?phone=${waLimpio}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-emerald-600/10 text-emerald-500 hover:bg-emerald-600 hover:text-white transition"
-                            title="Abrir chat de WhatsApp"
-                          >
-                            <Phone className="h-3 w-3" />
-                          </a>
-                        </div>
-                        {p.email && (
-                          <div className="text-xs text-muted-foreground truncate max-w-[200px]" title={p.email}>
-                            {p.email}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Vehículo y Medida */}
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-secondary/10 text-secondary">
-                            {p.tipo_vehiculo}
-                          </span>
-                          <span className="text-xs text-muted-foreground font-medium truncate max-w-[150px]">
-                            {p.vehiculo_modelo}
-                          </span>
-                        </div>
-                        <div className="text-xs text-secondary font-mono mt-0.5">
-                          Medida: <span className="font-bold text-primary">{p.medida_neumatico || "A convenir"}</span>
-                        </div>
-                      </td>
-
-                      {/* Usuario Redes */}
-                      <td className="px-4 py-3 text-xs text-muted-foreground">
-                        {p.usuario_redes ? (
-                          <span className="font-mono bg-muted px-2 py-0.5 rounded text-secondary">
-                            {p.usuario_redes}
-                          </span>
-                        ) : (
-                          <span className="italic text-muted-foreground/60">—</span>
-                        )}
-                      </td>
-
-                      {/* Fecha */}
-                      <td className="px-4 py-3 whitespace-nowrap text-xs text-muted-foreground">
-                        {dateStr}
-                      </td>
-
-                      {/* Acciones */}
-                      <td className="px-4 py-3 whitespace-nowrap text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          <button
-                            onClick={() => {
-                              const datos = `Ticket: ${formatearTicket(p.ticket_number)} | ${p.nombre_completo} | DNI: ${p.dni} | WA: ${p.whatsapp} | ${p.tipo_vehiculo} - ${p.vehiculo_modelo} (${p.medida_neumatico || ""})`;
-                              navigator.clipboard.writeText(datos);
-                              alert("¡Datos del participante copiados al portapapeles!");
-                            }}
-                            className="p-1.5 rounded-lg text-muted-foreground hover:text-secondary hover:bg-muted transition"
-                            title="Copiar datos completos"
-                          >
-                            <Copy className="h-3.5 w-3.5" />
-                          </button>
-
-                          <button
-                            onClick={() => {
-                              if (confirm(`¿Eliminar al participante "${p.nombre_completo}" (Ticket ${formatearTicket(p.ticket_number)})?`)) {
-                                deleteMut.mutate(p.id);
-                              }
-                            }}
-                            className="p-1.5 rounded-lg text-destructive/70 hover:text-destructive hover:bg-destructive/10 transition"
-                            title="Eliminar participante (ej. prueba)"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="bg-muted/40 px-4 py-3 border-t border-border flex items-center justify-between text-xs text-muted-foreground">
-            <span>
-              Mostrando <strong>{filtrados.length}</strong> de <strong>{total}</strong> participantes
-            </span>
-            <span>
-              Sorteo programado para el <strong>23 de Diciembre de 2026</strong>
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Modal: Selector de Ganador (23 de Diciembre) */}
-      {modalGanador && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-3xl bg-card p-6 border border-border shadow-2xl space-y-6">
-            <div className="flex items-center justify-between border-b border-border pb-4">
-              <div className="flex items-center gap-2.5">
-                <div className="grid h-10 w-10 place-items-center rounded-2xl bg-amber-500/20 text-amber-400">
-                  <Trophy className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-black text-secondary">
-                    Determinar Ganador del Sorteo
-                  </h3>
-                  <p className="text-xs text-muted-foreground">
-                    Lotería Nacional Nocturna del 23 de Diciembre
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setModalGanador(false)}
-                className="p-1.5 rounded-full text-muted-foreground hover:text-secondary hover:bg-muted transition"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className="text-xs font-bold text-secondary uppercase tracking-wider block mb-1.5">
-                  Opción 1: Ingresar número oficial de la Lotería
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="number"
-                    placeholder="Ej: 42 o 0042"
-                    value={numeroIngresado}
-                    onChange={(e) => {
-                      setNumeroIngresado(e.target.value);
-                      buscarGanadorPorNumero(e.target.value);
-                    }}
-                    className="flex-1 rounded-xl border border-input bg-background px-4 py-2 text-sm text-secondary font-mono focus:outline-none focus:ring-2 focus:ring-primary"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => buscarGanadorPorNumero(numeroIngresado)}
-                    className="rounded-xl bg-primary text-primary-foreground px-4 py-2 text-xs font-bold transition hover:opacity-90"
-                  >
-                    Buscar Ticket
-                  </button>
-                </div>
-                <p className="text-[11px] text-muted-foreground mt-1">
-                  Escribí el número del primer premio de la Lotería Nacional para ver quién lo tiene asignado.
-                </p>
-              </div>
-
-              <div className="relative flex py-2 items-center">
-                <div className="flex-grow border-t border-border"></div>
-                <span className="flex-shrink mx-4 text-xs font-bold text-muted-foreground uppercase">o también</span>
-                <div className="flex-grow border-t border-border"></div>
-              </div>
-
-              <div>
-                <button
-                  type="button"
-                  onClick={sortearAlAzar}
-                  className="w-full rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 py-2.5 text-xs font-bold transition flex items-center justify-center gap-2"
-                >
-                  <Sparkles className="h-4 w-4" /> Elegir un ganador al azar entre los inscriptos
-                </button>
-              </div>
-
-              {/* Resultado del Ganador */}
-              {ganadorSeleccionado && (
-                <div className="rounded-2xl border-2 border-amber-500 bg-gradient-to-br from-amber-950/40 via-card to-card p-5 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold uppercase tracking-widest text-amber-400 flex items-center gap-1.5">
-                      <Trophy className="h-4 w-4" /> ¡Ticket Ganador Encontrado!
-                    </span>
-                    <span className="font-mono font-black text-base px-3 py-1 rounded-full bg-amber-500 text-slate-950">
-                      {formatearTicket(ganadorSeleccionado.ticket_number)}
-                    </span>
-                  </div>
-
-                  <div className="space-y-1.5 pt-1 border-t border-amber-500/30">
-                    <div className="text-xl font-black text-secondary">
-                      {ganadorSeleccionado.nombre_completo}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      DNI: <strong className="text-secondary">{ganadorSeleccionado.dni}</strong> | WhatsApp: <strong className="text-secondary">{ganadorSeleccionado.whatsapp}</strong>
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      Vehículo: <strong className="text-secondary">{ganadorSeleccionado.tipo_vehiculo} — {ganadorSeleccionado.vehiculo_modelo}</strong>
-                    </div>
-                    <div className="text-xs text-primary font-bold">
-                      Medida solicitada: {ganadorSeleccionado.medida_neumatico || "A coordinar"}
-                    </div>
-                  </div>
-
-                  <div className="pt-2">
-                    <button
-                      type="button"
-                      onClick={() => abrirWhatsAppGanador(ganadorSeleccionado)}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white py-3 text-sm font-black transition shadow-lg"
-                    >
-                      <Phone className="h-4 w-4" /> Notificar al Ganador por WhatsApp
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {numeroIngresado && !ganadorSeleccionado && (
-                <div className="rounded-xl bg-destructive/10 border border-destructive/30 p-3 text-center text-xs text-destructive font-medium">
-                  Ningún participante tiene asignado el ticket #{numeroIngresado.padStart(4, "0")}.
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -32,6 +32,7 @@ import {
 } from "@/lib/product-enrichment";
 import { openPrintableCatalogSheet } from "@/lib/catalog-sheet";
 import { getCachedCatalogByModel, getCachedSiblingImageLookup } from "@/lib/products.functions";
+import { isBlockedAssetUrl, isBlockedProduct } from "@/lib/blocked-brands";
 
 function cleanSlugCandidate(raw: string): string {
   let s = (raw || "").toLowerCase().trim();
@@ -126,6 +127,7 @@ export const getProductBySlug = createServerFn({ method: "GET" })
   .inputValidator((i: unknown) => z.object({ slug: z.string().min(1) }).parse(i))
   .handler(async ({ data }) => {
     const raw = (data.slug || "").trim().toLowerCase();
+    if (/xbri|sunset/i.test(raw)) return null;
 
     // 1. Exact match
     const { data: p, error } = await supabase
@@ -135,7 +137,14 @@ export const getProductBySlug = createServerFn({ method: "GET" })
       .eq("is_active", true)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    if (p) return hydrateResolvedProductImage(p);
+    if (p) {
+      if (isBlockedProduct(p)) return null;
+      return hydrateResolvedProductImage({
+        ...p,
+        image_url: isBlockedAssetUrl(p.image_url) ? null : p.image_url,
+        catalog_url: isBlockedAssetUrl(p.catalog_url) ? null : p.catalog_url,
+      });
+    }
 
     // 2. Normalized match (recovering from old urls or cleaned urls)
     const cleaned = cleanSlugCandidate(raw);
@@ -146,7 +155,13 @@ export const getProductBySlug = createServerFn({ method: "GET" })
         .eq("slug", cleaned)
         .eq("is_active", true)
         .maybeSingle();
-      if (pClean) return hydrateResolvedProductImage(pClean);
+      if (pClean && !isBlockedProduct(pClean)) {
+        return hydrateResolvedProductImage({
+          ...pClean,
+          image_url: isBlockedAssetUrl(pClean.image_url) ? null : pClean.image_url,
+          catalog_url: isBlockedAssetUrl(pClean.catalog_url) ? null : pClean.catalog_url,
+        });
+      }
     }
 
     // 3. Partial / ilike match
@@ -158,7 +173,13 @@ export const getProductBySlug = createServerFn({ method: "GET" })
         .eq("is_active", true)
         .limit(1)
         .maybeSingle();
-      if (pLike) return hydrateResolvedProductImage(pLike);
+      if (pLike && !isBlockedProduct(pLike)) {
+        return hydrateResolvedProductImage({
+          ...pLike,
+          image_url: isBlockedAssetUrl(pLike.image_url) ? null : pLike.image_url,
+          catalog_url: isBlockedAssetUrl(pLike.catalog_url) ? null : pLike.catalog_url,
+        });
+      }
     }
 
     return null;

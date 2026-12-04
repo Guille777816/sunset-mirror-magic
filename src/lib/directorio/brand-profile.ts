@@ -140,7 +140,7 @@ export const LE_RADIAL_WEEKLY_PILLARS = [
 
 export const LE_RADIAL_BRAND_BRIEF = `
 EMPRESA: Le Radial — Cubiertas y Neumáticos (https://leradial.com.ar)
-CATÁLOGO: Más de 7.800 neumáticos activos (Autos, Camionetas 4x4, SUV, Camiones, Agrícolas, Industriales y Motos). Marcas: XBRI, Pirelli, Continental, Michelin, Goodyear, Bridgestone, Firestone, Dunlop, Hankook, Kumho, BKT, Westlake, Fate, etc.
+CATÁLOGO: Más de 7.200 neumáticos activos (Autos, Camionetas 4x4, SUV, Camiones, Agrícolas, Industriales y Motos). Marcas: Pirelli, Continental, Michelin, Goodyear, Bridgestone, Firestone, Dunlop, Hankook, Kumho, BKT, Westlake, Fate, etc.
 CONDICIONES COMERCIALES REALES:
 - 15% OFF pagando por Transferencia Bancaria (calculado sobre priceArs: Math.round(priceArs * 0.85)).
 - 6 cuotas fijas con Mercado Pago (Math.round(priceArs / 6)).

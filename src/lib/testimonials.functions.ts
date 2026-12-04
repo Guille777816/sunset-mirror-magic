@@ -7,7 +7,7 @@ export const DEFAULT_APPROVED_TESTIMONIALS = [
   {
     id: "testi-mart-rod",
     name: "Martín Rodríguez (CABA)",
-    message: "Excelente atención y rapidez. Compré 4 cubiertas XBRI Brutus para la Hilux y al día siguiente ya las tenía colocadas en Buenos Aires. Impecable servicio.",
+    message: "Excelente atención y rapidez. Compré 4 cubiertas Continental CrossContact para la Hilux y al día siguiente ya las tenía colocadas en Buenos Aires. Impecable servicio.",
     image_url: null,
     rating: 5,
     created_at: new Date(Date.now() - 86400000 * 2).toISOString(),

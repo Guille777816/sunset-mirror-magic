@@ -114,11 +114,11 @@ export async function saveLeRadialDirectorioStateServer(
         ...p,
         productImageUrl:
           p.productImageUrl && p.productImageUrl.startsWith("data:") && p.productImageUrl.length > 50000
-            ? "/images/featured/fastway.webp"
+            ? "/images/continental-premiumcontact-7.webp"
             : p.productImageUrl,
         vehicleImageUrl:
           p.vehicleImageUrl && p.vehicleImageUrl.startsWith("data:") && p.vehicleImageUrl.length > 50000
-            ? "/images/featured/fastway-bg.jpg"
+            ? "/images/vehicles/suv-highway.webp"
             : p.vehicleImageUrl,
       })),
       messages: state.messages.slice(-30),

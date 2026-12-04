@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
+import { isBlockedProduct } from '@/lib/blocked-brands';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -38,8 +39,10 @@ export const Route = createFileRoute('/api/public/catalogo')({
         const sel = (s: string): string => s;
         let query = supabase
           .from('products')
-          .select(sel('id, brand, model, size, category, categories, price_ars, stock, free_shipping'))
+          .select(sel('id, brand, model, size, category, categories, price_ars, stock, free_shipping, slug'))
           .eq('is_active', true)
+          .not('brand', 'ilike', '%xbri%')
+          .not('brand', 'ilike', '%sunset%')
           .order('brand', { ascending: true })
           .limit(limit);
 
@@ -64,7 +67,7 @@ export const Route = createFileRoute('/api/public/catalogo')({
           return Response.json({ error: 'No se pudo leer el catálogo' }, { status: 500, headers: CORS });
         }
 
-        const productos = (data ?? []).map((p) => ({
+        const productos = (data ?? []).filter((p) => !isBlockedProduct(p as any)).map((p) => ({
           id: p.id,
           marca: p.brand,
           modelo: p.model,

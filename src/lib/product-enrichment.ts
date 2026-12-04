@@ -98,13 +98,13 @@ export function resolveVehicleBackdrop(p: ProductEnrichmentInput): VehicleBackdr
 
   if (
     cat === "camiones" ||
-    /\b(xcurve|robusto|ecomix|ecocity|trans\s*master|traccion|tracción|direccional|liso|18pr|20pr|16pr)\b/i.test(
+    /\b(robusto|ecomix|ecocity|trans\s*master|traccion|tracción|direccional|liso|18pr|20pr|16pr)\b/i.test(
       modelLow,
     ) ||
     /R22\.5|R17\.5|R19\.5|R20\b/.test(sizeUp)
   ) {
     return {
-      image: "/images/featured/xcurve-bg.jpg",
+      image: "/images/vehicles/van-cargo.webp",
       label: "Camión / Transporte Pesado",
       segment: "camion",
     };
@@ -134,13 +134,13 @@ export function resolveVehicleBackdrop(p: ProductEnrichmentInput): VehicleBackdr
   }
 
   if (
-    /\b(a\/t|at\b|atr|all[\s-]*terrain|brutus|r\/t|grabber|wrangler|open\s*country|destination|wildpeak|terra|primemax)\b/i.test(
+    /\b(a\/t|at\b|atr|all[\s-]*terrain|r\/t|grabber|wrangler|open\s*country|destination|wildpeak|terra|primemax)\b/i.test(
       modelLow,
     ) ||
     cat === "camionetas"
   ) {
     return {
-      image: "/images/featured/brutus-bg.jpg",
+      image: "/images/vehicles/pickup-mud-mt.webp",
       label: "Camioneta 4x4 All-Terrain",
       segment: "pickup-at",
     };
@@ -174,7 +174,7 @@ export function resolveVehicleBackdrop(p: ProductEnrichmentInput): VehicleBackdr
   }
 
   return {
-    image: "/images/featured/fastway-bg.jpg",
+    image: "/images/vehicles/suv-highway.webp",
     label: "Auto Urbano / Ruta",
     segment: "auto",
   };

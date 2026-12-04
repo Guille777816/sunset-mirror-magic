@@ -10,6 +10,7 @@ import {
   resolveProductListImages,
   type SiblingImageLookup,
 } from "@/lib/product-image-resolver";
+import { isBlockedAssetUrl, isBlockedProduct } from "@/lib/blocked-brands";
 
 // Cache en memoria a nivel de Worker/Servidor para evitar consultas pesadas repetidas
 // de 7.800+ productos a Supabase en cada visita (elimina tiempos de 4-8s y timeouts 500)
@@ -47,27 +48,59 @@ export const listPublicProducts = createServerFn({ method: "GET" }).handler(asyn
   }
 
   try {
-    // Timeout seguro de 12s para no bloquear el Worker ni el renderizado
-    const queryPromise = supabase
+    // Dos consultas paralelas livianas: evitamos traer blobs base64 (data:...) de image_url y vehicle_image_url
+    // que antes superaban los 35s y disparaban timeout. Además excluimos marcas retiradas del catálogo.
+    const normalQuery = supabase
       .from("products")
-      .select("id,slug,brand,model,size,category,categories,price_ars,stock,image_url,vehicle_image_url,vehicle_tag,is_featured,free_shipping,catalog_url")
+      .select("id,slug,brand,model,size,category,categories,price_ars,stock,image_url,vehicle_tag,is_featured,free_shipping,catalog_url")
       .eq("is_active", true)
+      .not("brand", "ilike", "%xbri%")
+      .not("brand", "ilike", "%sunset%")
+      .or("image_url.is.null,image_url.not.like.data:*")
       .order("is_featured", { ascending: false })
       .order("created_at", { ascending: false });
 
-    const timeoutPromise = new Promise<{ data: null; error: Error }>((_, reject) =>
-      setTimeout(() => reject(new Error("Supabase public products query timed out")), 12000)
+    const inlineImageRowsQuery = supabase
+      .from("products")
+      .select("id,slug,brand,model,size,category,categories,price_ars,stock,vehicle_tag,is_featured,free_shipping,catalog_url")
+      .eq("is_active", true)
+      .not("brand", "ilike", "%xbri%")
+      .not("brand", "ilike", "%sunset%")
+      .like("image_url", "data:*")
+      .order("is_featured", { ascending: false })
+      .order("created_at", { ascending: false });
+
+    const timeoutPromise = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("Supabase public products query timed out")), 20000)
     );
 
-    const { data, error } = await (Promise.race([queryPromise, timeoutPromise]) as any);
-    if (error) throw new Error(error.message);
+    const [normalRes, inlineRes] = await (Promise.race([
+      Promise.all([normalQuery, inlineImageRowsQuery]),
+      timeoutPromise,
+    ]) as any);
+
+    if (normalRes?.error) throw new Error(normalRes.error.message);
+    if (inlineRes?.error) throw new Error(inlineRes.error.message);
+
+    const seenIds = new Set<string>();
+    const rawCombined: any[] = [];
+    for (const row of [...(normalRes?.data ?? []), ...(inlineRes?.data ?? [])]) {
+      if (!row?.id || seenIds.has(row.id)) continue;
+      if (isBlockedProduct(row)) continue;
+      seenIds.add(row.id);
+      rawCombined.push({
+        ...row,
+        image_url: isBlockedAssetUrl(row.image_url) ? null : row.image_url ?? null,
+        catalog_url: isBlockedAssetUrl(row.catalog_url) ? null : row.catalog_url ?? null,
+      });
+    }
 
     const MOTO_KEYWORDS = [
       "starcross", "scorcher", "road 6", "pilot road", "commander",
       "anakee", "ac 10", "city grip", "bib mouse", "bib mousse", "reggae", "tourance"
     ];
 
-    const mapped = (data ?? []).map((p: any) => {
+    const mapped = rawCombined.map((p: any) => {
       let cat = p.category;
       let cats = Array.isArray(p.categories) ? [...p.categories] : (p.category ? [p.category] : []);
       const mLow = String(p.model || "").toLowerCase();

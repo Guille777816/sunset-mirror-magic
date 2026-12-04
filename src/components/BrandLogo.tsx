@@ -25,8 +25,6 @@ export function normalizeBrandKey(rawBrand: string): string {
   if (b.includes("durable")) return "durable";
   if (b.includes("duraturn")) return "duraturn";
   if (b.includes("linglong") || b.includes("ling long")) return "linglong";
-  if (b.includes("sunset")) return "sunset";
-  if (b.includes("xbri")) return "xbri";
   if (b.includes("westlake") || b.includes("west lake")) return "westlake";
   if (b.includes("triangle")) return "triangle";
   if (b.includes("wanli")) return "wanli";
@@ -50,7 +48,6 @@ export function normalizeBrandKey(rawBrand: string): string {
 }
 
 export const DEFAULT_BRAND_LOGO_MAP: Record<string, string> = {
-  xbri: "/images/brands/xbri.webp",
   teraflex: "/images/brands/teraflex.webp",
   continental: "/images/brands/continental.png",
   massimo: "/images/brands/massimo.webp",
@@ -58,8 +55,6 @@ export const DEFAULT_BRAND_LOGO_MAP: Record<string, string> = {
   linglong: "/images/brands/linglong.webp",
   "ling long": "/images/brands/linglong.webp",
   firemax: "/images/brands/firemax.webp",
-  sunset: "/images/brands/sunset.svg",
-  "sunset tires": "/images/brands/sunset-tires.webp",
   hankook: "/images/brands/hankook.png",
   bridgestone: "/images/brands/bridgestone.png",
   bridgstone: "/images/brands/bridgestone.png",

@@ -258,7 +258,7 @@ export function getCategoryFallbackImage(p: ProductImageInput): string {
     return "https://www.gyscubiertas.com.py/userfiles/images/productos/600/bkt-fl-252-r.jpg";
   }
   if (cat === "camiones") {
-    return "/images/featured/xcurve.webp";
+    return "/images/continental-vancontact-ultra.webp";
   }
   if (
     cat === "camionetas" ||
@@ -268,13 +268,17 @@ export function getCategoryFallbackImage(p: ProductImageInput): string {
     modelLow.includes("a/t") ||
     modelLow.includes("stt")
   ) {
-    return "/images/featured/brutus.webp";
+    return "/images/continental-crosscontact-atr.webp";
   }
-  return "/images/featured/fastway.webp";
+  return "/images/continental-premiumcontact-7.webp";
 }
 
 export function resolveDirectProductImage(p: ProductImageInput): string | null {
   const raw = typeof p.image_url === "string" ? p.image_url.trim() : "";
+
+  if (raw && /(xbri|sunset|brutus|fastway|xcurve|cargoplus)/i.test(raw)) {
+    return null;
+  }
 
   if (raw && POSADAS_LOCAL_IMAGE_MAP[raw]) {
     return POSADAS_LOCAL_IMAGE_MAP[raw];

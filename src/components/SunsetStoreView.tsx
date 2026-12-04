@@ -320,7 +320,7 @@ export function SunsetStoreView({
       return true;
     });
 
-    // Ordenar: por defecto desde el precio más económico al más alto (como en sunset.com.py)
+    // Ordenar: por defecto desde el precio más económico al más alto
     return list.sort((a, b) => {
       const priceA = Number(a.price_ars) > 0 ? Number(a.price_ars) : Infinity;
       const priceB = Number(b.price_ars) > 0 ? Number(b.price_ars) : Infinity;
@@ -400,7 +400,7 @@ export function SunsetStoreView({
   return (
     <div id="tienda-catalogo" className="w-full bg-[#f8f9fa] py-8 sm:py-12 border-t border-neutral-200">
       <div className="container mx-auto px-4 max-w-7xl">
-        {/* Cabecera estilo Sunset / XBRI */}
+        {/* Cabecera del catálogo Le Radial */}
         <div className="mb-8">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
             <nav className="text-xs text-neutral-400 flex items-center gap-1.5 font-medium">
@@ -705,7 +705,7 @@ export function SunsetStoreView({
               </div>
             </div>
 
-            {/* Listado de Tarjetas estilo Sunset */}
+            {/* Listado de tarjetas de catálogo */}
             {filteredProducts.length === 0 ? (
               <div className="rounded-2xl border border-neutral-200 bg-white p-12 text-center shadow-sm space-y-4">
                 <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-neutral-100 text-neutral-400">

@@ -627,19 +627,21 @@ function Index() {
         </div>
       </div>
 
-      {/* Top Banner Sorteo Navideño */}
-      <div className="bg-gradient-to-r from-red-600 via-red-700 to-amber-600 text-white text-xs py-2 px-4 shadow-inner">
+      {/* Barra informativa Le Radial */}
+      <div className="bg-slate-900 text-slate-100 text-xs py-2 px-4 border-b border-slate-800">
         <div className="container mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-medium">
-            <span className="font-bold bg-white/20 px-2 py-0.5 rounded text-[10px] tracking-wider uppercase">🎄 Sorteo 23/12</span>
-            <span>¡Sorteamos <strong>4 Neumáticos XBRI Ecology</strong> a elección para tu Sedán o SUV por Lotería Nacional!</span>
+            <span className="font-bold bg-[#E3151A] text-white px-2 py-0.5 rounded text-[10px] tracking-wider uppercase">Le Radial</span>
+            <span><strong>15% OFF</strong> por transferencia bancaria · <strong>Envíos a toda la Argentina</strong> · Primeras marcas con garantía.</span>
           </div>
-          <Link
-            to="/sorteo"
-            className="shrink-0 bg-white text-red-700 hover:bg-amber-100 font-extrabold px-3 py-1 rounded-full text-xs shadow transition-all duration-200"
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0 bg-white text-slate-900 hover:bg-slate-100 font-bold px-3 py-1 rounded-full text-xs shadow transition"
           >
-            Obtener mi número gratis →
-          </Link>
+            Consultar por WhatsApp →
+          </a>
         </div>
       </div>
 
@@ -767,25 +769,26 @@ function Index() {
       </header>
 
       <main id="main-content">
-        {/* Hero estilo XBRI / Sunset con Video nítido y Buscador Flotante Glassmorphism */}
-        <section id="buscador" className="relative overflow-visible min-h-[580px] md:min-h-[660px] flex items-center justify-center bg-[#0b0d10] py-12 md:py-20 z-20">
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <video
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="absolute inset-0 h-full w-full object-cover opacity-85"
-              poster={optimizeImg(settings?.hero_image_url, 800, 60) || heroTire}
-            >
-              <source src="/videos/hero-loop.mp4" type="video/mp4" />
-            </video>
-            {/* Capa de contraste suave para resaltar el video y el marco glassmorphism */}
-            <div className="absolute inset-0 bg-black/25 pointer-events-none" />
+        {/* Hero propio de Le Radial */}
+        <section id="buscador" className="relative overflow-visible bg-gradient-to-br from-slate-950 via-slate-900 to-neutral-950 py-12 md:py-16 z-20 border-b border-slate-800">
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-[#E3151A]/15 blur-3xl" />
+            <div className="absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-sky-500/10 blur-3xl" />
           </div>
 
           <div className="relative container mx-auto px-4 z-10 flex flex-col items-center">
-            {/* Buscador Interactivo Glassmorphism estilo XBRI / Sunset */}
+            <div className="mb-8 text-center max-w-3xl">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-slate-200">
+                Catálogo Multimarca · Le Radial SRL
+              </span>
+              <h1 className="mt-4 text-3xl font-black tracking-tight text-white md:text-5xl">
+                Encontrá el neumático exacto para tu vehículo
+              </h1>
+              <p className="mt-3 text-sm md:text-base text-slate-300">
+                Michelin, Continental, Pirelli, Bridgestone, Goodyear, Firestone, Fate y más · Stock real con envíos a todo el país.
+              </p>
+            </div>
+
             <InteractiveTireSearch
               products={products as any[]}
               onSearch={({ width, aspect, rim }) => {
@@ -844,7 +847,7 @@ function Index() {
           </div>
         </section>
 
-      {/* Vista de Tienda y Catálogo estilo Sunset / XBRI (Sólo visible cuando el usuario busca o filtra) */}
+      {/* Vista de tienda y catálogo (Sólo visible cuando el usuario busca o filtra) */}
       {isCatalogOpen && (
         <SunsetStoreView
           products={products as any[]}
@@ -897,7 +900,7 @@ function Index() {
         />
       )}
 
-      {/* Vista 'Todas las medidas' estilo Sunset / XBRI */}
+      {/* Vista 'Todas las medidas' */}
       {viewAllSizes && (
         <AllSizesBrowser
           products={products as any[]}
@@ -939,35 +942,17 @@ function Index() {
         </div>
       </section>
 
-      {/* Rueda giratoria interactiva ("Cómo leer la medida de su neumático") */}
+      {/* Guía práctica de lectura de medidas */}
       {!isCatalogOpen && !viewAllSizes && (
         <TireSizeGuide />
       )}
 
-      {/* Productos Destacados (Fondo blanco solicitado) */}
+      {/* Productos Destacados */}
       {!isCatalogOpen && !viewAllSizes && (
         <FeaturedWhiteSection products={products as any[]} />
       )}
 
-      {/* Video promocional XBRI (reemplaza el carrusel de banners) */}
-      {!isCatalogOpen && !viewAllSizes && (
-        <section id="banners" className="container mx-auto px-4 py-10">
-          <div className="overflow-hidden rounded-3xl bg-black shadow-[var(--shadow-product)]">
-            <video
-              src="/videos/xbri-promo.mp4"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              className="aspect-video h-auto w-full object-cover"
-              aria-label="Video promocional XBRI"
-            />
-          </div>
-        </section>
-      )}
-
-      {/* Carruseles auto-scroll por categoría (estilo página original) */}
+      {/* Carruseles auto-scroll por categoría */}
       {!isCatalogOpen && !viewAllSizes && (
         <>
           {ofertasYEnvio.length > 0 && (
@@ -995,15 +980,15 @@ function Index() {
         </>
       )}
 
-      {/* Sección Redes Sociales Collage estilo Sunset */}
+      {/* Sección Redes Sociales */}
       {!isCatalogOpen && !viewAllSizes && (
         <SocialCollageSection
-          instagramUrl={(settings as any)?.instagram || "https://www.instagram.com/leradialsrl"}
-          facebookUrl={(settings as any)?.facebook || "https://www.facebook.com/leradialsrl"}
+          instagramUrl={(settings as any)?.instagram || "https://www.instagram.com/leradialneumaticos"}
+          facebookUrl={(settings as any)?.facebook || "https://www.facebook.com/profile.php?id=61592486653896"}
         />
       )}
 
-      {/* Sucursales estilo Sunset */}
+      {/* Sucursales */}
       {!isCatalogOpen && !viewAllSizes && (
         <BranchLocationSection
           branches={parseBranches(settings?.category_images)}
@@ -1405,12 +1390,7 @@ function AutoCarousel({
 
 type BannerRow = { id: string; title: string; subtitle: string; image_url: string; link_url: string };
 
-const DEFAULT_BANNERS: BannerRow[] = [
-  { id: "xbri-fastway", title: "", subtitle: "", image_url: "/images/banners/es_desktop_fastway.jpg", link_url: "/?medida=175/75R13" },
-  { id: "xbri-cargoplus", title: "", subtitle: "", image_url: "/images/banners/es_desktop_cargoplus.jpg", link_url: "/?medida=205/70R15C" },
-  { id: "xbri-brutus", title: "", subtitle: "", image_url: "/images/banners/es_desktop_brutus.jpg", link_url: "/?medida=285/70R17" },
-  { id: "xbri-linea", title: "", subtitle: "", image_url: "/images/banners/es_desktop_linea_brutus.jpg", link_url: "/?categoria=autos" }
-];
+const DEFAULT_BANNERS: BannerRow[] = [];
 
 function BannerCarousel({ banners, circleLogoUrl }: { banners: BannerRow[]; circleLogoUrl: string }) {
   const autoplay = useMemo(

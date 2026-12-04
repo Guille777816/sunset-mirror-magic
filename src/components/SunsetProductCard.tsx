@@ -42,19 +42,19 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
   });
 
   // Fallback placeholder tire if image is missing
-  const isPickup = p.category === "camionetas" || p.category === "suv" || p.model?.toLowerCase().includes("brutus");
-  const isTruck = p.category === "camiones" || p.category === "pesados" || p.model?.toLowerCase().includes("xcurve");
+  const isPickup = p.category === "camionetas" || p.category === "suv";
+  const isTruck = p.category === "camiones" || p.category === "pesados";
   const isIndustrial = p.category === "industriales" || p.category === "industrial" || (Array.isArray(p.categories) && (p.categories.includes("industriales") || p.categories.includes("industrial")));
   const isAgro = p.category === "agricolas" || p.category === "agro" || (Array.isArray(p.categories) && (p.categories.includes("agricolas") || p.categories.includes("agro")));
   const fallbackImg = isPickup
-    ? "/images/featured/brutus.webp"
+    ? "/images/continental-crosscontact-atr.webp"
     : isTruck
-    ? "/images/featured/xcurve.webp"
+    ? "/images/continental-vancontact-ultra.webp"
     : isIndustrial
     ? "https://www.gyscubiertas.com.py/userfiles/images/productos/600/bkt-fl-252-r.jpg"
     : isAgro
     ? "https://www.gyscubiertas.com.py/userfiles/images/productos/600/bkt-tr-273-r.jpg"
-    : "/images/featured/fastway.webp";
+    : "/images/continental-premiumcontact-7.webp";
 
   const customVehicleImg = (p as any).vehicle_image_url || settings?.category_images?.[`vehicle:${p.id}`] || (p.slug ? settings?.category_images?.[`vehicle:${p.slug}`] : null);
   const customVehicleLabel = (p as any).vehicle_tag || settings?.category_images?.[`vehicle_label:${p.id}`] || (p.slug ? settings?.category_images?.[`vehicle_label:${p.slug}`] : null);

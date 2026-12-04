@@ -38,41 +38,47 @@ export function FeaturedWhiteSection({ products }: FeaturedWhiteSectionProps) {
     staleTime: 60_000,
   });
 
-  // Destacados exclusivos: Línea XBRI Brutus protegida
-  const brutusList = (products || []).filter(
+  // Selección destacada multimarca (primeras marcas en stock)
+  const featuredFlagged = (products || []).filter((p) => p.is_featured && Number(p.price_ars) > 0);
+  const topBrandFallback = (products || []).filter(
     (p) =>
-      p.brand?.toUpperCase().includes("XBRI") &&
-      p.model?.toUpperCase().includes("BRUTUS")
+      Number(p.price_ars) > 0 &&
+      /^(CONTINENTAL|MICHELIN|PIRELLI|BRIDGESTONE|GOODYEAR|FATE)$/i.test(String(p.brand || "").trim())
   );
-  const displayList = brutusList.length > 0 ? brutusList.slice(0, 6) : (products || []).filter((p) => p.is_featured).slice(0, 6);
+  const displayList =
+    featuredFlagged.length >= 6
+      ? featuredFlagged.slice(0, 6)
+      : [...featuredFlagged, ...topBrandFallback.filter((p) => !featuredFlagged.some((f) => f.id === p.id))].slice(0, 6);
 
   if (displayList.length === 0) return null;
 
   return (
-    <section id="productos-destacados" className="w-full bg-white py-16 lg:py-24 border-t border-neutral-100 text-neutral-900">
+    <section id="productos-destacados" className="w-full bg-slate-50 py-16 lg:py-20 border-t border-slate-200 text-neutral-900">
       <div className="container mx-auto px-4 max-w-6xl">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="inline-block rounded-full bg-red-100 px-3.5 py-1 text-[11px] font-black uppercase tracking-wider text-[#E3151A]">
-            Destacados Exclusivos
-          </span>
-          <h2 className="mt-3 text-3xl font-black uppercase tracking-tight text-neutral-900 md:text-5xl">
-            Productos Destacados
-          </h2>
-          <p className="mt-3 text-sm text-neutral-500">
-            Neumáticos con máxima durabilidad, adherencia superior y precios directos para entrega inmediata.
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10">
+          <div>
+            <span className="inline-block rounded-md bg-red-50 border border-red-200 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#E3151A]">
+              Selección Le Radial
+            </span>
+            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
+              Neumáticos más buscados
+            </h2>
+          </div>
+          <p className="text-sm text-slate-600 max-w-md">
+            Primeras marcas con garantía de fábrica, 15% OFF por transferencia bancaria y envíos a todo el país.
           </p>
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {displayList.map((p) => {
-            const isPickup = p.category === "camionetas" || p.category === "suv" || p.model?.toLowerCase().includes("brutus");
-            const isTruck = p.category === "camiones" || p.category === "pesados" || p.model?.toLowerCase().includes("xcurve");
+            const isPickup = p.category === "camionetas" || p.category === "suv";
+            const isTruck = p.category === "camiones" || p.category === "pesados";
 
             const tireImg = p.image_url || (isPickup
-              ? "/images/featured/brutus.webp" 
-              : isTruck 
-              ? "/images/featured/xcurve.webp" 
-              : "/images/featured/fastway.webp");
+              ? "/images/continental-crosscontact-atr.webp"
+              : isTruck
+              ? "/images/continental-vancontact-ultra.webp"
+              : "/images/continental-premiumcontact-7.webp");
 
             const customVehicleBg = (p as any).vehicle_image_url || settings?.category_images?.[`vehicle:${p.id}`] || (p.slug ? settings?.category_images?.[`vehicle:${p.slug}`] : null);
             const customVehicleLabel = (p as any).vehicle_tag || settings?.category_images?.[`vehicle_label:${p.id}`] || (p.slug ? settings?.category_images?.[`vehicle_label:${p.slug}`] : null);

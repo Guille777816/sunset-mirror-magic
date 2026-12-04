@@ -453,50 +453,19 @@ export function InteractiveTireSearch({
     });
   };
 
-  // Configuración de los 3 pasos de la infografía dinámica estilo reloj de XBRI
-  const guideSteps = [
-    {
-      key: "width",
-      val: selectedWidth || "175",
-      label: "ANCHO",
-      lineY: 62,
-      targetX: 200,
-      targetY: 62,
-    },
-    {
-      key: "aspect",
-      val: selectedAspect || "70",
-      label: "ALTO",
-      lineY: 82,
-      targetX: 236,
-      targetY: 82,
-    },
-    {
-      key: "rim",
-      val: selectedRim || "14",
-      label: "ARO",
-      lineY: 104,
-      targetX: 270,
-      targetY: 104,
-    },
-  ];
-
-  const currentGuide = guideSteps[activeGuideIndex];
-
   return (
-    <div ref={containerRef} className={`relative w-full max-w-5xl mx-auto z-30 px-2 sm:px-4 ${className}`}>
-      {/* Marco principal Glassmorphism idéntico a XBRI */}
-      <div className="relative overflow-visible rounded-[32px] sm:rounded-[38px] border border-white/20 bg-black/20 backdrop-blur-[6px] p-6 sm:p-10 md:p-12 shadow-[0_30px_70px_rgba(0,0,0,0.35)] transition-all">
-        {/* Título idéntico a XBRI */}
-        <h2 className="mb-6 text-center text-2xl sm:text-3xl md:text-[38px] font-black uppercase tracking-[0.06em] text-white drop-shadow-md">
-          BUSCAR EL NEUMÁTICO IDEAL
-        </h2>
+    <div ref={containerRef} className={`relative w-full max-w-4xl mx-auto z-30 px-2 sm:px-4 ${className}`}>
+      {/* Panel de búsqueda Le Radial */}
+      <div className="relative overflow-visible rounded-3xl border border-slate-700/80 bg-slate-900/90 p-5 sm:p-8 shadow-2xl transition-all">
+        <p className="mb-4 text-center text-xs sm:text-sm font-bold uppercase tracking-widest text-slate-300">
+          Buscá por marca, modelo o seleccioná tu medida
+        </p>
 
-        {/* ────────────────── BUSCADOR INTELIGENTE POR MARCA, MODELO O MEDIDA ────────────────── */}
-        <div className="relative mb-6 z-40">
+        {/* Buscador inteligente por marca, modelo o medida */}
+        <div className="relative mb-5 z-40">
           <form
             onSubmit={handleSmartSubmit}
-            className="flex items-center rounded-full bg-white p-1.5 pl-4 sm:pl-5 shadow-[0_12px_35px_rgba(0,0,0,0.35)] ring-2 ring-white/40 focus-within:ring-[#E3151A] transition"
+            className="flex items-center rounded-2xl bg-white p-1.5 pl-4 sm:pl-5 shadow-lg ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-[#E3151A] transition"
           >
             <Search className="h-5 w-5 text-[#E3151A] shrink-0 mr-2.5" />
             <input
@@ -512,7 +481,7 @@ export function InteractiveTireSearch({
                 setSmartOpen(true);
               }}
               onKeyDown={handleSmartKeyDown}
-              placeholder="Buscá por marca o modelo (ej: Continental, XBRI, 225/75R16 Ecocontact Premium)"
+              placeholder="Ej: Continental, Michelin, Pirelli, 205/55R16 o 265/65R17..."
               aria-label="Buscar neumáticos por marca, modelo o medida"
               autoComplete="off"
               className="w-full bg-transparent py-2 text-sm sm:text-[15px] font-semibold text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
@@ -646,7 +615,7 @@ export function InteractiveTireSearch({
                           const p = m.product;
                           const priceArs = Number(p.price_ars) || 0;
                           const transferPrice = Math.round(priceArs * 0.85);
-                          const thumb = p.image_url || "/images/featured/fastway.webp";
+                          const thumb = p.image_url || "/images/continental-premiumcontact-7.webp";
                           return (
                             <button
                               key={p.id}
@@ -668,8 +637,8 @@ export function InteractiveTireSearch({
                                     className="max-h-full max-w-full object-contain"
                                     onError={(e) => {
                                       const el = e.currentTarget;
-                                      if (!el.src.endsWith("/images/featured/fastway.webp")) {
-                                        el.src = "/images/featured/fastway.webp";
+                                      if (!el.src.endsWith("/images/continental-premiumcontact-7.webp")) {
+                                        el.src = "/images/continental-premiumcontact-7.webp";
                                       }
                                     }}
                                   />
@@ -716,7 +685,7 @@ export function InteractiveTireSearch({
                         No encontramos un modelo exacto para "{smartQuery.trim()}"
                       </p>
                       <p className="text-xs text-neutral-500">
-                        Probá escribir solo la marca (ej: Continental, XBRI, Pirelli) o la medida (ej: 225/75R16).
+                        Probá escribir solo la marca (ej: Continental, Michelin, Pirelli) o la medida (ej: 225/75R16).
                       </p>
                     </div>
                   )}
@@ -905,133 +874,7 @@ export function InteractiveTireSearch({
           </div>
         </div>
 
-        {/* ────────────────── INFOGRAFÍA DINÁMICA IDÉNTICA A XBRI CON RELOJ AUTOMÁTICO ────────────────── */}
-        <div className="mt-12 pt-6 flex flex-col md:flex-row items-center justify-between gap-6 border-t border-white/10 relative">
-          {/* Ilustración de neumático idéntica a XBRI */}
-          <div className="flex items-center gap-4 w-full md:w-auto relative">
-            <svg viewBox="0 0 340 180" className="w-72 sm:w-84 md:w-96 h-auto shrink-0 select-none overflow-visible" fill="none">
-              <defs>
-                {/* Arco exacto que recorre el flanco del neumático */}
-                <path id="tireTextArc" d="M 50 170 A 135 135 0 0 1 290 170" fill="none" />
-              </defs>
-
-              {/* Banda de rodamiento externa con ranuras */}
-              <path
-                d="M 15 170 A 170 170 0 0 1 325 170"
-                stroke="white"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                opacity="0.9"
-              />
-              <path
-                d="M 28 170 A 155 155 0 0 1 312 170"
-                stroke="white"
-                strokeWidth="2"
-                strokeDasharray="4 6"
-                opacity="0.5"
-              />
-              {/* Flanco exterior donde va escrita la medida */}
-              <path
-                d="M 42 170 A 142 142 0 0 1 298 170"
-                stroke="white"
-                strokeWidth="2"
-                opacity="0.85"
-              />
-
-              {/* Texto en el flanco con el resaltado dinámico en ROJO */}
-              <text fontSize="14" fontWeight="900" letterSpacing="2">
-                <textPath href="#tireTextArc" startOffset="18%">
-                  <tspan
-                    fill={activeGuideIndex === 0 ? "#E3151A" : "white"}
-                    className="transition-colors duration-500 font-black"
-                  >
-                    175
-                  </tspan>
-                  <tspan fill="white">/</tspan>
-                  <tspan
-                    fill={activeGuideIndex === 1 ? "#E3151A" : "white"}
-                    className="transition-colors duration-500 font-black"
-                  >
-                    70
-                  </tspan>
-                  <tspan fill="white">R</tspan>
-                  <tspan
-                    fill={activeGuideIndex === 2 ? "#E3151A" : "white"}
-                    className="transition-colors duration-500 font-black"
-                  >
-                    14
-                  </tspan>
-                  <tspan fill="white" opacity="0.8" fontSize="12" letterSpacing="1">
-                    {" "}84T FASTWAY
-                  </tspan>
-                </textPath>
-              </text>
-
-              {/* Borde inferior del flanco */}
-              <path
-                d="M 62 170 A 120 120 0 0 1 278 170"
-                stroke="white"
-                strokeWidth="1.5"
-                opacity="0.75"
-              />
-              {/* Aro de la llanta */}
-              <path
-                d="M 75 170 A 108 108 0 0 1 265 170"
-                stroke="white"
-                strokeWidth="2.5"
-                opacity="0.95"
-              />
-
-              {/* Línea horizontal continua blanca que va desde la cubierta hacia el número (idéntica a XBRI) */}
-              <line
-                x1={currentGuide.targetX}
-                y1={currentGuide.lineY}
-                x2="380"
-                y2={currentGuide.lineY}
-                stroke="white"
-                strokeWidth="2"
-                className="transition-all duration-700 ease-in-out"
-              />
-            </svg>
-          </div>
-
-          {/* Bloque dinámico de la derecha: Título + Número Gigante único (relojito) */}
-          <div className="flex flex-col items-center sm:items-end justify-center w-full md:w-auto text-center sm:text-right pr-2 sm:pr-8">
-            <span className="text-[11px] font-bold uppercase tracking-[1.4px] text-white/70 block mb-2">
-              COMO CONOCER LA MEDIDA DE SUS CUBIERTAS
-            </span>
-
-            {/* Número que va cambiando automáticamente con animación */}
-            <div
-              key={activeGuideIndex}
-              className="animate-in fade-in slide-in-from-right-4 duration-300 flex flex-col items-center sm:items-end"
-            >
-              <div className="text-6xl sm:text-7xl md:text-8xl font-black text-white tracking-tight leading-none">
-                {currentGuide.val}
-              </div>
-              <div className="text-xs sm:text-sm font-black uppercase tracking-[2px] text-white/80 mt-2">
-                {currentGuide.label}
-              </div>
-            </div>
-
-            {/* Indicadores de bolitas/steps debajo del número */}
-            <div className="flex items-center gap-2 mt-4">
-              {[0, 1, 2].map((idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setActiveGuideIndex(idx)}
-                  className={`h-2 rounded-full transition-all duration-500 ${
-                    activeGuideIndex === idx ? "w-8 bg-[#E3151A]" : "w-2 bg-white/30 hover:bg-white/60"
-                  }`}
-                  aria-label={`Paso ${idx + 1}`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* ────────────────── BANDEJA FLOTANTE INFERIOR ESTILO XBRI ────────────────── */}
+        {/* Bandeja desplegable de selección de medidas */}
         {openStep && (
           <div className="mt-6 rounded-2xl bg-white p-5 sm:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.3)] border border-neutral-100 animate-in fade-in zoom-in-95 duration-150">
             {/* Input de filtro predictivo dentro de la bandeja con soporte para Enter y medida directa */}

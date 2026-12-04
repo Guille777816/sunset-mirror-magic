@@ -16,18 +16,6 @@ interface SaleNotification {
 }
 
 const SALES_POOL: (Omit<SaleNotification, "timeAgo" | "qty"> & { defaultQty?: number; isWholesale?: boolean })[] = [
-  // Pedido Mayorista Camión (el que pidió el cliente: 100x 295/80R22.5)
-  {
-    customer: "Transportes del Norte",
-    city: "Rosario, SF",
-    brand: "XBRI",
-    model: "Forza Block P1",
-    size: "295/80 R22.5",
-    slug: "xbri-r-152-149j-forza-block-p1-295-80r22-5",
-    image_url: "https://xbri.com.py/img/pattern/xbri/106109/xbri_forza-block.webp",
-    defaultQty: 100,
-    isWholesale: true,
-  },
   {
     customer: "Lucas",
     city: "Rosario, SF",
@@ -38,44 +26,22 @@ const SALES_POOL: (Omit<SaleNotification, "timeAgo" | "qty"> & { defaultQty?: nu
     image_url: "https://cdn.shopify.com/s/files/1/0780/9535/1865/files/neumatico-michelin-primacy-5-01.webp?v=1790922985",
   },
   {
-    customer: "Logística Pampeana",
-    city: "Córdoba",
-    brand: "WESTLAKE",
-    model: "WSR1 Heavy 18PR",
-    size: "295/80 R22.5",
-    slug: "west-lake-wsr1-18pr-154-151m-315-80r22-5",
-    image_url: "/images/featured/xcurve.webp",
-    defaultQty: 48,
-    isWholesale: true,
-  },
-  {
     customer: "Martín",
     city: "Córdoba Capital",
-    brand: "XBRI",
-    model: "Fastway A2",
-    size: "185/65 R14",
-    slug: "xbri-185-65r14-86h-fastway-a2",
-    image_url: "/images/featured/fastway.webp",
-  },
-  {
-    customer: "Distribuidora Cuyo",
-    city: "Mendoza",
-    brand: "XBRI",
-    model: "Fastway C1 (Lote Gomera)",
-    size: "175/70 R13",
-    slug: "xbri-185-65r14-86h-fastway-a2",
-    image_url: "/images/featured/fastway.webp",
-    defaultQty: 40,
-    isWholesale: true,
+    brand: "CONTINENTAL",
+    model: "PremiumContact 7",
+    size: "225/45 R17",
+    slug: "continental-premiumcontact-7-225-45r17-91y",
+    image_url: "/images/continental-premiumcontact-7.webp",
   },
   {
     customer: "Esteban",
     city: "Tandil, Bs. As.",
-    brand: "XBRI",
-    model: "Brutus T/A",
+    brand: "CONTINENTAL",
+    model: "CrossContact ATR",
     size: "265/65 R17",
-    slug: "xbri-xbri-lt265-65r17-120-117s-brutus-t-a",
-    image_url: "/images/featured/brutus.webp",
+    slug: "continental-crosscontact-atr-265-65r17",
+    image_url: "/images/continental-crosscontact-atr.webp",
   },
   {
     customer: "Gonzalo",
@@ -93,8 +59,8 @@ const SALES_POOL: (Omit<SaleNotification, "timeAgo" | "qty"> & { defaultQty?: nu
     model: "DO-820 Tracción",
     size: "295/80 R22.5",
     slug: "fate-152-148-g-do-820-295-80r22-5",
-    image_url: "/images/featured/xcurve.webp",
-    defaultQty: 80,
+    image_url: "/images/continental-vancontact-ultra.webp",
+    defaultQty: 40,
     isWholesale: true,
   },
   {
@@ -105,17 +71,6 @@ const SALES_POOL: (Omit<SaleNotification, "timeAgo" | "qty"> & { defaultQty?: nu
     size: "175/65 R14",
     slug: "hankook-hankook-kinergy-st-175-65-r14-82t",
     image_url: "https://cdn.shopify.com/s/files/1/0780/9535/1865/files/neumatico-hankook-kinergy-eco2-01.webp?v=1790923172",
-  },
-  {
-    customer: "Agroservicios del Sur",
-    city: "Venado Tuerto, SF",
-    brand: "BKT",
-    model: "TR-273 R-2 Arrocera",
-    size: "23.1 – 26",
-    slug: "bkt-23-1-26-12pr-bkt-r-3-tr390-e-tl",
-    image_url: "https://www.gyscubiertas.com.py/userfiles/images/productos/600/bkt-tr-273-r.jpg",
-    defaultQty: 6,
-    isWholesale: true,
   },
   {
     customer: "Mariano",
@@ -238,7 +193,7 @@ export function LiveSalesNotification() {
             referrerPolicy="no-referrer"
             className="w-full h-full object-contain"
             onError={(e) => {
-              (e.currentTarget as HTMLImageElement).src = "/images/featured/fastway.webp";
+              (e.currentTarget as HTMLImageElement).src = "/images/continental-premiumcontact-7.webp";
             }}
           />
         </Link>

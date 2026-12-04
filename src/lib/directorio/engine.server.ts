@@ -100,7 +100,7 @@ export async function fetchLeRadialCuratedCatalog(searchHint?: string): Promise<
   }
 
   // 3. Balanced diverse selection per category (popular sizes & recognizable brands)
-  const preferredBrands = ["XBRI", "PIRELLI", "CONTINENTAL", "MICHELIN", "GOODYEAR", "BRIDGESTONE", "FIRESTONE", "DUNLOP", "HANKOOK", "BKT", "WESTLAKE", "FATE"];
+  const preferredBrands = ["PIRELLI", "CONTINENTAL", "MICHELIN", "GOODYEAR", "BRIDGESTONE", "FIRESTONE", "DUNLOP", "HANKOOK", "BKT", "WESTLAKE", "FATE"];
   const catQuotas: Array<[string, number]> = [
     ["autos", 14],
     ["camionetas", 12],
@@ -311,8 +311,8 @@ export function buildLocalFallbackWeeklyPlan(
       productName: fullName,
       productSlug: prod?.slug || null,
       productPriceArs: prod?.priceArs ?? null,
-      productImageUrl: prod?.imageUrl || "/images/featured/fastway.webp",
-      vehicleImageUrl: prod?.vehicleImageUrl || "/images/featured/fastway-bg.jpg",
+      productImageUrl: prod?.imageUrl || "/images/continental-premiumcontact-7.webp",
+      vehicleImageUrl: prod?.vehicleImageUrl || "/images/vehicles/suv-highway.webp",
       vehicleLabel: prod?.vehicleLabel || "Auto Urbano / Ruta",
       posterImageUrl: null,
       posterTheme: slot.defaultTheme,
@@ -405,8 +405,8 @@ function normalizeGeminiPosts(
       productName: fullName,
       productSlug: matchedProd?.slug || null,
       productPriceArs: matchedProd?.priceArs ?? null,
-      productImageUrl: matchedProd?.imageUrl || "/images/featured/fastway.webp",
-      vehicleImageUrl: matchedProd?.vehicleImageUrl || "/images/featured/fastway-bg.jpg",
+      productImageUrl: matchedProd?.imageUrl || "/images/continental-premiumcontact-7.webp",
+      vehicleImageUrl: matchedProd?.vehicleImageUrl || "/images/vehicles/suv-highway.webp",
       vehicleLabel: matchedProd?.vehicleLabel || "Auto Urbano / Ruta",
       posterImageUrl: null,
       posterTheme,
@@ -629,7 +629,7 @@ NUEVO MENSAJE DEL DUEÑO:
 
 Decidí junto a tus 8 agentes qué hacer:
 - Si pide un Reel/video/Historia, activá a Nico y entregá un guión 100% FACELESS (NUNCA salir en cámara: solo tomas de cubiertas, placas, textos grandes en pantalla, música y Doc Le Radial) y guardalo en "reelScript" si corresponde a un día.
-- Si pide cambiar días, medidas, marcas (ej. 4x4, 265/65R17, camiones, agro, XBRI, Pirelli, Michelin, Continental), precios o promos, devolvé en "postPatches" los días actualizados usando productId reales del catálogo.
+- Si pide cambiar días, medidas, marcas (ej. 4x4, 265/65R17, camiones, agro, Pirelli, Michelin, Continental), precios o promos, devolvé en "postPatches" los días actualizados usando productId reales del catálogo.
 - Si pide aprobar días, poné "status": "approved".
 
 Devolvé ÚNICAMENTE JSON válido:

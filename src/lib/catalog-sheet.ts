@@ -52,7 +52,7 @@ export function openPrintableCatalogSheet(
   const installment = Math.round(priceArs / 6);
 
   const origin = window.location.origin;
-  const tirePhoto = toAbsoluteUrl(product.image_url || "/images/featured/fastway.webp");
+  const tirePhoto = toAbsoluteUrl(product.image_url || "/images/continental-premiumcontact-7.webp");
   const vehiclePhoto = toAbsoluteUrl(product.vehicle_image_url || backdrop.image);
   const logoUrl = `${origin}/images/logo-leradial.webp`;
   const productUrl = product.slug ? `${origin}/producto/${product.slug}` : origin;

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { isBlockedProduct } from "@/lib/blocked-brands";
 
 const BASE_URL = "https://leradial.com.ar";
 const PAGE_SIZE = 1000;
@@ -33,7 +34,13 @@ export const Route = createFileRoute("/sitemap.xml")({
 
         while (hasMore) {
           const to = from + PAGE_SIZE - 1;
-          const { data, error } = await supabase.from("products").select("slug").range(from, to);
+          const { data, error } = await supabase
+            .from("products")
+            .select("slug,brand,model")
+            .eq("is_active", true)
+            .not("brand", "ilike", "%xbri%")
+            .not("brand", "ilike", "%sunset%")
+            .range(from, to);
 
           if (error) {
             console.error("Error fetching products for sitemap:", error);
@@ -42,7 +49,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 
           if (data && data.length > 0) {
             for (const item of data) {
-              if (item.slug) {
+              if (item.slug && !isBlockedProduct(item)) {
                 productUrls.push(`${BASE_URL}/producto/${item.slug}`);
               }
             }

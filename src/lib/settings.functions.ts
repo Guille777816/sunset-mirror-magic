@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/lib/supabase-auth-middleware";
 import { supabase } from "@/integrations/supabase/client";
+import { sanitizePublicSettings } from "@/lib/blocked-brands";
 
 export type Branch = {
   id: string;
@@ -70,7 +71,7 @@ export const getSettings = createServerFn({ method: "GET" }).handler(async () =>
     .eq("id", "main")
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return data as PublicSettings;
+  return sanitizePublicSettings(data as PublicSettings);
 });
 
 // Admin: incluye datos bancarios para edición en el panel.
