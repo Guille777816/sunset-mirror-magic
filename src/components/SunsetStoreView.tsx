@@ -1,8 +1,13 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Search, RotateCcw, Trash2, Filter, ChevronDown, SlidersHorizontal } from "lucide-react";
+import { Search, RotateCcw, Trash2, Filter, ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { SunsetProductCard } from "./SunsetProductCard";
 import { useCurrency } from "@/lib/currency";
 import { cleanTireSize } from "@/lib/utils";
+import {
+  extractMeasureFromQuery,
+  normalizeCompact,
+  normalizeSearchText,
+} from "@/lib/tire-search";
 
 interface Product {
   id: string;
@@ -25,6 +30,10 @@ interface SunsetStoreViewProps {
   onSelectCategory: (cat: string | null) => void;
   selectedMeasure?: { width?: string; aspect?: string; rim?: string } | null;
   onClearMeasure?: () => void;
+  selectedBrand?: string | null;
+  onSelectBrand?: (brand: string | null) => void;
+  searchQuery?: string;
+  onSearchQueryChange?: (q: string) => void;
   onBackToHome?: () => void;
 }
 
@@ -101,6 +110,10 @@ export function SunsetStoreView({
   onSelectCategory,
   selectedMeasure,
   onClearMeasure,
+  selectedBrand,
+  onSelectBrand,
+  searchQuery,
+  onSearchQueryChange,
   onBackToHome,
 }: SunsetStoreViewProps) {
   const { format } = useCurrency();
@@ -109,9 +122,9 @@ export function SunsetStoreView({
   const [filterWidth, setFilterWidth] = useState(selectedMeasure?.width || "");
   const [filterAspect, setFilterAspect] = useState(selectedMeasure?.aspect || "");
   const [filterRim, setFilterRim] = useState(selectedMeasure?.rim || "");
-  const [filterBrand, setFilterBrand] = useState<string>("");
+  const [filterBrand, setFilterBrand] = useState<string>(selectedBrand || "");
   const [brandSearchText, setBrandSearchText] = useState<string>("");
-  const [textSearch, setTextSearch] = useState<string>("");
+  const [textSearch, setTextSearch] = useState<string>(searchQuery || "");
   const [maxPrice, setMaxPrice] = useState<number>(0);
   const [sortBy, setSortBy] = useState<"price-asc" | "price-desc" | "brand-asc">("price-asc");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
@@ -128,6 +141,30 @@ export function SunsetStoreView({
       setFilterRim("");
     }
   }, [selectedMeasure]);
+
+  // Sync when selectedBrand prop changes
+  useEffect(() => {
+    if (selectedBrand !== undefined) {
+      setFilterBrand(selectedBrand || "");
+    }
+  }, [selectedBrand]);
+
+  // Sync when searchQuery prop changes
+  useEffect(() => {
+    if (searchQuery !== undefined) {
+      setTextSearch(searchQuery || "");
+    }
+  }, [searchQuery]);
+
+  const updateBrandFilter = (brand: string) => {
+    setFilterBrand(brand);
+    if (onSelectBrand) onSelectBrand(brand || null);
+  };
+
+  const updateTextFilter = (q: string) => {
+    setTextSearch(q);
+    if (onSearchQueryChange) onSearchQueryChange(q);
+  };
 
   // Extract unique widths, aspects, rims, and brands from products
   const { availableWidths, availableAspects, availableRims, availableBrands, minCatalogPrice, maxCatalogPrice } = useMemo(() => {
@@ -220,40 +257,56 @@ export function SunsetStoreView({
         }
       }
 
-      // 3. Brand
-      if (filterBrand && p.brand.toLowerCase() !== filterBrand.toLowerCase()) {
+      // 3. Brand (comparación canónica tolerante a espacios/guiones/mayúsculas)
+      if (filterBrand && normalizeCompact(p.brand) !== normalizeCompact(filterBrand)) {
         return false;
       }
 
-      // 4. Text search (Soporte inteligente para 10.5 x 16, 11L 15L, stopwords y múltiples términos)
+      // 4. Text search (Soporte inteligente para medidas 225/75R16, 10.5 x 16, 11L 15L, modelos, marcas y stopwords)
       if (textSearch.trim()) {
         const STOP_WORDS = new Set([
           "cubierta", "cubiertas", "neumatico", "neumaticos", "goma", "gomas",
-          "de", "para", "en", "el", "la", "los", "las", "un", "una",
-          "x", "r"
+          "de", "del", "para", "en", "el", "la", "los", "las", "un", "una",
+          "marca", "modelo", "medida", "aro", "rodado", "x", "r"
         ]);
-        let q = textSearch.toLowerCase().trim();
-        // Reemplazar coma decimal por punto (ej: 10,5 -> 10.5)
-        q = q.replace(/(\d+),(\d+)/g, "$1.$2");
+        const extractedMeasure = extractMeasureFromQuery(textSearch);
+        const catsList = getProductCategories(p);
+        const hayRaw = `${p.brand} ${p.model} ${p.size} ${p.slug} ${p.category} ${catsList.join(" ")}`;
+        const hayNorm = normalizeSearchText(hayRaw);
+        const hayCompact = normalizeCompact(hayRaw);
+
+        if (extractedMeasure) {
+          const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const wTarget = extractedMeasure.width.replace(/^0+(?=\d)/, "");
+          const wRe = new RegExp(`(^|[\\s/\\-x]|LT|P)${esc(wTarget)}(?=[\\s/\\-xR]|$)`, "i");
+          if (!wRe.test(sizeStr)) return false;
+          if (extractedMeasure.aspect && extractedMeasure.aspect !== "STD") {
+            const hTarget = extractedMeasure.aspect.replace(/^0+(?=\d)/, "");
+            if (!sizeStr.includes(hTarget.toLowerCase())) return false;
+          }
+          if (extractedMeasure.rim) {
+            const rTarget = extractedMeasure.rim.replace(/^0+(?=\d)/, "");
+            const rRe = new RegExp(`(?:r|\\-|\\s|x)${esc(rTarget)}(?![0-9.])`, "i");
+            if (!rRe.test(sizeStr)) return false;
+          }
+        }
+
+        let q = normalizeSearchText(extractedMeasure ? extractedMeasure.remainder : textSearch);
         // Normalizar 10.5 x 16 o 10.5x16 -> 10.5 16
         q = q.replace(/(\d+(?:\.\d+)?)\s*[xX]\s*(\d+(?:\.\d+)?)/g, "$1 $2");
         // Normalizar expresiones típicas de clientes como 11L 15L o 11L-15
         q = q.replace(/(\d+l)\s*(\d+)l\b/gi, "$1 $2");
         q = q.replace(/(\d+l)(\d{2})\b/gi, "$1 $2");
-        // Split por espacios, guiones, barras pero preservando números con punto decimal
-        const tokens = q.split(/[\s\-/,;]+/).filter((t) => t && !STOP_WORDS.has(t));
+        const tokens = q.split(/\s+/).filter((t) => t && !STOP_WORDS.has(t));
 
         if (tokens.length > 0) {
-          const catsList = getProductCategories(p);
-          const hay = `${p.brand} ${p.model} ${p.size} ${p.category} ${catsList.join(" ")}`.toLowerCase();
-          const hayClean = hay.replace(/[\s\-/xX,;]+/g, " ");
-
           const matches = tokens.every((t) => {
             if (/^\d+l$/i.test(t) && !["11l", "12l", "10l", "14l", "16l", "19l", "21l", "30l"].includes(t)) {
               const num = t.slice(0, -1);
-              return hayClean.includes(num) || hayClean.includes(t);
+              return hayNorm.includes(num) || hayNorm.includes(t);
             }
-            return hayClean.includes(t);
+            const tCompact = normalizeCompact(t);
+            return hayNorm.includes(t) || (tCompact.length > 0 && hayCompact.includes(tCompact));
           });
           if (!matches) return false;
         }
@@ -307,8 +360,8 @@ export function SunsetStoreView({
     setFilterWidth("");
     setFilterAspect("");
     setFilterRim("");
-    setFilterBrand("");
-    setTextSearch("");
+    updateBrandFilter("");
+    updateTextFilter("");
     setMaxPrice(0);
     onSelectCategory(null);
     if (onClearMeasure) onClearMeasure();
@@ -323,6 +376,15 @@ export function SunsetStoreView({
 
   // Header Title
   const pageTitle = useMemo(() => {
+    if (textSearch.trim()) {
+      return `Resultados para "${textSearch.trim()}"`;
+    }
+    if (filterBrand && filterWidth && filterAspect && filterRim) {
+      return `${filterBrand} ${filterWidth}/${filterAspect}R${filterRim}`;
+    }
+    if (filterBrand) {
+      return `Neumáticos ${filterBrand} en Argentina`;
+    }
     if (filterWidth && filterAspect && filterRim) {
       return `Cubiertas medida ${filterWidth}/${filterAspect}R${filterRim}`;
     }
@@ -332,11 +394,8 @@ export function SunsetStoreView({
     if (selectedCategory && CATEGORY_NAMES[selectedCategory]) {
       return `Cubiertas para ${CATEGORY_NAMES[selectedCategory]} en Argentina`;
     }
-    if (filterBrand) {
-      return `Neumáticos ${filterBrand} en Argentina`;
-    }
     return "Cubiertas en Argentina";
-  }, [filterWidth, filterAspect, filterRim, selectedCategory, filterBrand]);
+  }, [textSearch, filterWidth, filterAspect, filterRim, selectedCategory, filterBrand]);
 
   return (
     <div id="tienda-catalogo" className="w-full bg-[#f8f9fa] py-8 sm:py-12 border-t border-neutral-200">
@@ -538,7 +597,7 @@ export function SunsetStoreView({
                   {filterBrand && (
                     <button
                       type="button"
-                      onClick={() => setFilterBrand("")}
+                      onClick={() => updateBrandFilter("")}
                       className="text-[11px] font-bold text-red-600 hover:underline"
                     >
                       Limpiar
@@ -559,7 +618,7 @@ export function SunsetStoreView({
                 <div className="flex flex-wrap gap-2 max-h-56 overflow-y-auto pr-1">
                   <button
                     type="button"
-                    onClick={() => setFilterBrand("")}
+                    onClick={() => updateBrandFilter("")}
                     className={`rounded-lg px-2.5 py-1 text-xs font-bold uppercase transition ${
                       !filterBrand ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
                     }`}
@@ -569,12 +628,12 @@ export function SunsetStoreView({
                   {availableBrands
                     .filter((b) => !brandSearchText || b.toLowerCase().includes(brandSearchText.toLowerCase().trim()))
                     .map((b) => {
-                      const isSelected = filterBrand.toLowerCase() === b.toLowerCase();
+                      const isSelected = normalizeCompact(filterBrand) === normalizeCompact(b);
                       return (
                         <button
                           key={b}
                           type="button"
-                          onClick={() => setFilterBrand(isSelected ? "" : b)}
+                          onClick={() => updateBrandFilter(isSelected ? "" : b)}
                           className={`rounded-lg px-2.5 py-1 text-xs font-bold uppercase transition ${
                             isSelected ? "bg-neutral-900 text-white" : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
                           }`}
@@ -590,6 +649,28 @@ export function SunsetStoreView({
 
           {/* ────────────────── COLUMNA DERECHA: RESULTADOS Y LISTADO ────────────────── */}
           <main className="md:col-span-8 lg:col-span-9 space-y-4">
+            {/* Buscador rápido por marca, modelo o medida dentro del catálogo */}
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
+              <input
+                type="text"
+                value={textSearch}
+                onChange={(e) => updateTextFilter(e.target.value)}
+                placeholder="Filtrar por marca, modelo o medida (ej: Continental, EcoContact, 225/75R16)..."
+                className="w-full rounded-2xl border border-neutral-200/90 bg-white py-3 pl-11 pr-10 text-sm font-semibold text-neutral-900 placeholder:text-neutral-400 shadow-sm focus:border-[#E3151A] focus:outline-none transition"
+              />
+              {textSearch && (
+                <button
+                  type="button"
+                  onClick={() => updateTextFilter("")}
+                  aria-label="Limpiar búsqueda de texto"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-800 transition"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
             {/* Barra superior de resultados y filtro activo */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-200/80 bg-white px-5 py-3.5 shadow-sm">
               <span className="text-xs sm:text-sm font-semibold text-neutral-600">

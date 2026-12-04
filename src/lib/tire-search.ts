@@ -1,0 +1,605 @@
+import { cleanTireSize } from "@/lib/utils";
+
+export interface SearchableTireProduct {
+  id: string;
+  slug: string;
+  brand?: string | null;
+  model?: string | null;
+  size?: string | null;
+  category?: string | null;
+  categories?: string[] | null;
+  price_ars?: number | null;
+  stock?: number | null;
+  image_url?: string | null;
+  is_featured?: boolean | null;
+  free_shipping?: boolean | null;
+}
+
+export interface ParsedTireMeasure {
+  width: string;
+  aspect?: string;
+  rim?: string;
+  matchedText: string;
+  remainder: string;
+}
+
+export interface BrandSearchMatch {
+  brand: string;
+  count: number;
+  isExact: boolean;
+}
+
+export interface ProductSearchMatch<T extends SearchableTireProduct = SearchableTireProduct> {
+  product: T;
+  score: number;
+  strict: boolean;
+  sizeMatched: boolean;
+  matchedTokens: number;
+  totalTokens: number;
+}
+
+export interface SmartSearchIndex<T extends SearchableTireProduct = SearchableTireProduct> {
+  items: Array<{
+    product: T;
+    brandDisplay: string;
+    brandNorm: string;
+    brandCompact: string;
+    modelNorm: string;
+    modelCompact: string;
+    sizeClean: string;
+    sizeNorm: string;
+    sizeCompact: string;
+    sizeParts: { w?: string; h?: string; r?: string };
+    hayNorm: string;
+    hayCompact: string;
+  }>;
+  brands: Array<{
+    brand: string;
+    norm: string;
+    compact: string;
+    count: number;
+  }>;
+}
+
+export interface SmartSearchResolution<T extends SearchableTireProduct = SearchableTireProduct> {
+  rawQuery: string;
+  measure: ParsedTireMeasure | null;
+  textTokens: string[];
+  brandMatches: BrandSearchMatch[];
+  exactBrand: BrandSearchMatch | null;
+  strictMatches: ProductSearchMatch<T>[];
+  suggestions: ProductSearchMatch<T>[];
+  directProduct: T | null;
+  intent: "direct_product" | "brand" | "measure" | "text";
+}
+
+const STOP_WORDS = new Set([
+  "cubierta",
+  "cubiertas",
+  "neumatico",
+  "neumaticos",
+  "goma",
+  "gomas",
+  "rueda",
+  "ruedas",
+  "llanta",
+  "llantas",
+  "marca",
+  "modelo",
+  "medida",
+  "aro",
+  "rodado",
+  "de",
+  "del",
+  "para",
+  "en",
+  "el",
+  "la",
+  "los",
+  "las",
+  "un",
+  "una",
+  "con",
+  "por",
+  "x",
+  "r",
+]);
+
+export function normalizeSearchText(raw: string | null | undefined): string {
+  if (!raw) return "";
+  return String(raw)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/(\d+),(\d+)/g, "$1.$2")
+    .replace(/[/_(),;:|+]+/g, " ")
+    .replace(/-/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function normalizeCompact(raw: string | null | undefined): string {
+  if (!raw) return "";
+  return String(raw)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/(\d+),(\d+)/g, "$1.$2")
+    .replace(/[^a-z0-9.]/g, "");
+}
+
+function stripLeadingZeros(val?: string): string {
+  if (!val) return "";
+  return val.replace(/^0+(?=\d)/, "").toUpperCase();
+}
+
+export function parseSizeParts(raw?: string | null): { w?: string; h?: string; r?: string } {
+  if (!raw) return {};
+  const s = cleanTireSize(raw)
+    .replace(/(\d+),(\d+)/g, "$1.$2")
+    .trim();
+
+  // 3-part metric/decimal/imperial: 225/75R16, 225/75 R16C, LT225/75R16, 31x10.50R15, 10.5/65-16
+  const m3 = s.match(
+    /(?:^|[\s\-])(?:LT|P)?(\d{1,3}(?:\.\d+)?)\s*(?:[\/\-xX\s]+)\s*(\d{1,2}(?:\.\d+)?)\s*(?:Z?R\s*|[\/\-xX\s]+)\s*(\d{1,2}(?:\.\d+)?)(?:C|LT|SL|XL|RF)?(?=$|[\s\-/A-Za-z])/i
+  );
+  if (m3) {
+    return {
+      w: stripLeadingZeros(m3[1]),
+      h: stripLeadingZeros(m3[2]),
+      r: stripLeadingZeros(m3[3]),
+    };
+  }
+
+  // Compact 7-digit metric without slash: 22575R16, 20555R16, 22575r16c
+  const mCompact = s.match(/(?:^|\s)(?:LT|P)?(\d{3})(\d{2})\s*Z?R\s*(\d{2}(?:\.\d)?)(?:C|LT)?(?=$|[\s\-/A-Za-z])/i);
+  if (mCompact) {
+    return {
+      w: stripLeadingZeros(mCompact[1]),
+      h: stripLeadingZeros(mCompact[2]),
+      r: stripLeadingZeros(mCompact[3]),
+    };
+  }
+
+  // Agro implement with L: 11L-15, 11L 15, 11L15, 12.5L-15SL
+  const mAgroL = s.match(/(?:^|\s)(\d{1,2}(?:\.\d+)?L)\s*(?:[\/\-\sx]*)\s*(\d{1,2}(?:\.\d+)?)(?:SL|TL|L)?(?=$|[\s\-/])/i);
+  if (mAgroL) {
+    return {
+      w: mAgroL[1].toUpperCase(),
+      h: "STD",
+      r: stripLeadingZeros(mAgroL[2]),
+    };
+  }
+
+  // Commercial / Truck 2-part with R: 11R22.5, 12.00R20, 7.50R16, 185R14C
+  const mCommR = s.match(/(?:^|\s)(?:LT)?(\d{1,3}(?:\.\d{1,2})?)\s*R\s*(\d{2}(?:\.\d)?)(?:C|LT)?(?=$|[\s\-/A-Za-z])/i);
+  if (mCommR) {
+    return {
+      w: stripLeadingZeros(mCommR[1]),
+      h: "STD",
+      r: stripLeadingZeros(mCommR[2]),
+    };
+  }
+
+  // 2-part agro/industrial: 10.5x16, 10.5-16, 14.9-28, 18.4-34, 7.50-16
+  const m2 = s.match(/(?:^|\s)(\d{1,2}(?:\.\d+)?)\s*(?:[\/\-xX\s]+)\s*(\d{2}(?:\.\d)?)(?:SL|TL|L|C)?(?=$|[\s\-/])/i);
+  if (m2 && parseFloat(m2[2]) >= 10) {
+    return {
+      w: stripLeadingZeros(m2[1]),
+      h: "STD",
+      r: stripLeadingZeros(m2[2]),
+    };
+  }
+
+  return {};
+}
+
+/**
+ * Extrae una medida de neumático desde cualquier parte de la consulta
+ * (ej: "225/75R16 Ecocontact Premium" o "Continental 215/60 R17 EcoContact 6")
+ * y devuelve la medida parseada junto con el texto restante.
+ */
+export function extractMeasureFromQuery(rawQuery: string): ParsedTireMeasure | null {
+  const q = rawQuery.trim().replace(/(\d+),(\d+)/g, "$1.$2");
+  if (!q) return null;
+
+  const patterns: Array<{
+    re: RegExp;
+    build: (m: RegExpMatchArray) => { width: string; aspect?: string; rim?: string };
+  }> = [
+    // 3-part: 225/75R16, 225/75 R16C, LT225/75R16, 225-75-16, 225 75 16, 31x10.50R15, 10.5/65-16
+    {
+      re: /(?:^|\s)((?:LT|P)?(\d{1,3}(?:\.\d+)?)\s*(?:[\/\-xX\s]+)\s*(\d{1,2}(?:\.\d+)?)\s*(?:Z?R\s*|[\/\-xX\s]+)\s*(\d{1,2}(?:\.\d+)?)(?:C|LT|SL|XL|RF)?)(?=$|\s|,|;)/i,
+      build: (m) => ({
+        width: stripLeadingZeros(m[2]),
+        aspect: stripLeadingZeros(m[3]),
+        rim: stripLeadingZeros(m[4]),
+      }),
+    },
+    // Compact without slash: 22575R16, 20555r16c
+    {
+      re: /(?:^|\s)((?:LT|P)?(\d{3})(\d{2})\s*Z?R\s*(\d{2}(?:\.\d)?)(?:C|LT)?)(?=$|\s|,|;)/i,
+      build: (m) => ({
+        width: stripLeadingZeros(m[2]),
+        aspect: stripLeadingZeros(m[3]),
+        rim: stripLeadingZeros(m[4]),
+      }),
+    },
+    // Agro L: 11L-15, 11L 15, 12.5L-15SL
+    {
+      re: /(?:^|\s)((\d{1,2}(?:\.\d+)?L)\s*(?:[\/\-\sx]*)\s*(\d{1,2}(?:\.\d+)?)(?:SL|TL|L)?)(?=$|\s|,|;)/i,
+      build: (m) => ({
+        width: m[2].toUpperCase(),
+        aspect: "STD",
+        rim: stripLeadingZeros(m[3]),
+      }),
+    },
+    // Commercial R: 11R22.5, 12.00R20, 185R14C
+    {
+      re: /(?:^|\s)((?:LT)?(\d{1,3}(?:\.\d{1,2})?)\s*R\s*(\d{2}(?:\.\d)?)(?:C|LT)?)(?=$|\s|,|;)/i,
+      build: (m) => ({
+        width: stripLeadingZeros(m[2]),
+        aspect: "STD",
+        rim: stripLeadingZeros(m[3]),
+      }),
+    },
+    // 2-part: 10.5x16, 10.5-16, 14.9-28, 7.50-16
+    {
+      re: /(?:^|\s)((\d{1,2}(?:\.\d+)?)\s*(?:[\/\-xX]+)\s*(\d{2}(?:\.\d)?)(?:SL|TL|L|C)?)(?=$|\s|,|;)/i,
+      build: (m) => ({
+        width: stripLeadingZeros(m[2]),
+        aspect: "STD",
+        rim: stripLeadingZeros(m[3]),
+      }),
+    },
+  ];
+
+  for (const { re, build } of patterns) {
+    const m = q.match(re);
+    if (m) {
+      const built = build(m);
+      // Avoid false positive on random small numbers (e.g. "6 12") unless rim >= 8
+      if (built.rim && parseFloat(built.rim) < 8) continue;
+      // Avoid false positive on 3-part space-separated non-tires where width < 5 or width > 900
+      const wNum = parseFloat(built.width);
+      if (!Number.isNaN(wNum) && (wNum < 4 || wNum > 950)) continue;
+
+      const matchedText = m[1].trim();
+      const idx = m.index ?? 0;
+      const before = q.slice(0, idx);
+      const after = q.slice(idx + m[0].length);
+      const remainder = `${before} ${after}`.replace(/\s+/g, " ").trim();
+      return {
+        ...built,
+        matchedText,
+        remainder,
+      };
+    }
+  }
+
+  return null;
+}
+
+export function buildSmartSearchIndex<T extends SearchableTireProduct>(products: T[]): SmartSearchIndex<T> {
+  const brandMap = new Map<string, { brand: string; norm: string; compact: string; count: number }>();
+
+  const items = products.map((product) => {
+    const brandDisplay = String(product.brand || "").trim();
+    const brandNorm = normalizeSearchText(brandDisplay);
+    const brandCompact = normalizeCompact(brandDisplay);
+    const modelNorm = normalizeSearchText(product.model);
+    const modelCompact = normalizeCompact(product.model);
+    const sizeClean = cleanTireSize(product.size);
+    const sizeNorm = normalizeSearchText(sizeClean);
+    const sizeCompact = normalizeCompact(sizeClean);
+    const sizeParts = parseSizeParts(sizeClean);
+    const hayNorm = `${brandNorm} ${modelNorm} ${sizeNorm} ${normalizeSearchText(product.slug)}`.trim();
+    const hayCompact = `${brandCompact}${modelCompact}${sizeCompact}`;
+
+    if (brandDisplay && brandCompact) {
+      const existing = brandMap.get(brandCompact);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        brandMap.set(brandCompact, {
+          brand: brandDisplay,
+          norm: brandNorm,
+          compact: brandCompact,
+          count: 1,
+        });
+      }
+    }
+
+    return {
+      product,
+      brandDisplay,
+      brandNorm,
+      brandCompact,
+      modelNorm,
+      modelCompact,
+      sizeClean,
+      sizeNorm,
+      sizeCompact,
+      sizeParts,
+      hayNorm,
+      hayCompact,
+    };
+  });
+
+  const brands = Array.from(brandMap.values()).sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand));
+
+  return { items, brands };
+}
+
+function matchesParsedMeasure(
+  item: SmartSearchIndex["items"][number],
+  measure: ParsedTireMeasure
+): boolean {
+  const targetW = stripLeadingZeros(measure.width);
+  const targetH = measure.aspect && measure.aspect !== "STD" ? stripLeadingZeros(measure.aspect) : null;
+  const targetR = measure.rim ? stripLeadingZeros(measure.rim) : null;
+
+  // Fast structured comparison first
+  if (item.sizeParts.w) {
+    const wOk = item.sizeParts.w === targetW || parseFloat(item.sizeParts.w) === parseFloat(targetW);
+    const hOk =
+      !targetH ||
+      item.sizeParts.h === targetH ||
+      (item.sizeParts.h && parseFloat(item.sizeParts.h) === parseFloat(targetH));
+    const rOk =
+      !targetR ||
+      item.sizeParts.r === targetR ||
+      (item.sizeParts.r && parseFloat(item.sizeParts.r) === parseFloat(targetR));
+    if (wOk && hOk && rOk) return true;
+  }
+
+  // Fallback regex check on cleaned size string
+  const sizeStr = item.sizeClean.toUpperCase();
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const wRe = new RegExp(`(^|[\\s/\\-x]|LT|P)${esc(targetW)}(?=[\\s/\\-xR]|$)`, "i");
+  if (!wRe.test(sizeStr)) return false;
+
+  if (targetH) {
+    const hRe = new RegExp(`(?:/|x|\\-|\\s)${esc(targetH)}(?=[\\sR\\-x/]|$)`, "i");
+    if (!hRe.test(sizeStr)) return false;
+  }
+
+  if (targetR) {
+    const rRe = new RegExp(`(?:R|\\-|\\s|x)${esc(targetR)}(?![0-9.])`, "i");
+    if (!rRe.test(sizeStr)) return false;
+  }
+
+  return true;
+}
+
+function tokenizeText(raw: string): string[] {
+  return normalizeSearchText(raw)
+    .split(/\s+/)
+    .filter((t) => t.length > 0 && !STOP_WORDS.has(t));
+}
+
+export function resolveSmartSearch<T extends SearchableTireProduct>(
+  index: SmartSearchIndex<T>,
+  rawQuery: string,
+  maxSuggestions = 8
+): SmartSearchResolution<T> {
+  const trimmed = rawQuery.trim();
+  if (!trimmed) {
+    return {
+      rawQuery: "",
+      measure: null,
+      textTokens: [],
+      brandMatches: [],
+      exactBrand: null,
+      strictMatches: [],
+      suggestions: [],
+      directProduct: null,
+      intent: "text",
+    };
+  }
+
+  const measure = extractMeasureFromQuery(trimmed);
+  const textPart = measure ? measure.remainder : trimmed;
+  const textTokens = tokenizeText(textPart);
+  const fullTextNorm = textTokens.join(" ");
+  const fullTextCompact = normalizeCompact(fullTextNorm);
+
+  // 1. Match brands
+  const brandMatches: BrandSearchMatch[] = [];
+  if (!measure && fullTextCompact.length >= 2) {
+    for (const b of index.brands) {
+      const isExact = b.compact === fullTextCompact || b.norm === fullTextNorm;
+      const isPrefix = b.compact.startsWith(fullTextCompact) || b.norm.startsWith(fullTextNorm);
+      const isIncluded = fullTextCompact.length >= 3 && b.compact.includes(fullTextCompact);
+      if (isExact || isPrefix || isIncluded) {
+        brandMatches.push({
+          brand: b.brand,
+          count: b.count,
+          isExact,
+        });
+      }
+    }
+    brandMatches.sort((a, b) => {
+      if (a.isExact !== b.isExact) return a.isExact ? -1 : 1;
+      const aStarts = normalizeCompact(a.brand).startsWith(fullTextCompact);
+      const bStarts = normalizeCompact(b.brand).startsWith(fullTextCompact);
+      if (aStarts !== bStarts) return aStarts ? -1 : 1;
+      return b.count - a.count;
+    });
+  } else if (textTokens.length > 0) {
+    // Also detect brand mention inside a multi-token query for hints
+    for (const b of index.brands) {
+      if (textTokens.some((t) => t.length >= 3 && (b.compact === t || b.norm === t))) {
+        brandMatches.push({ brand: b.brand, count: b.count, isExact: true });
+      }
+    }
+  }
+
+  const exactBrand =
+    !measure && brandMatches.length > 0
+      ? brandMatches.find((b) => b.isExact) ||
+        (brandMatches.length === 1 && normalizeCompact(brandMatches[0].brand).startsWith(fullTextCompact)
+          ? brandMatches[0]
+          : null)
+      : null;
+
+  // 2. Score products
+  const strictMatches: ProductSearchMatch<T>[] = [];
+  const partialMatches: ProductSearchMatch<T>[] = [];
+
+  const knownBrandCompacts = new Set(index.brands.map((b) => b.compact));
+  const nonBrandTokens = textTokens.filter((t) => !knownBrandCompacts.has(normalizeCompact(t)));
+
+  for (const item of index.items) {
+    const sizeMatched = measure ? matchesParsedMeasure(item, measure) : false;
+
+    let matchedTokens = 0;
+    let tokenScore = 0;
+
+    if (textTokens.length > 0) {
+      const hayWords = item.hayNorm.split(" ");
+      for (const token of textTokens) {
+        const tokenCompact = normalizeCompact(token);
+        if (!tokenCompact) continue;
+
+        if (hayWords.includes(token)) {
+          matchedTokens += 1;
+          tokenScore += 35;
+        } else if (hayWords.some((w) => w.startsWith(token))) {
+          matchedTokens += 1;
+          tokenScore += 28;
+        } else if (item.hayNorm.includes(token) || item.hayCompact.includes(tokenCompact)) {
+          matchedTokens += 1;
+          tokenScore += 22;
+        }
+      }
+
+      // Bonus if consecutive tokens match compactly (e.g. "eco contact" -> "ecocontact")
+      if (fullTextCompact.length >= 4 && item.modelCompact.includes(fullTextCompact)) {
+        tokenScore += 75;
+      }
+      if (fullTextCompact.length >= 4 && item.modelCompact === fullTextCompact) {
+        tokenScore += 90;
+      }
+    }
+
+    const allTokensMatched = textTokens.length === 0 || matchedTokens === textTokens.length;
+    const isStrict = (measure ? sizeMatched : true) && allTokensMatched;
+
+    if (!isStrict) {
+      // Collect useful partial matches for fallback suggestions
+      if (measure && sizeMatched && (textTokens.length === 0 || matchedTokens > 0)) {
+        partialMatches.push({
+          product: item.product,
+          score: 110 + tokenScore,
+          strict: false,
+          sizeMatched: true,
+          matchedTokens,
+          totalTokens: textTokens.length,
+        });
+      } else if (measure && sizeMatched && textTokens.length > 0) {
+        partialMatches.push({
+          product: item.product,
+          score: 70,
+          strict: false,
+          sizeMatched: true,
+          matchedTokens: 0,
+          totalTokens: textTokens.length,
+        });
+      } else if (!measure && matchedTokens > 0 && matchedTokens >= Math.ceil(textTokens.length * 0.6)) {
+        partialMatches.push({
+          product: item.product,
+          score: tokenScore,
+          strict: false,
+          sizeMatched: false,
+          matchedTokens,
+          totalTokens: textTokens.length,
+        });
+      } else if (measure && !sizeMatched && textTokens.length > 0 && matchedTokens === textTokens.length) {
+        partialMatches.push({
+          product: item.product,
+          score: 60 + tokenScore,
+          strict: false,
+          sizeMatched: false,
+          matchedTokens,
+          totalTokens: textTokens.length,
+        });
+      }
+      continue;
+    }
+
+    let score = tokenScore + (sizeMatched ? 140 : 0);
+    if (item.product.price_ars && Number(item.product.price_ars) > 0) {
+      score += 5;
+    }
+    if (item.product.is_featured) {
+      score += 3;
+    }
+
+    strictMatches.push({
+      product: item.product,
+      score,
+      strict: true,
+      sizeMatched,
+      matchedTokens,
+      totalTokens: textTokens.length,
+    });
+  }
+
+  const sortMatches = (a: ProductSearchMatch<T>, b: ProductSearchMatch<T>) => {
+    if (b.score !== a.score) return b.score - a.score;
+    const pA = Number(a.product.price_ars) > 0 ? Number(a.product.price_ars) : Infinity;
+    const pB = Number(b.product.price_ars) > 0 ? Number(b.product.price_ars) : Infinity;
+    return pA - pB;
+  };
+
+  strictMatches.sort(sortMatches);
+  partialMatches.sort(sortMatches);
+
+  // 3. Determine intent & direct product navigation
+  let intent: SmartSearchResolution<T>["intent"] = "text";
+  let directProduct: T | null = null;
+
+  if (exactBrand) {
+    intent = "brand";
+  } else if (measure && textTokens.length === 0) {
+    intent = "measure";
+  } else if (strictMatches.length === 1) {
+    // Única coincidencia exacta (marca+modelo, medida+modelo, o modelo único) -> ir directo
+    intent = "direct_product";
+    directProduct = strictMatches[0].product;
+  } else if (measure && nonBrandTokens.length > 0 && strictMatches.length > 1) {
+    // El usuario buscó medida + modelo específico (ej: "225/75R16 Ecocontact Premium" o "245/45R19 PremiumContact 7"):
+    // ir directo al mejor resultado exacto
+    intent = "direct_product";
+    directProduct = strictMatches[0].product;
+  } else if (strictMatches.length === 0 && measure && nonBrandTokens.length > 0) {
+    // Si escribió medida + modelo pero no existe exactamente la combinación, ver si hay un match muy claro de misma medida + al menos 1 palabra clave del modelo
+    const sameSizeWithKeyword = partialMatches.filter((m) => m.sizeMatched && m.matchedTokens > 0);
+    if (sameSizeWithKeyword.length === 1) {
+      intent = "direct_product";
+      directProduct = sameSizeWithKeyword[0].product;
+    } else {
+      intent = "text";
+    }
+  } else {
+    intent = "text";
+  }
+
+  const suggestions =
+    strictMatches.length > 0
+      ? strictMatches.slice(0, maxSuggestions)
+      : partialMatches.slice(0, maxSuggestions);
+
+  return {
+    rawQuery: trimmed,
+    measure,
+    textTokens,
+    brandMatches: brandMatches.slice(0, 5),
+    exactBrand,
+    strictMatches,
+    suggestions,
+    directProduct,
+    intent,
+  };
+}

@@ -1,10 +1,20 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { Search, ChevronDown, ChevronUp, X } from "lucide-react";
+import { Search, ChevronDown, ChevronUp, X, ArrowRight, Tag } from "lucide-react";
 import { cleanTireSize } from "@/lib/utils";
+import { useCurrency } from "@/lib/currency";
+import { BrandLogo } from "./BrandLogo";
+import {
+  buildSmartSearchIndex,
+  resolveSmartSearch,
+  type SearchableTireProduct,
+} from "@/lib/tire-search";
 
 interface InteractiveTireSearchProps {
-  products: Array<{ size?: string | null; category?: string | null; categories?: string[] | null }>;
+  products: SearchableTireProduct[];
   onSearch: (measure: { width?: string; aspect?: string; rim?: string }) => void;
+  onSelectBrand?: (brand: string) => void;
+  onSelectProduct?: (product: SearchableTireProduct) => void;
+  onTextSearch?: (query: string, measure?: { width?: string; aspect?: string; rim?: string } | null) => void;
   className?: string;
 }
 
@@ -23,10 +33,24 @@ const DEFAULT_RIMS = [
   "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "22.5", "24"
 ];
 
-export function InteractiveTireSearch({ products, onSearch, className = "" }: InteractiveTireSearchProps) {
+export function InteractiveTireSearch({
+  products,
+  onSearch,
+  onSelectBrand,
+  onSelectProduct,
+  onTextSearch,
+  className = "",
+}: InteractiveTireSearchProps) {
+  const { format } = useCurrency();
   const [selectedWidth, setSelectedWidth] = useState<string>("");
   const [selectedAspect, setSelectedAspect] = useState<string>("");
   const [selectedRim, setSelectedRim] = useState<string>("");
+
+  // Smart search bar state (marca, medida + modelo, o búsqueda libre)
+  const [smartQuery, setSmartQuery] = useState<string>("");
+  const [smartOpen, setSmartOpen] = useState<boolean>(false);
+  const [highlightedIdx, setHighlightedIdx] = useState<number>(-1);
+  const smartInputRef = useRef<HTMLInputElement>(null);
 
   // Which dropdown is open: "width" | "aspect" | "rim" | null
   const [openStep, setOpenStep] = useState<"width" | "aspect" | "rim" | null>(null);
@@ -36,9 +60,37 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
 
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Índice inteligente precomputado para búsqueda instantánea por marca, medida y modelo
+  const smartIndex = useMemo(() => buildSmartSearchIndex(products), [products]);
+  const smartResult = useMemo(
+    () => resolveSmartSearch(smartIndex, smartQuery, 6),
+    [smartIndex, smartQuery]
+  );
+
+  // Lista plana de ítems navegables por teclado en el desplegable
+  const navigableItems = useMemo(() => {
+    const items: Array<
+      | { kind: "brand"; brand: string; count: number }
+      | { kind: "product"; product: SearchableTireProduct }
+    > = [];
+    if (smartQuery.trim().length > 0) {
+      for (const b of smartResult.brandMatches) {
+        items.push({ kind: "brand", brand: b.brand, count: b.count });
+      }
+      for (const m of smartResult.suggestions) {
+        items.push({ kind: "product", product: m.product });
+      }
+    }
+    return items;
+  }, [smartQuery, smartResult]);
+
+  useEffect(() => {
+    setHighlightedIdx(-1);
+  }, [smartQuery]);
+
   // Estado del "relojito" automático que rota entre Ancho (175) -> Alto (70) -> Aro (14)
   const [activeGuideIndex, setActiveGuideIndex] = useState<number>(1); // 0: Ancho, 1: Alto, 2: Aro
-  const isInteracting = openStep !== null;
+  const isInteracting = openStep !== null || smartOpen;
 
   useEffect(() => {
     if (isInteracting) return;
@@ -60,11 +112,116 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
     function handleClickOutside(event: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setOpenStep(null);
+        setSmartOpen(false);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const triggerBrandPick = (brand: string) => {
+    setSmartQuery(brand);
+    setSmartOpen(false);
+    setOpenStep(null);
+    if (onSelectBrand) {
+      onSelectBrand(brand);
+    } else if (onTextSearch) {
+      onTextSearch(brand, null);
+    }
+  };
+
+  const triggerProductPick = (product: SearchableTireProduct) => {
+    setSmartOpen(false);
+    setOpenStep(null);
+    if (onSelectProduct) {
+      onSelectProduct(product);
+    }
+  };
+
+  const handleSmartSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const q = smartQuery.trim();
+    if (!q) {
+      smartInputRef.current?.focus();
+      setSmartOpen(true);
+      return;
+    }
+
+    if (highlightedIdx >= 0 && highlightedIdx < navigableItems.length) {
+      const picked = navigableItems[highlightedIdx];
+      if (picked.kind === "brand") {
+        triggerBrandPick(picked.brand);
+      } else {
+        triggerProductPick(picked.product);
+      }
+      return;
+    }
+
+    setSmartOpen(false);
+    setOpenStep(null);
+
+    if (smartResult.intent === "brand" && smartResult.exactBrand && onSelectBrand) {
+      onSelectBrand(smartResult.exactBrand.brand);
+      return;
+    }
+
+    if (smartResult.intent === "direct_product" && smartResult.directProduct && onSelectProduct) {
+      onSelectProduct(smartResult.directProduct);
+      return;
+    }
+
+    if (smartResult.intent === "measure" && smartResult.measure) {
+      setSelectedWidth(smartResult.measure.width || "");
+      setSelectedAspect(smartResult.measure.aspect || "");
+      setSelectedRim(smartResult.measure.rim || "");
+      onSearch({
+        width: smartResult.measure.width,
+        aspect: smartResult.measure.aspect,
+        rim: smartResult.measure.rim,
+      });
+      return;
+    }
+
+    if (onTextSearch) {
+      onTextSearch(
+        q,
+        smartResult.measure
+          ? {
+              width: smartResult.measure.width,
+              aspect: smartResult.measure.aspect,
+              rim: smartResult.measure.rim,
+            }
+          : null
+      );
+    }
+  };
+
+  const handleSmartKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Escape") {
+      setSmartOpen(false);
+      return;
+    }
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSmartOpen(true);
+      if (navigableItems.length > 0) {
+        setHighlightedIdx((prev) => (prev + 1) % navigableItems.length);
+      }
+      return;
+    }
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSmartOpen(true);
+      if (navigableItems.length > 0) {
+        setHighlightedIdx((prev) => (prev <= 0 ? navigableItems.length - 1 : prev - 1));
+      }
+      return;
+    }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSmartSubmit();
+    }
+  };
 
   // Parsear medidas de productos
   const parsedTires = useMemo(() => {
@@ -329,11 +486,304 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
   return (
     <div ref={containerRef} className={`relative w-full max-w-5xl mx-auto z-30 px-2 sm:px-4 ${className}`}>
       {/* Marco principal Glassmorphism idéntico a XBRI */}
-      <div className="relative overflow-hidden rounded-[32px] sm:rounded-[38px] border border-white/20 bg-black/15 backdrop-blur-[6px] p-6 sm:p-10 md:p-12 shadow-[0_30px_70px_rgba(0,0,0,0.35)] transition-all">
+      <div className="relative overflow-visible rounded-[32px] sm:rounded-[38px] border border-white/20 bg-black/20 backdrop-blur-[6px] p-6 sm:p-10 md:p-12 shadow-[0_30px_70px_rgba(0,0,0,0.35)] transition-all">
         {/* Título idéntico a XBRI */}
-        <h2 className="mb-8 text-center text-2xl sm:text-3xl md:text-[38px] font-black uppercase tracking-[0.06em] text-white drop-shadow-md">
+        <h2 className="mb-6 text-center text-2xl sm:text-3xl md:text-[38px] font-black uppercase tracking-[0.06em] text-white drop-shadow-md">
           BUSCAR EL NEUMÁTICO IDEAL
         </h2>
+
+        {/* ────────────────── BUSCADOR INTELIGENTE POR MARCA, MODELO O MEDIDA ────────────────── */}
+        <div className="relative mb-6 z-40">
+          <form
+            onSubmit={handleSmartSubmit}
+            className="flex items-center rounded-full bg-white p-1.5 pl-4 sm:pl-5 shadow-[0_12px_35px_rgba(0,0,0,0.35)] ring-2 ring-white/40 focus-within:ring-[#E3151A] transition"
+          >
+            <Search className="h-5 w-5 text-[#E3151A] shrink-0 mr-2.5" />
+            <input
+              ref={smartInputRef}
+              type="text"
+              value={smartQuery}
+              onFocus={() => {
+                setOpenStep(null);
+                setSmartOpen(true);
+              }}
+              onChange={(e) => {
+                setSmartQuery(e.target.value);
+                setSmartOpen(true);
+              }}
+              onKeyDown={handleSmartKeyDown}
+              placeholder="Buscá por marca o modelo (ej: Continental, XBRI, 225/75R16 Ecocontact Premium)"
+              aria-label="Buscar neumáticos por marca, modelo o medida"
+              autoComplete="off"
+              className="w-full bg-transparent py-2 text-sm sm:text-[15px] font-semibold text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
+            />
+            {smartQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSmartQuery("");
+                  setHighlightedIdx(-1);
+                  smartInputRef.current?.focus();
+                }}
+                aria-label="Limpiar búsqueda"
+                className="p-1.5 mr-1 rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-800 transition"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+            <button
+              type="submit"
+              className="shrink-0 flex items-center gap-1.5 rounded-full bg-[#E3151A] hover:bg-red-700 px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-black uppercase tracking-wider text-white shadow-md transition active:scale-[0.98]"
+            >
+              <Search className="h-3.5 w-3.5 sm:hidden" />
+              <span className="hidden sm:inline">Buscar</span>
+            </button>
+          </form>
+
+          {/* Desplegable instantáneo de Marcas y Modelos Directos */}
+          {smartOpen && (
+            <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl bg-white border border-neutral-200 shadow-[0_24px_60px_rgba(0,0,0,0.4)] overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150">
+              {!smartQuery.trim() ? (
+                <div className="p-4 sm:p-5">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[11px] font-black uppercase tracking-widest text-neutral-400">
+                      Marcas disponibles (clic para ver todos los modelos)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSmartOpen(false)}
+                      className="text-xs font-bold text-neutral-400 hover:text-neutral-700"
+                    >
+                      Cerrar
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {smartIndex.brands.slice(0, 12).map((b) => (
+                      <button
+                        key={b.brand}
+                        type="button"
+                        onClick={() => triggerBrandPick(b.brand)}
+                        className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 hover:border-[#E3151A] hover:bg-red-50 px-3 py-1.5 text-xs font-extrabold uppercase text-neutral-800 transition"
+                      >
+                        <span>{b.brand}</span>
+                        <span className="text-[10px] font-bold text-neutral-400">({b.count})</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-[11px] text-neutral-500">
+                    Tip: escribí una marca como <strong>Continental</strong> o una medida + modelo como{" "}
+                    <strong>225/75R16 Ecocontact Premium</strong> para ir directo.
+                  </p>
+                </div>
+              ) : (
+                <div className="max-h-[400px] overflow-y-auto divide-y divide-neutral-100">
+                  {/* 1. Marcas coincidentes */}
+                  {smartResult.brandMatches.length > 0 && (
+                    <div className="p-3 bg-neutral-50/80">
+                      <div className="px-2 pb-1.5 text-[10px] font-black uppercase tracking-widest text-neutral-400">
+                        Marcas encontradas
+                      </div>
+                      <div className="space-y-1">
+                        {smartResult.brandMatches.map((b, idx) => {
+                          const isActive = highlightedIdx === idx;
+                          return (
+                            <button
+                              key={b.brand}
+                              type="button"
+                              onClick={() => triggerBrandPick(b.brand)}
+                              className={`w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                                isActive
+                                  ? "bg-red-50 ring-1 ring-[#E3151A]"
+                                  : "hover:bg-white hover:shadow-xs"
+                              }`}
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white border border-neutral-200 text-[#E3151A]">
+                                  <Tag className="h-4 w-4" />
+                                </span>
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <BrandLogo brand={b.brand} className="h-4 w-auto max-w-[80px]" />
+                                    <span className="text-sm font-black uppercase text-neutral-900 truncate">
+                                      {b.brand}
+                                    </span>
+                                  </div>
+                                  <p className="text-[11px] text-neutral-500">
+                                    Ver todos los neumáticos de {b.brand}
+                                  </p>
+                                </div>
+                              </div>
+                              <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-neutral-900 px-3 py-1 text-[11px] font-bold text-white">
+                                {b.count} modelos <ArrowRight className="h-3 w-3" />
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 2. Modelos directos */}
+                  {smartResult.suggestions.length > 0 && (
+                    <div className="p-3">
+                      <div className="px-2 pb-1.5 flex items-center justify-between">
+                        <span className="text-[10px] font-black uppercase tracking-widest text-neutral-400">
+                          {smartResult.strictMatches.length > 0
+                            ? "Modelos encontrados (clic para ir directo)"
+                            : "Coincidencias cercanas"}
+                        </span>
+                        {smartResult.strictMatches.length > 0 && (
+                          <span className="text-[10px] font-bold text-emerald-600">
+                            {smartResult.strictMatches.length} coincidencia
+                            {smartResult.strictMatches.length !== 1 ? "s" : ""}
+                          </span>
+                        )}
+                      </div>
+                      <div className="space-y-1">
+                        {smartResult.suggestions.map((m, idx) => {
+                          const flatIdx = smartResult.brandMatches.length + idx;
+                          const isActive = highlightedIdx === flatIdx;
+                          const p = m.product;
+                          const priceArs = Number(p.price_ars) || 0;
+                          const transferPrice = Math.round(priceArs * 0.85);
+                          const thumb = p.image_url || "/images/featured/fastway.webp";
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() => triggerProductPick(p)}
+                              className={`w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition ${
+                                isActive
+                                  ? "bg-red-50 ring-1 ring-[#E3151A]"
+                                  : "hover:bg-neutral-50"
+                              }`}
+                            >
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className="h-11 w-11 shrink-0 rounded-lg border border-neutral-200 bg-neutral-50 p-1 flex items-center justify-center overflow-hidden">
+                                  <img
+                                    src={thumb}
+                                    alt={`${p.brand || ""} ${p.model || ""}`}
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer"
+                                    className="max-h-full max-w-full object-contain"
+                                    onError={(e) => {
+                                      const el = e.currentTarget;
+                                      if (!el.src.endsWith("/images/featured/fastway.webp")) {
+                                        el.src = "/images/featured/fastway.webp";
+                                      }
+                                    }}
+                                  />
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    {p.brand && (
+                                      <span className="text-[10px] font-black uppercase tracking-wide text-[#E3151A]">
+                                        {p.brand}
+                                      </span>
+                                    )}
+                                    {p.size && (
+                                      <span className="rounded bg-neutral-900 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                        {cleanTireSize(p.size)}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-sm font-bold text-neutral-900 truncate">
+                                    {p.model || p.size}
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="shrink-0 text-right">
+                                {priceArs > 0 && (
+                                  <div className="text-xs sm:text-sm font-black text-emerald-600">
+                                    {format(transferPrice)}
+                                  </div>
+                                )}
+                                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold uppercase text-neutral-500">
+                                  Ir al modelo <ArrowRight className="h-3 w-3 text-[#E3151A]" />
+                                </span>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 3. Sin resultados */}
+                  {smartResult.brandMatches.length === 0 && smartResult.suggestions.length === 0 && (
+                    <div className="p-5 text-center space-y-2">
+                      <p className="text-sm font-bold text-neutral-800">
+                        No encontramos un modelo exacto para "{smartQuery.trim()}"
+                      </p>
+                      <p className="text-xs text-neutral-500">
+                        Probá escribir solo la marca (ej: Continental, XBRI, Pirelli) o la medida (ej: 225/75R16).
+                      </p>
+                    </div>
+                  )}
+
+                  {/* 4. Pie: Ver todos los resultados en el catálogo */}
+                  {(smartResult.strictMatches.length > 1 ||
+                    (smartResult.strictMatches.length === 0 && smartResult.measure)) && (
+                    <div className="p-2.5 bg-neutral-50 flex flex-wrap items-center justify-between gap-2">
+                      {smartResult.strictMatches.length > 1 && onTextSearch && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSmartOpen(false);
+                            onTextSearch(
+                              smartQuery.trim(),
+                              smartResult.measure
+                                ? {
+                                    width: smartResult.measure.width,
+                                    aspect: smartResult.measure.aspect,
+                                    rim: smartResult.measure.rim,
+                                  }
+                                : null
+                            );
+                          }}
+                          className="w-full flex items-center justify-center gap-2 rounded-xl bg-neutral-900 hover:bg-[#E3151A] px-4 py-2 text-xs font-black uppercase tracking-wider text-white transition"
+                        >
+                          Ver los {smartResult.strictMatches.length} resultados para "{smartQuery.trim()}"
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                      {smartResult.strictMatches.length === 0 && smartResult.measure && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSmartOpen(false);
+                            onSearch({
+                              width: smartResult.measure!.width,
+                              aspect: smartResult.measure!.aspect,
+                              rim: smartResult.measure!.rim,
+                            });
+                          }}
+                          className="w-full flex items-center justify-center gap-2 rounded-xl bg-neutral-900 hover:bg-[#E3151A] px-4 py-2 text-xs font-black uppercase tracking-wider text-white transition"
+                        >
+                          Ver todas las cubiertas medida {smartResult.measure.width}
+                          {smartResult.measure.aspect && smartResult.measure.aspect !== "STD"
+                            ? `/${smartResult.measure.aspect}`
+                            : ""}
+                          {smartResult.measure.rim ? `R${smartResult.measure.rim}` : ""}
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Separador sutil entre búsqueda libre y selector por medida */}
+        <div className="flex items-center gap-3 mb-5">
+          <div className="h-px flex-1 bg-white/15" />
+          <span className="text-[10px] font-bold uppercase tracking-[1.6px] text-white/75">
+            o buscá por medida paso a paso
+          </span>
+          <div className="h-px flex-1 bg-white/15" />
+        </div>
 
         {/* Fila de Selectores */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[1fr_1fr_1fr_180px] gap-3.5 items-end">
@@ -345,6 +795,7 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
             <button
               type="button"
               onClick={() => {
+                setSmartOpen(false);
                 setTrayFilterQuery("");
                 setOpenStep(openStep === "width" ? null : "width");
               }}
@@ -379,6 +830,7 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
             <button
               type="button"
               onClick={() => {
+                setSmartOpen(false);
                 setTrayFilterQuery("");
                 setOpenStep(openStep === "aspect" ? null : "aspect");
               }}
@@ -413,6 +865,7 @@ export function InteractiveTireSearch({ products, onSearch, className = "" }: In
             <button
               type="button"
               onClick={() => {
+                setSmartOpen(false);
                 setTrayFilterQuery("");
                 setOpenStep(openStep === "rim" ? null : "rim");
               }}

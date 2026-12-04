@@ -136,9 +136,11 @@ export const Route = createFileRoute("/")({
     };
   },
 
-  validateSearch: (search: Record<string, unknown>): { categoria?: string; medida?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { categoria?: string; medida?: string; marca?: string; q?: string } => ({
     categoria: (search?.categoria as string) || (search?.cat as string) || undefined,
     medida: (search?.medida as string) || (search?.size as string) || undefined,
+    marca: (search?.marca as string) || (search?.brand as string) || undefined,
+    q: (search?.q as string) || (search?.buscar as string) || undefined,
   }),
   staleTime: 60_000,
   errorComponent: ({ error }: { error: unknown }) => (
@@ -327,7 +329,14 @@ function formatMeasureSlug(w?: string, h?: string, r?: string): string {
   return `${cleanW}${cleanH ? `-${cleanH}` : ""}${cleanR ? `r${cleanR}` : ""}`.toLowerCase();
 }
 
-function syncUrl(category: string | null, w?: string, h?: string, r?: string) {
+function syncUrl(
+  category: string | null,
+  w?: string,
+  h?: string,
+  r?: string,
+  brand?: string | null,
+  q?: string | null
+) {
   if (typeof window === "undefined") return;
   const params = new URLSearchParams();
   if (category && category !== "todos") {
@@ -340,18 +349,27 @@ function syncUrl(category: string | null, w?: string, h?: string, r?: string) {
     const measureStr = `${cleanW}${cleanH ? `/${cleanH}` : ""}${cleanR ? `R${cleanR}` : ""}`;
     params.set("medida", measureStr);
   }
+  if (brand && brand.trim()) {
+    params.set("marca", brand.trim());
+  }
+  if (q && q.trim()) {
+    params.set("q", q.trim());
+  }
   const queryStr = params.toString();
   const targetUrl = queryStr ? `/?${queryStr}` : "/";
   const currentUrl = `${window.location.pathname}${window.location.search}`;
   if (currentUrl !== targetUrl) {
-    window.history.replaceState({ category, w, h, r }, "", targetUrl);
+    window.history.replaceState({ category, w, h, r, brand, q }, "", targetUrl);
   }
 }
 
 function Index() {
+  const navigate = useNavigate();
   const searchParams = Route.useSearch();
-  const rawCat = (searchParams?.categoria as string) || (searchParams?.cat as string) || null;
-  const rawMed = (searchParams?.medida as string) || (searchParams?.size as string) || null;
+  const rawCat = searchParams?.categoria || null;
+  const rawMed = searchParams?.medida || null;
+  const rawBrand = searchParams?.marca || null;
+  const rawQ = searchParams?.q || "";
   const initMeasure = rawMed ? parseMeasureDetails(rawMed) : {};
 
   const [w, setW] = useState(() => initMeasure.w || "Todos");
@@ -360,7 +378,10 @@ function Index() {
   const [searchActive, setSearchActive] = useState(() => !!initMeasure.w);
   const [authed, setAuthed] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(() => rawCat);
+  const [activeBrand, setActiveBrand] = useState<string | null>(() => rawBrand);
+  const [activeTextQuery, setActiveTextQuery] = useState<string>(() => rawQ);
   const [viewAllSizes, setViewAllSizes] = useState(false);
+  const isCatalogOpen = Boolean(searchActive || activeCategory || activeBrand || activeTextQuery.trim());
   const [isSearchingTires, setIsSearchingTires] = useState(false);
   const triggerDocSearch = (duration = 700) => {
     setIsSearchingTires(true);
@@ -376,17 +397,27 @@ function Index() {
   }, []);
 
   useEffect(() => {
-    let targetCat: string | null = (searchParams?.categoria as string) || (searchParams?.cat as string) || null;
-    let targetMed: string | null = (searchParams?.medida as string) || (searchParams?.size as string) || null;
+    let targetCat: string | null = searchParams?.categoria || null;
+    let targetMed: string | null = searchParams?.medida || null;
+    let targetBrand: string | null = searchParams?.marca || null;
+    let targetQ: string = searchParams?.q || "";
 
     if (typeof window !== "undefined") {
       const fromPath = parseCategoryAndMeasureFromPath(window.location.pathname);
       if (fromPath?.category && !targetCat) targetCat = fromPath.category;
       if (fromPath?.medida && !targetMed) targetMed = fromPath.medida;
+      const urlParams = new URLSearchParams(window.location.search);
       if (!targetMed) {
-        const urlParams = new URLSearchParams(window.location.search);
         const qMed = urlParams.get("medida") || urlParams.get("size");
         if (qMed) targetMed = qMed;
+      }
+      if (!targetBrand) {
+        const qBrand = urlParams.get("marca") || urlParams.get("brand");
+        if (qBrand) targetBrand = qBrand;
+      }
+      if (!targetQ) {
+        const qText = urlParams.get("q") || urlParams.get("buscar");
+        if (qText) targetQ = qText;
       }
     }
 
@@ -399,36 +430,57 @@ function Index() {
         setR(m.r || "Todos");
         setSearchActive(true);
         setActiveCategory(targetCat || null);
+        setActiveBrand(targetBrand || null);
+        setActiveTextQuery(targetQ || "");
         setViewAllSizes(false);
-        syncUrl(targetCat, m.w, m.h, m.r);
+        syncUrl(targetCat, m.w, m.h, m.r, targetBrand, targetQ);
         setTimeout(() => {
           document.getElementById("tienda-catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 80);
         return;
       }
     }
+    if (targetBrand || targetQ) {
+      triggerDocSearch(650);
+      setSearchActive(false);
+      setViewAllSizes(false);
+      setActiveCategory(targetCat || null);
+      setActiveBrand(targetBrand || null);
+      setActiveTextQuery(targetQ || "");
+      syncUrl(targetCat, undefined, undefined, undefined, targetBrand, targetQ);
+      setTimeout(() => {
+        document.getElementById("tienda-catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 80);
+      return;
+    }
     if (targetCat) {
       triggerDocSearch(650);
       setSearchActive(false);
       setViewAllSizes(false);
+      setActiveBrand(null);
+      setActiveTextQuery("");
       setActiveCategory(targetCat);
       syncUrl(targetCat);
       setTimeout(() => {
         document.getElementById("tienda-catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 80);
     }
-  }, [searchParams?.categoria, searchParams?.medida]);
+  }, [searchParams?.categoria, searchParams?.medida, searchParams?.marca, searchParams?.q]);
 
   useEffect(() => {
     function handlePopState() {
       const url = new URL(window.location.href);
       const cat = url.searchParams.get("categoria");
       const med = url.searchParams.get("medida");
+      const brand = url.searchParams.get("marca");
+      const q = url.searchParams.get("q") || "";
       const fromPath = parseCategoryAndMeasureFromPath(window.location.pathname);
       const targetCat = cat || fromPath?.category || null;
       const targetMed = med || fromPath?.medida || null;
 
       setActiveCategory(targetCat);
+      setActiveBrand(brand || null);
+      setActiveTextQuery(q);
       if (targetMed) {
         const m = parseMeasureDetails(targetMed);
         if (m.w) {
@@ -541,6 +593,8 @@ function Index() {
     triggerDocSearch(650);
     setSearchActive(false);
     setViewAllSizes(false);
+    setActiveBrand(null);
+    setActiveTextQuery("");
     setActiveCategory(slug);
     syncUrl(slug);
     setTimeout(() => {
@@ -637,13 +691,15 @@ function Index() {
             <button
               onClick={() => {
                 setActiveCategory(null);
+                setActiveBrand(null);
+                setActiveTextQuery("");
                 setSearchActive(false);
                 setViewAllSizes(false);
                 syncUrl(null);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               className={`whitespace-nowrap px-4 py-3 text-sm font-semibold uppercase tracking-wide transition ${
-                !activeCategory && !searchActive && !viewAllSizes
+                !isCatalogOpen && !viewAllSizes
                   ? "border-b-2 border-primary text-primary"
                   : "text-secondary hover:text-primary"
               }`}
@@ -654,6 +710,8 @@ function Index() {
               onClick={() => {
                 triggerDocSearch(600);
                 setActiveCategory("ofertas");
+                setActiveBrand(null);
+                setActiveTextQuery("");
                 setSearchActive(false);
                 setViewAllSizes(false);
                 syncUrl("ofertas");
@@ -683,6 +741,8 @@ function Index() {
               onClick={() => {
                 setViewAllSizes(true);
                 setActiveCategory(null);
+                setActiveBrand(null);
+                setActiveTextQuery("");
                 setSearchActive(false);
                 setTimeout(() => {
                   document.getElementById("todas-las-medidas")?.scrollIntoView({ behavior: "smooth" });
@@ -708,19 +768,21 @@ function Index() {
 
       <main id="main-content">
         {/* Hero estilo XBRI / Sunset con Video nítido y Buscador Flotante Glassmorphism */}
-        <section className="relative overflow-hidden min-h-[580px] md:min-h-[660px] flex items-center justify-center bg-[#0b0d10] py-12 md:py-20">
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="absolute inset-0 h-full w-full object-cover opacity-85"
-            poster={optimizeImg(settings?.hero_image_url, 800, 60) || heroTire}
-          >
-            <source src="/videos/hero-loop.mp4" type="video/mp4" />
-          </video>
-          {/* Capa de contraste suave para resaltar el video y el marco glassmorphism */}
-          <div className="absolute inset-0 bg-black/25 pointer-events-none" />
+        <section id="buscador" className="relative overflow-visible min-h-[580px] md:min-h-[660px] flex items-center justify-center bg-[#0b0d10] py-12 md:py-20 z-20">
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <video
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="absolute inset-0 h-full w-full object-cover opacity-85"
+              poster={optimizeImg(settings?.hero_image_url, 800, 60) || heroTire}
+            >
+              <source src="/videos/hero-loop.mp4" type="video/mp4" />
+            </video>
+            {/* Capa de contraste suave para resaltar el video y el marco glassmorphism */}
+            <div className="absolute inset-0 bg-black/25 pointer-events-none" />
+          </div>
 
           <div className="relative container mx-auto px-4 z-10 flex flex-col items-center">
             {/* Buscador Interactivo Glassmorphism estilo XBRI / Sunset */}
@@ -734,11 +796,48 @@ function Index() {
                 setW(newW);
                 setH(newH);
                 setR(newR);
+                setActiveBrand(null);
+                setActiveTextQuery("");
                 setSearchActive(true);
                 setViewAllSizes(false);
-                syncUrl(activeCategory, newW, newH, newR);
+                syncUrl(activeCategory, newW, newH, newR, null, null);
                 setTimeout(() => {
                   document.getElementById("tienda-catalogo")?.scrollIntoView({ behavior: "smooth" });
+                }, 50);
+              }}
+              onSelectBrand={(brand) => {
+                triggerDocSearch(550);
+                setW("Todos");
+                setH("Todos");
+                setR("Todos");
+                setSearchActive(false);
+                setActiveCategory(null);
+                setActiveTextQuery("");
+                setActiveBrand(brand);
+                setViewAllSizes(false);
+                syncUrl(null, undefined, undefined, undefined, brand, null);
+                setTimeout(() => {
+                  document.getElementById("tienda-catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 50);
+              }}
+              onSelectProduct={(product) => {
+                if (product?.slug) {
+                  navigate({ to: "/producto/$slug", params: { slug: product.slug } });
+                }
+              }}
+              onTextSearch={(query) => {
+                triggerDocSearch(550);
+                setW("Todos");
+                setH("Todos");
+                setR("Todos");
+                setSearchActive(false);
+                setActiveCategory(null);
+                setActiveBrand(null);
+                setActiveTextQuery(query);
+                setViewAllSizes(false);
+                syncUrl(null, undefined, undefined, undefined, null, query);
+                setTimeout(() => {
+                  document.getElementById("tienda-catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }, 50);
               }}
             />
@@ -746,14 +845,14 @@ function Index() {
         </section>
 
       {/* Vista de Tienda y Catálogo estilo Sunset / XBRI (Sólo visible cuando el usuario busca o filtra) */}
-      {(searchActive || activeCategory) && (
+      {isCatalogOpen && (
         <SunsetStoreView
           products={products as any[]}
           selectedCategory={activeCategory}
           onSelectCategory={(cat) => {
             setActiveCategory(cat);
-            syncUrl(cat, w, h, r);
-            if (!cat && !searchActive) {
+            syncUrl(cat, w, h, r, activeBrand, activeTextQuery);
+            if (!cat && !searchActive && !activeBrand && !activeTextQuery.trim()) {
               window.scrollTo({ top: 0, behavior: "smooth" });
             }
           }}
@@ -771,10 +870,22 @@ function Index() {
             setW("Todos");
             setH("Todos");
             setR("Todos");
-            syncUrl(activeCategory);
+            syncUrl(activeCategory, undefined, undefined, undefined, activeBrand, activeTextQuery);
+          }}
+          selectedBrand={activeBrand}
+          onSelectBrand={(brand) => {
+            setActiveBrand(brand);
+            syncUrl(activeCategory, searchActive ? w : undefined, searchActive ? h : undefined, searchActive ? r : undefined, brand, activeTextQuery);
+          }}
+          searchQuery={activeTextQuery}
+          onSearchQueryChange={(q) => {
+            setActiveTextQuery(q);
+            syncUrl(activeCategory, searchActive ? w : undefined, searchActive ? h : undefined, searchActive ? r : undefined, activeBrand, q);
           }}
           onBackToHome={() => {
             setActiveCategory(null);
+            setActiveBrand(null);
+            setActiveTextQuery("");
             setSearchActive(false);
             setViewAllSizes(false);
             setW("Todos");
@@ -801,6 +912,8 @@ function Index() {
             setViewAllSizes(false);
             setSearchActive(true);
             setActiveCategory(null);
+            setActiveBrand(null);
+            setActiveTextQuery("");
             setTimeout(() => {
               document.getElementById("tienda-catalogo")?.scrollIntoView({ behavior: "smooth" });
             }, 50);
@@ -827,17 +940,17 @@ function Index() {
       </section>
 
       {/* Rueda giratoria interactiva ("Cómo leer la medida de su neumático") */}
-      {!searchActive && !activeCategory && !viewAllSizes && (
+      {!isCatalogOpen && !viewAllSizes && (
         <TireSizeGuide />
       )}
 
       {/* Productos Destacados (Fondo blanco solicitado) */}
-      {!searchActive && !activeCategory && !viewAllSizes && (
+      {!isCatalogOpen && !viewAllSizes && (
         <FeaturedWhiteSection products={products as any[]} />
       )}
 
       {/* Video promocional XBRI (reemplaza el carrusel de banners) */}
-      {!searchActive && !activeCategory && !viewAllSizes && (
+      {!isCatalogOpen && !viewAllSizes && (
         <section id="banners" className="container mx-auto px-4 py-10">
           <div className="overflow-hidden rounded-3xl bg-black shadow-[var(--shadow-product)]">
             <video
@@ -855,7 +968,7 @@ function Index() {
       )}
 
       {/* Carruseles auto-scroll por categoría (estilo página original) */}
-      {!searchActive && !activeCategory && !viewAllSizes && (
+      {!isCatalogOpen && !viewAllSizes && (
         <>
           {ofertasYEnvio.length > 0 && (
             <AutoCarousel
@@ -883,7 +996,7 @@ function Index() {
       )}
 
       {/* Sección Redes Sociales Collage estilo Sunset */}
-      {!searchActive && !activeCategory && !viewAllSizes && (
+      {!isCatalogOpen && !viewAllSizes && (
         <SocialCollageSection
           instagramUrl={(settings as any)?.instagram || "https://www.instagram.com/leradialsrl"}
           facebookUrl={(settings as any)?.facebook || "https://www.facebook.com/leradialsrl"}
@@ -891,7 +1004,7 @@ function Index() {
       )}
 
       {/* Sucursales estilo Sunset */}
-      {!searchActive && !activeCategory && !viewAllSizes && (
+      {!isCatalogOpen && !viewAllSizes && (
         <BranchLocationSection
           branches={parseBranches(settings?.category_images)}
           address={settings?.address || "Bartolomé Mitre 480, C1036AAH, Ciudad Autónoma de Buenos Aires, Argentina"}
@@ -902,24 +1015,24 @@ function Index() {
       )}
 
       {/* Estado vacío */}
-      {!searchActive && !viewAllSizes && productsLoading && (
+      {!isCatalogOpen && !viewAllSizes && productsLoading && (
         <section className="py-12 text-center text-muted-foreground">
           <p>Cargando productos...</p>
         </section>
       )}
-      {!searchActive && !viewAllSizes && !productsLoading && featured.length === 0 && autos.length === 0 && camionetas.length === 0 && camiones.length === 0 && (
+      {!isCatalogOpen && !viewAllSizes && !productsLoading && featured.length === 0 && autos.length === 0 && camionetas.length === 0 && camiones.length === 0 && (
         <section className="py-12 text-center text-muted-foreground">
           <p>Todavía no hay productos cargados. Agregalos desde el panel admin.</p>
         </section>
       )}
 
       {/* Testimonios */}
-      {!searchActive && (
+      {!isCatalogOpen && (
         <TestimonialsSection testimonials={testimonials as any[]} />
       )}
 
       {/* Preguntas frecuentes */}
-      {!searchActive && <FaqSection whatsappHref={whatsappHref} />}
+      {!isCatalogOpen && <FaqSection whatsappHref={whatsappHref} />}
 
       {/* Beneficios */}
       <section className="container mx-auto grid gap-6 px-4 py-16 md:grid-cols-3">
