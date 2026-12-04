@@ -689,7 +689,7 @@ function Index() {
         </div>
         {/* Nav — Inicio + categorías clickeables + Todas las medidas */}
         <nav className="border-t bg-muted">
-          <div className="container mx-auto flex items-center overflow-x-auto px-4">
+          <div className="container mx-auto flex items-center overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               onClick={() => {
                 setActiveCategory(null);
@@ -769,11 +769,20 @@ function Index() {
       </header>
 
       <main id="main-content">
-        {/* Hero propio de Le Radial */}
-        <section id="buscador" className="relative overflow-visible bg-gradient-to-br from-slate-950 via-slate-900 to-neutral-950 py-12 md:py-16 z-20 border-b border-slate-800">
+        {/* Hero propio de Le Radial con video de fondo y buscador traslúcido */}
+        <section id="buscador" className="relative overflow-visible min-h-[560px] md:min-h-[640px] flex items-center justify-center bg-slate-950 py-12 md:py-16 z-20 border-b border-slate-800">
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-[#E3151A]/15 blur-3xl" />
-            <div className="absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-sky-500/10 blur-3xl" />
+            <video
+              autoPlay
+              loop
+              muted
+              playsInline
+              poster="/videos/leradial-hero-poster.jpg"
+              className="absolute inset-0 h-full w-full object-cover object-center opacity-75"
+            >
+              <source src="/videos/leradial-hero.mp4" type="video/mp4" />
+            </video>
+            <div className="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-950/45 to-slate-950/80" />
           </div>
 
           <div className="relative container mx-auto px-4 z-10 flex flex-col items-center">
@@ -968,7 +977,7 @@ function Index() {
         <FeaturedWhiteSection products={products as any[]} />
       )}
 
-      {/* Showcase audiovisual propio Le Radial (formato vertical 9:16 + bloque comercial) */}
+      {/* Showcase audiovisual 4x4 propio Le Radial (formato vertical 9:16 + bloque comercial) */}
       {!isCatalogOpen && !viewAllSizes && (
         <section id="banners" className="w-full bg-slate-950 py-14 md:py-20 text-white border-y border-slate-800">
           <div className="container mx-auto px-4 max-w-6xl">

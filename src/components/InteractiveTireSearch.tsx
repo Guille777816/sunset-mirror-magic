@@ -355,9 +355,9 @@ export function InteractiveTireSearch({
 
   return (
     <div className={`relative w-full max-w-6xl mx-auto z-30 ${className}`}>
-      <div className="overflow-visible rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-black/30">
+      <div className="overflow-visible rounded-3xl border border-white/30 bg-white/80 backdrop-blur-md shadow-2xl shadow-black/45">
         {/* ═══ FILA SUPERIOR: POR MEDIDA + POR MARCA ═══ */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 bg-white rounded-t-3xl">
+        <div className="grid grid-cols-1 lg:grid-cols-2 bg-white/75 rounded-t-3xl">
           {/* CUADRANTE 1: BUSCÁ POR MEDIDA */}
           <form
             onSubmit={handleMeasureSubmit}
@@ -525,7 +525,7 @@ export function InteractiveTireSearch({
         </div>
 
         {/* ═══ FILA INFERIOR: POR ARO + BÚSQUEDA INTELIGENTE ═══ */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 bg-slate-100/90 rounded-b-3xl">
+        <div className="grid grid-cols-1 lg:grid-cols-2 bg-slate-100/75 rounded-b-3xl">
           {/* CUADRANTE 3: BUSCÁ POR ARO */}
           <form
             onSubmit={handleRimSubmit}
