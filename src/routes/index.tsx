@@ -823,6 +823,22 @@ function Index() {
                   document.getElementById("tienda-catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }, 50);
               }}
+              onBrandAndRimSearch={(brand, rim) => {
+                triggerDocSearch(600);
+                const newR = rim || "Todos";
+                setW("Todos");
+                setH("Todos");
+                setR(newR);
+                setSearchActive(Boolean(rim));
+                setActiveCategory(null);
+                setActiveTextQuery("");
+                setActiveBrand(brand);
+                setViewAllSizes(false);
+                syncUrl(null, undefined, undefined, rim || undefined, brand, null);
+                setTimeout(() => {
+                  document.getElementById("tienda-catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 50);
+              }}
               onSelectProduct={(product) => {
                 if (product?.slug) {
                   navigate({ to: "/producto/$slug", params: { slug: product.slug } });

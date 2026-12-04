@@ -1,10 +1,11 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
-import { Search, ChevronDown, ChevronUp, X, ArrowRight, Tag } from "lucide-react";
+import { Search, ChevronDown, X, ArrowRight, Tag, Disc, SlidersHorizontal, Sparkles } from "lucide-react";
 import { cleanTireSize } from "@/lib/utils";
 import { useCurrency } from "@/lib/currency";
 import { BrandLogo } from "./BrandLogo";
 import {
   buildSmartSearchIndex,
+  parseSizeParts,
   resolveSmartSearch,
   type SearchableTireProduct,
 } from "@/lib/tire-search";
@@ -13,61 +14,185 @@ interface InteractiveTireSearchProps {
   products: SearchableTireProduct[];
   onSearch: (measure: { width?: string; aspect?: string; rim?: string }) => void;
   onSelectBrand?: (brand: string) => void;
+  onBrandAndRimSearch?: (brand: string, rim?: string) => void;
   onSelectProduct?: (product: SearchableTireProduct) => void;
   onTextSearch?: (query: string, measure?: { width?: string; aspect?: string; rim?: string } | null) => void;
   className?: string;
 }
 
-// Medidas estándar de neumáticos Mercosur para garantizar que el buscador SIEMPRE
-// tenga opciones operativas incluso si la base de datos está cargando o tarda en responder.
-const DEFAULT_PASSENGER_WIDTHS = [
-  "145", "155", "165", "170", "175", "185", "195", "205", "215", "225", "235", "245", "255", "265", "275", "285", "295", "305", "315"
+const DEFAULT_WIDTHS = [
+  "155", "165", "175", "185", "195", "205", "215", "225", "235", "245", "255", "265", "275", "285", "295", "305", "315",
 ];
-const DEFAULT_COMMERCIAL_WIDTHS = [
-  "7.50", "8.25", "9.00", "10.00", "10.5", "11.00", "11L", "11.2", "12.00", "12.4", "12.5", "12.5L", "13.6", "14.9", "16.9", "18.4", "23.1", "295", "315", "385"
-];
-const DEFAULT_ASPECTS = [
-  "25", "30", "35", "40", "45", "50", "55", "60", "65", "70", "75", "80", "85"
-];
-const DEFAULT_RIMS = [
-  "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "22.5", "24"
-];
+const DEFAULT_ASPECTS = ["25", "30", "35", "40", "45", "50", "55", "60", "65", "70", "75", "80", "85"];
+const DEFAULT_RIMS = ["13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "22.5", "24"];
+
+function numericSort(a: string, b: string): number {
+  const na = parseFloat(a);
+  const nb = parseFloat(b);
+  if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
+  return a.localeCompare(b, "es");
+}
+
+function cleanBrandDisplay(raw?: string | null): string {
+  return String(raw || "").trim();
+}
 
 export function InteractiveTireSearch({
   products,
   onSearch,
   onSelectBrand,
+  onBrandAndRimSearch,
   onSelectProduct,
   onTextSearch,
   className = "",
 }: InteractiveTireSearchProps) {
   const { format } = useCurrency();
-  const [selectedWidth, setSelectedWidth] = useState<string>("");
-  const [selectedAspect, setSelectedAspect] = useState<string>("");
-  const [selectedRim, setSelectedRim] = useState<string>("");
 
-  // Smart search bar state (marca, medida + modelo, o búsqueda libre)
-  const [smartQuery, setSmartQuery] = useState<string>("");
-  const [smartOpen, setSmartOpen] = useState<boolean>(false);
-  const [highlightedIdx, setHighlightedIdx] = useState<number>(-1);
+  // Cuadrante 1: Por medida (Ancho -> Altura -> Aro)
+  const [mWidth, setMWidth] = useState("");
+  const [mAspect, setMAspect] = useState("");
+  const [mRim, setMRim] = useState("");
+
+  // Cuadrante 2: Por marca (Marca -> Aro disponible)
+  const [bBrand, setBBrand] = useState("");
+  const [bRim, setBRim] = useState("");
+
+  // Cuadrante 3: Por aro (Aro -> Ancho/Altura)
+  const [rRim, setRRim] = useState("");
+  const [rWidthAspect, setRWidthAspect] = useState("");
+
+  // Cuadrante 4: Búsqueda inteligente
+  const [smartQuery, setSmartQuery] = useState("");
+  const [smartOpen, setSmartOpen] = useState(false);
+  const [highlightedIdx, setHighlightedIdx] = useState(-1);
+  const smartBoxRef = useRef<HTMLDivElement>(null);
   const smartInputRef = useRef<HTMLInputElement>(null);
 
-  // Which dropdown is open: "width" | "aspect" | "rim" | null
-  const [openStep, setOpenStep] = useState<"width" | "aspect" | "rim" | null>(null);
+  // Cerrar dropdown inteligente al clickear afuera
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (smartBoxRef.current && !smartBoxRef.current.contains(event.target as Node)) {
+        setSmartOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
-  // Search filter query inside the currently open dropdown tray
-  const [trayFilterQuery, setTrayFilterQuery] = useState("");
+  // Parseo estructurado de todo el catálogo (una sola vez)
+  const parsedCatalog = useMemo(() => {
+    const entries: Array<{
+      brand: string;
+      brandUpper: string;
+      w: string;
+      h: string;
+      r: string;
+    }> = [];
 
-  const containerRef = useRef<HTMLDivElement>(null);
+    for (const p of products || []) {
+      const parts = parseSizeParts(p.size);
+      const brand = cleanBrandDisplay(p.brand);
+      if (!parts.w || !parts.r) continue;
+      entries.push({
+        brand,
+        brandUpper: brand.toUpperCase(),
+        w: parts.w,
+        h: parts.h || "STD",
+        r: parts.r,
+      });
+    }
+    return entries;
+  }, [products]);
 
-  // Índice inteligente precomputado para búsqueda instantánea por marca, medida y modelo
-  const smartIndex = useMemo(() => buildSmartSearchIndex(products), [products]);
+  // ── Cuadrante 1: opciones en cascada por Medida ──
+  const availableWidths = useMemo(() => {
+    const set = new Set<string>();
+    for (const e of parsedCatalog) set.add(e.w);
+    const arr = Array.from(set).sort(numericSort);
+    return arr.length > 0 ? arr : DEFAULT_WIDTHS;
+  }, [parsedCatalog]);
+
+  const availableAspects = useMemo(() => {
+    const set = new Set<string>();
+    for (const e of parsedCatalog) {
+      if (mWidth && e.w !== mWidth) continue;
+      if (e.h && e.h !== "STD") set.add(e.h);
+    }
+    const arr = Array.from(set).sort(numericSort);
+    return arr.length > 0 ? arr : (mWidth ? [] : DEFAULT_ASPECTS);
+  }, [parsedCatalog, mWidth]);
+
+  const availableRimsForMeasure = useMemo(() => {
+    const set = new Set<string>();
+    for (const e of parsedCatalog) {
+      if (mWidth && e.w !== mWidth) continue;
+      if (mAspect && e.h !== mAspect) continue;
+      set.add(e.r);
+    }
+    const arr = Array.from(set).sort(numericSort);
+    return arr.length > 0 ? arr : DEFAULT_RIMS;
+  }, [parsedCatalog, mWidth, mAspect]);
+
+  // ── Cuadrante 2: opciones en cascada por Marca -> Aro ──
+  const availableBrands = useMemo(() => {
+    const map = new Map<string, { label: string; count: number }>();
+    for (const p of products || []) {
+      const raw = cleanBrandDisplay(p.brand);
+      if (!raw) continue;
+      const key = raw.toUpperCase();
+      const prev = map.get(key);
+      if (prev) {
+        prev.count += 1;
+      } else {
+        map.set(key, { label: raw, count: 1 });
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, "es"));
+  }, [products]);
+
+  const availableRimsForBrand = useMemo(() => {
+    const set = new Set<string>();
+    const targetUpper = bBrand.toUpperCase();
+    for (const e of parsedCatalog) {
+      if (targetUpper && e.brandUpper !== targetUpper) continue;
+      set.add(e.r);
+    }
+    return Array.from(set).sort(numericSort);
+  }, [parsedCatalog, bBrand]);
+
+  // ── Cuadrante 3: opciones en cascada por Aro -> Ancho/Altura ──
+  const allAvailableRims = useMemo(() => {
+    const set = new Set<string>();
+    for (const e of parsedCatalog) set.add(e.r);
+    const arr = Array.from(set).sort(numericSort);
+    return arr.length > 0 ? arr : DEFAULT_RIMS;
+  }, [parsedCatalog]);
+
+  const availableWidthAspectForRim = useMemo(() => {
+    if (!rRim) return [];
+    const map = new Map<string, { value: string; label: string; w: string; h: string }>();
+    for (const e of parsedCatalog) {
+      if (e.r !== rRim) continue;
+      const value = `${e.w}|${e.h}`;
+      if (!map.has(value)) {
+        const label = e.h === "STD" ? `${e.w} (Comercial/Agro)` : `${e.w} / ${e.h}`;
+        map.set(value, { value, label, w: e.w, h: e.h });
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => {
+      const cw = numericSort(a.w, b.w);
+      if (cw !== 0) return cw;
+      return numericSort(a.h, b.h);
+    });
+  }, [parsedCatalog, rRim]);
+
+  // ── Cuadrante 4: Índice de búsqueda inteligente ──
+  const smartIndex = useMemo(() => buildSmartSearchIndex(products || []), [products]);
   const smartResult = useMemo(
     () => resolveSmartSearch(smartIndex, smartQuery, 6),
     [smartIndex, smartQuery]
   );
 
-  // Lista plana de ítems navegables por teclado en el desplegable
   const navigableItems = useMemo(() => {
     const items: Array<
       | { kind: "brand"; brand: string; count: number }
@@ -88,41 +213,51 @@ export function InteractiveTireSearch({
     setHighlightedIdx(-1);
   }, [smartQuery]);
 
-  // Estado del "relojito" automático que rota entre Ancho (175) -> Alto (70) -> Aro (14)
-  const [activeGuideIndex, setActiveGuideIndex] = useState<number>(1); // 0: Ancho, 1: Alto, 2: Aro
-  const isInteracting = openStep !== null || smartOpen;
+  // ── Handlers ──
+  const handleMeasureSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!mWidth && !mAspect && !mRim) return;
+    onSearch({
+      width: mWidth || undefined,
+      aspect: mAspect || undefined,
+      rim: mRim || undefined,
+    });
+  };
 
-  useEffect(() => {
-    if (isInteracting) return;
-    const interval = setInterval(() => {
-      setActiveGuideIndex((prev) => (prev + 1) % 3);
-    }, 2800);
-    return () => clearInterval(interval);
-  }, [isInteracting]);
-
-  // Si el usuario abre un paso manualmente, sincronizamos el dibujo
-  useEffect(() => {
-    if (openStep === "width") setActiveGuideIndex(0);
-    else if (openStep === "aspect") setActiveGuideIndex(1);
-    else if (openStep === "rim") setActiveGuideIndex(2);
-  }, [openStep]);
-
-  // Cerrar al clickear afuera
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setOpenStep(null);
-        setSmartOpen(false);
-      }
+  const handleBrandSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bBrand && !bRim) return;
+    if (bBrand && onBrandAndRimSearch) {
+      onBrandAndRimSearch(bBrand, bRim || undefined);
+      return;
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    if (bBrand && onSelectBrand) {
+      onSelectBrand(bBrand);
+      return;
+    }
+    if (bRim) {
+      onSearch({ rim: bRim });
+    }
+  };
+
+  const handleRimSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!rRim) return;
+    if (rWidthAspect) {
+      const [wPart, hPart] = rWidthAspect.split("|");
+      onSearch({
+        width: wPart || undefined,
+        aspect: hPart && hPart !== "STD" ? hPart : undefined,
+        rim: rRim,
+      });
+      return;
+    }
+    onSearch({ rim: rRim });
+  };
 
   const triggerBrandPick = (brand: string) => {
     setSmartQuery(brand);
     setSmartOpen(false);
-    setOpenStep(null);
     if (onSelectBrand) {
       onSelectBrand(brand);
     } else if (onTextSearch) {
@@ -132,7 +267,6 @@ export function InteractiveTireSearch({
 
   const triggerProductPick = (product: SearchableTireProduct) => {
     setSmartOpen(false);
-    setOpenStep(null);
     if (onSelectProduct) {
       onSelectProduct(product);
     }
@@ -149,31 +283,22 @@ export function InteractiveTireSearch({
 
     if (highlightedIdx >= 0 && highlightedIdx < navigableItems.length) {
       const picked = navigableItems[highlightedIdx];
-      if (picked.kind === "brand") {
-        triggerBrandPick(picked.brand);
-      } else {
-        triggerProductPick(picked.product);
-      }
+      if (picked.kind === "brand") triggerBrandPick(picked.brand);
+      else triggerProductPick(picked.product);
       return;
     }
 
     setSmartOpen(false);
-    setOpenStep(null);
 
     if (smartResult.intent === "brand" && smartResult.exactBrand && onSelectBrand) {
       onSelectBrand(smartResult.exactBrand.brand);
       return;
     }
-
     if (smartResult.intent === "direct_product" && smartResult.directProduct && onSelectProduct) {
       onSelectProduct(smartResult.directProduct);
       return;
     }
-
     if (smartResult.intent === "measure" && smartResult.measure) {
-      setSelectedWidth(smartResult.measure.width || "");
-      setSelectedAspect(smartResult.measure.aspect || "");
-      setSelectedRim(smartResult.measure.rim || "");
       onSearch({
         width: smartResult.measure.width,
         aspect: smartResult.measure.aspect,
@@ -181,7 +306,6 @@ export function InteractiveTireSearch({
       });
       return;
     }
-
     if (onTextSearch) {
       onTextSearch(
         q,
@@ -223,880 +347,400 @@ export function InteractiveTireSearch({
     }
   };
 
-  // Parsear medidas de productos
-  const parsedTires = useMemo(() => {
-    const list: Array<{ w: string; h: string; r: string; isCommercial: boolean }> = [];
-    products.forEach((p) => {
-      const s = cleanTireSize(p.size);
-      if (!s) return;
+  const selectCls =
+    "w-full appearance-none rounded-full border border-slate-300 bg-white pl-4 pr-9 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:border-slate-400 focus:border-[#E3151A] focus:outline-none focus:ring-2 focus:ring-[#E3151A]/20 disabled:bg-slate-100 disabled:text-slate-400 cursor-pointer";
 
-      const m1 = s.match(/([0-9]{3})\s*(?:\/|-)\s*([0-9]{2}(?:\.[0-9])?)\s*(?:R|Z?R|-)?\s*([0-9]{2}(?:\.[0-9])?)/i);
-      if (m1) {
-        const wNum = parseInt(m1[1]);
-        const rNum = parseFloat(m1[3]);
-        // Cubiertas de camionetas / 4x4 (ej: 285/70R17, 315/70R17) van en Pasajero/SUV/Pickup.
-        // Solo aros de camión (>= 19.5 como 295/80R22.5) o anchos gigantes (>= 385) son comerciales.
-        const isCommercial = rNum >= 19.5 || wNum >= 385;
-        list.push({ w: m1[1], h: m1[2], r: m1[3], isCommercial });
-        return;
-      }
-
-      const m2 = s.match(/([0-9]{1,2}(?:\.[0-9]{1,2})?)\s*(?:X|\/)\s*([0-9]{1,2}(?:\.[0-9]{1,2})?)\s*(?:R|-|\s)?\s*([0-9]{2}(?:\.[0-9])?)/i);
-      if (m2) {
-        const isAgroOrComm = p.category === "agricolas" || p.category === "industriales" || p.category === "camiones" || (p.categories && (p.categories.includes("agricolas") || p.categories.includes("industriales") || p.categories.includes("camiones")));
-        const isCommercial = isAgroOrComm || parseFloat(m2[1]) <= 20;
-        list.push({ w: m2[1], h: m2[2], r: m2[3], isCommercial: !!isCommercial });
-        return;
-      }
-
-      const m3 = s.match(/([0-9]{1,2}(?:\.[0-9]{2})?)\s*R\s*([0-9]{2}(?:\.[0-9])?)/i);
-      if (m3) {
-        list.push({ w: m3[1], h: "STD", r: m3[2], isCommercial: true });
-        return;
-      }
-
-      // Medidas agrícolas de implemento (ej: 11L-15, 11L 15, 11L-15SL, 12.5L-15)
-      const mAgroL = s.match(/([0-9]{1,2}(?:\.[0-9]+)?L)\s*(?:-|x|\/|\s)\s*([0-9]{1,2}(?:\.[0-9]+)?)(?:SL|TL)?/i);
-      if (mAgroL) {
-        list.push({ w: mAgroL[1].toUpperCase(), h: "STD", r: mAgroL[2], isCommercial: true });
-        return;
-      }
-
-      // Medidas agrícolas tradicionales (ej: 14.9-28, 18.4-34, 23.1-26, 12.4-24)
-      const mAgroStd = s.match(/([0-9]{1,2}(?:\.[0-9]+)?)\s*(?:-|\/)\s*([0-9]{1,2}(?:\.[0-9]+)?)/i);
-      if (mAgroStd && parseFloat(mAgroStd[2]) >= 12) {
-        list.push({ w: mAgroStd[1], h: "STD", r: mAgroStd[2], isCommercial: true });
-        return;
-      }
-    });
-    return list;
-  }, [products]);
-
-  // Anchos disponibles con fallback robusto
-  const { passengerWidths, commercialWidths } = useMemo(() => {
-    const pass = new Set<string>();
-    const comm = new Set<string>();
-    parsedTires.forEach((t) => {
-      if (t.isCommercial) comm.add(t.w);
-      else pass.add(t.w);
-    });
-    const sortFn = (a: string, b: string) => parseFloat(a) - parseFloat(b);
-    const passArr = Array.from(pass).sort(sortFn);
-    const commArr = Array.from(comm).sort(sortFn);
-    return {
-      passengerWidths: passArr.length > 0 ? passArr : DEFAULT_PASSENGER_WIDTHS,
-      commercialWidths: commArr.length > 0 ? commArr : DEFAULT_COMMERCIAL_WIDTHS,
-    };
-  }, [parsedTires]);
-
-  // Perfiles disponibles con fallback robusto
-  const availableAspects = useMemo(() => {
-    const aspects = new Set<string>();
-    parsedTires.forEach((t) => {
-      if (!selectedWidth || t.w === selectedWidth) {
-        if (t.h !== "STD") aspects.add(t.h);
-      }
-    });
-    const arr = Array.from(aspects).sort((a, b) => parseFloat(a) - parseFloat(b));
-    return arr.length > 0 ? arr : DEFAULT_ASPECTS;
-  }, [parsedTires, selectedWidth]);
-
-  // Aros disponibles con fallback robusto
-  const availableRims = useMemo(() => {
-    const rims = new Set<string>();
-    parsedTires.forEach((t) => {
-      const matchW = !selectedWidth || t.w === selectedWidth;
-      const matchH = !selectedAspect || t.h === selectedAspect;
-      if (matchW && matchH) rims.add(t.r);
-    });
-    const arr = Array.from(rims).sort((a, b) => parseFloat(a) - parseFloat(b));
-    return arr.length > 0 ? arr : DEFAULT_RIMS;
-  }, [parsedTires, selectedWidth, selectedAspect]);
-
-  // Detección automática si el usuario escribe una medida completa (ej: 205/55R16, 10.5 x 16, 11L 15)
-  const detectedFullMeasure = useMemo(() => {
-    if (!trayFilterQuery || trayFilterQuery.trim().length < 4) return null;
-    let clean = trayFilterQuery.trim();
-    clean = clean.replace(/(\d+),(\d+)/g, "$1.$2");
-
-    // Medidas de 3 partes métricas/decimales (ej: 205/55R16, 205 55 16, 10.5/65-16, 31x10.50R15)
-    const m3Part = clean.match(/^(\d{1,3}(?:\.\d+)?)\s*(?:[\/\-xX\s]+)\s*(\d{1,2}(?:\.[0-9]+)?)\s*(?:Z?R\s*|[\/\-xX\s]+)\s*(\d{1,2}(?:\.[0-9])?)\b/i);
-    if (m3Part) {
-      return { width: m3Part[1], aspect: m3Part[2], rim: m3Part[3] };
-    }
-
-    // Detección de medidas agrícolas de implemento con L (ej: 11L 15L, 11L 15, 11L-15, 11L-15SL, 12.5L-15)
-    const mAgroFull = clean.match(/^(\d{1,2}(?:\.\d+)?L)\s*(?:[\/\-\sx]*)\s*(\d{1,2})(?:[SL|TL|L|\s]*)$/i);
-    if (mAgroFull) {
-      return { width: mAgroFull[1].toUpperCase(), aspect: "STD", rim: mAgroFull[2] };
-    }
-    const mAgroFull2 = clean.match(/^(\d{1,2}L)[\s\-]*(\d{1,2})L?$/i);
-    if (mAgroFull2) {
-      return { width: mAgroFull2[1].toUpperCase(), aspect: "STD", rim: mAgroFull2[2] };
-    }
-
-    // Detección de medidas de 2 partes (ej: 10.5 x 16, 10.5x16, 10.5-16, 10.5 16, 14.9-28, 18.4-34, 12.4-24)
-    const m2Part = clean.match(/^(\d{1,2}(?:\.\d+)?L?)\s*(?:[xX\/\-\s]+)\s*(\d{1,2}(?:\.[0-9])?)\s*(?:SL|TL|L)?$/i);
-    if (m2Part) {
-      return { width: m2Part[1].toUpperCase(), aspect: "STD", rim: m2Part[2] };
-    }
-
-    return null;
-  }, [trayFilterQuery]);
-
-  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      if (detectedFullMeasure) {
-        setSelectedWidth(detectedFullMeasure.width);
-        setSelectedAspect(detectedFullMeasure.aspect);
-        setSelectedRim(detectedFullMeasure.rim);
-        setOpenStep(null);
-        setTrayFilterQuery("");
-        onSearch(detectedFullMeasure);
-        return;
-      }
-      const q = trayFilterQuery.trim();
-      if (!q) return;
-
-      if (openStep === "width") {
-        const matches = [...passengerWidths, ...commercialWidths].filter((w) => w.toUpperCase().includes(q.toUpperCase()));
-        if (matches.length > 0) {
-          handleSelectWidth(matches[0]);
-        } else if (/^\d{1,3}(?:\.\d+)?L?$/i.test(q)) {
-          handleSelectWidth(q.toUpperCase());
-        }
-      } else if (openStep === "aspect") {
-        const matches = availableAspects.filter((h) => h.includes(q));
-        if (matches.length > 0) {
-          handleSelectAspect(matches[0]);
-        } else if (/^\d{2}$/.test(q)) {
-          handleSelectAspect(q);
-        }
-      } else if (openStep === "rim") {
-        const matches = availableRims.filter((r) => r.includes(q));
-        if (matches.length > 0) {
-          handleSelectRim(matches[0]);
-        } else if (/^\d{1,2}(?:\.\d+)?$/.test(q)) {
-          handleSelectRim(q);
-        }
-      }
-    }
-  };
-
-  // Manejo de selección secuencial automática
-  const handleSelectWidth = (w: string) => {
-    setSelectedWidth(w);
-    setSelectedAspect("");
-    setSelectedRim("");
-    setTrayFilterQuery("");
-    // Si es una medida agrícola de implemento con sufijo 'L' (ej: 11L, 12.5L), no lleva perfil -> saltar directo al Aro
-    if (w.toUpperCase().endsWith("L")) {
-      setTimeout(() => {
-        setOpenStep("rim");
-      }, 120);
-    } else {
-      setTimeout(() => {
-        setOpenStep("aspect");
-      }, 120);
-    }
-  };
-
-  const handleSelectAspect = (h: string) => {
-    setSelectedAspect(h);
-    setSelectedRim("");
-    setTrayFilterQuery("");
-    setTimeout(() => {
-      setOpenStep("rim");
-    }, 120);
-  };
-
-  const handleSelectRim = (r: string) => {
-    setSelectedRim(r);
-    setOpenStep(null);
-    setTrayFilterQuery("");
-    const isAgroL = selectedWidth && selectedWidth.toUpperCase().endsWith("L");
-    onSearch({
-      width: selectedWidth || undefined,
-      aspect: isAgroL ? "STD" : (selectedAspect || undefined),
-      rim: r || undefined,
-    });
-  };
-
-  const clearWidth = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setSelectedWidth("");
-    setSelectedAspect("");
-    setSelectedRim("");
-    setOpenStep("width");
-  };
-
-  const clearAspect = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setSelectedAspect("");
-    setSelectedRim("");
-    setOpenStep("aspect");
-  };
-
-  const clearRim = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setSelectedRim("");
-    setOpenStep("rim");
-  };
-
-  const handleManualSearch = () => {
-    setOpenStep(null);
-    onSearch({
-      width: selectedWidth || undefined,
-      aspect: selectedAspect || undefined,
-      rim: selectedRim || undefined,
-    });
-  };
+  const actionBtnCls =
+    "inline-flex shrink-0 items-center justify-center rounded-full bg-[#E3151A] hover:bg-red-700 active:scale-[0.98] px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-red-900/20 transition cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed";
 
   return (
-    <div ref={containerRef} className={`relative w-full max-w-4xl mx-auto z-30 px-2 sm:px-4 ${className}`}>
-      {/* Panel de búsqueda Le Radial */}
-      <div className="relative overflow-visible rounded-3xl border border-slate-700/80 bg-slate-900/90 p-5 sm:p-8 shadow-2xl transition-all">
-        <p className="mb-4 text-center text-xs sm:text-sm font-bold uppercase tracking-widest text-slate-300">
-          Buscá por marca, modelo o seleccioná tu medida
-        </p>
-
-        {/* Buscador inteligente por marca, modelo o medida */}
-        <div className="relative mb-5 z-40">
+    <div className={`relative w-full max-w-6xl mx-auto z-30 ${className}`}>
+      <div className="overflow-visible rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-black/30">
+        {/* ═══ FILA SUPERIOR: POR MEDIDA + POR MARCA ═══ */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 bg-white rounded-t-3xl">
+          {/* CUADRANTE 1: BUSCÁ POR MEDIDA */}
           <form
-            onSubmit={handleSmartSubmit}
-            className="flex items-center rounded-2xl bg-white p-1.5 pl-4 sm:pl-5 shadow-lg ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-[#E3151A] transition"
+            onSubmit={handleMeasureSubmit}
+            className="p-6 sm:p-7 border-b border-slate-200 lg:border-r"
           >
-            <Search className="h-5 w-5 text-[#E3151A] shrink-0 mr-2.5" />
-            <input
-              ref={smartInputRef}
-              type="text"
-              value={smartQuery}
-              onFocus={() => {
-                setOpenStep(null);
-                setSmartOpen(true);
-              }}
-              onChange={(e) => {
-                setSmartQuery(e.target.value);
-                setSmartOpen(true);
-              }}
-              onKeyDown={handleSmartKeyDown}
-              placeholder="Ej: Continental, Michelin, Pirelli, 205/55R16 o 265/65R17..."
-              aria-label="Buscar neumáticos por marca, modelo o medida"
-              autoComplete="off"
-              className="w-full bg-transparent py-2 text-sm sm:text-[15px] font-semibold text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
-            />
-            {smartQuery && (
+            <div className="mb-4 flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4 text-[#E3151A]" />
+              <h2 className="text-sm sm:text-[15px] font-bold uppercase tracking-wide text-slate-600">
+                Buscá neumáticos por <span className="font-black text-slate-950">Medida</span>
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-3 sm:grid-cols-[1fr_1fr_1fr_auto] gap-2.5 items-end">
+              <div>
+                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500 pl-2">
+                  Ancho
+                </label>
+                <div className="relative">
+                  <select
+                    aria-label="Ancho del neumático"
+                    value={mWidth}
+                    onChange={(e) => {
+                      setMWidth(e.target.value);
+                      setMAspect("");
+                      setMRim("");
+                    }}
+                    className={selectCls}
+                  >
+                    <option value="">Ancho</option>
+                    {availableWidths.map((w) => (
+                      <option key={w} value={w}>
+                        {w}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#E3151A]" />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500 pl-2">
+                  Altura
+                </label>
+                <div className="relative">
+                  <select
+                    aria-label="Altura o perfil del neumático"
+                    value={mAspect}
+                    onChange={(e) => {
+                      setMAspect(e.target.value);
+                      setMRim("");
+                    }}
+                    disabled={Boolean(mWidth) && availableAspects.length === 0}
+                    className={selectCls}
+                  >
+                    <option value="">{mWidth && availableAspects.length === 0 ? "Estándar" : "Altura"}</option>
+                    {availableAspects.map((h) => (
+                      <option key={h} value={h}>
+                        {h}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#E3151A]" />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500 pl-2">
+                  Aro
+                </label>
+                <div className="relative">
+                  <select
+                    aria-label="Aro o rodado del neumático"
+                    value={mRim}
+                    onChange={(e) => setMRim(e.target.value)}
+                    className={selectCls}
+                  >
+                    <option value="">Aro</option>
+                    {availableRimsForMeasure.map((r) => (
+                      <option key={r} value={r}>
+                        R{r}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#E3151A]" />
+                </div>
+              </div>
+
               <button
-                type="button"
-                onClick={() => {
-                  setSmartQuery("");
-                  setHighlightedIdx(-1);
-                  smartInputRef.current?.focus();
-                }}
-                aria-label="Limpiar búsqueda"
-                className="p-1.5 mr-1 rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-800 transition"
+                type="submit"
+                disabled={!mWidth && !mAspect && !mRim}
+                className={`${actionBtnCls} col-span-3 sm:col-span-1 h-[42px]`}
               >
-                <X className="h-4 w-4" />
+                Buscar
               </button>
-            )}
-            <button
-              type="submit"
-              className="shrink-0 flex items-center gap-1.5 rounded-full bg-[#E3151A] hover:bg-red-700 px-5 sm:px-6 py-2.5 text-xs sm:text-sm font-black uppercase tracking-wider text-white shadow-md transition active:scale-[0.98]"
-            >
-              <Search className="h-3.5 w-3.5 sm:hidden" />
-              <span className="hidden sm:inline">Buscar</span>
-            </button>
+            </div>
           </form>
 
-          {/* Desplegable instantáneo de Marcas y Modelos Directos */}
-          {smartOpen && (
-            <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl bg-white border border-neutral-200 shadow-[0_24px_60px_rgba(0,0,0,0.4)] overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150">
-              {!smartQuery.trim() ? (
-                <div className="p-4 sm:p-5">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] font-black uppercase tracking-widest text-neutral-400">
-                      Marcas disponibles (clic para ver todos los modelos)
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSmartOpen(false)}
-                      className="text-xs font-bold text-neutral-400 hover:text-neutral-700"
-                    >
-                      Cerrar
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {smartIndex.brands.slice(0, 12).map((b) => (
-                      <button
-                        key={b.brand}
-                        type="button"
-                        onClick={() => triggerBrandPick(b.brand)}
-                        className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 hover:border-[#E3151A] hover:bg-red-50 px-3 py-1.5 text-xs font-extrabold uppercase text-neutral-800 transition"
-                      >
-                        <span>{b.brand}</span>
-                        <span className="text-[10px] font-bold text-neutral-400">({b.count})</span>
-                      </button>
+          {/* CUADRANTE 2: BUSCÁ POR MARCA */}
+          <form onSubmit={handleBrandSubmit} className="p-6 sm:p-7 border-b border-slate-200">
+            <div className="mb-4 flex items-center gap-2">
+              <Tag className="h-4 w-4 text-[#E3151A]" />
+              <h2 className="text-sm sm:text-[15px] font-bold uppercase tracking-wide text-slate-600">
+                Buscá neumáticos por <span className="font-black text-slate-950">Marca</span>
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-[1.2fr_1fr_auto] gap-2.5 items-end">
+              <div>
+                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500 pl-2">
+                  Marca
+                </label>
+                <div className="relative">
+                  <select
+                    aria-label="Seleccionar marca de neumático"
+                    value={bBrand}
+                    onChange={(e) => {
+                      setBBrand(e.target.value);
+                      setBRim("");
+                    }}
+                    className={selectCls}
+                  >
+                    <option value="">Elegí la marca</option>
+                    {availableBrands.map((b) => (
+                      <option key={b.label} value={b.label}>
+                        {b.label} ({b.count})
+                      </option>
                     ))}
-                  </div>
-                  <p className="mt-3 text-[11px] text-neutral-500">
-                    Tip: escribí una marca como <strong>Continental</strong> o una medida + modelo como{" "}
-                    <strong>225/75R16 Ecocontact Premium</strong> para ir directo.
-                  </p>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#E3151A]" />
                 </div>
-              ) : (
-                <div className="max-h-[400px] overflow-y-auto divide-y divide-neutral-100">
-                  {/* 1. Marcas coincidentes */}
-                  {smartResult.brandMatches.length > 0 && (
-                    <div className="p-3 bg-neutral-50/80">
-                      <div className="px-2 pb-1.5 text-[10px] font-black uppercase tracking-widest text-neutral-400">
-                        Marcas encontradas
-                      </div>
-                      <div className="space-y-1">
-                        {smartResult.brandMatches.map((b, idx) => {
-                          const isActive = highlightedIdx === idx;
-                          return (
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500 pl-2">
+                  Aro disponible
+                </label>
+                <div className="relative">
+                  <select
+                    aria-label="Aro disponible para la marca"
+                    value={bRim}
+                    onChange={(e) => setBRim(e.target.value)}
+                    disabled={!bBrand}
+                    className={selectCls}
+                  >
+                    <option value="">{bBrand ? "Todos los aros" : "Seleccione"}</option>
+                    {availableRimsForBrand.map((r) => (
+                      <option key={r} value={r}>
+                        Rodado {r}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#E3151A]" />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={!bBrand && !bRim}
+                className={`${actionBtnCls} h-[42px]`}
+              >
+                Buscar
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {/* ═══ FILA INFERIOR: POR ARO + BÚSQUEDA INTELIGENTE ═══ */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 bg-slate-100/90 rounded-b-3xl">
+          {/* CUADRANTE 3: BUSCÁ POR ARO */}
+          <form
+            onSubmit={handleRimSubmit}
+            className="p-6 sm:p-7 border-b border-slate-200 lg:border-b-0 lg:border-r"
+          >
+            <div className="mb-4 flex items-center gap-2">
+              <Disc className="h-4 w-4 text-[#E3151A]" />
+              <h2 className="text-sm sm:text-[15px] font-bold uppercase tracking-wide text-slate-600">
+                Buscá neumáticos por <span className="font-black text-slate-950">Aro</span>
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-[0.9fr_1.3fr_auto] gap-2.5 items-end">
+              <div>
+                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500 pl-2">
+                  Aro / Rodado
+                </label>
+                <div className="relative">
+                  <select
+                    aria-label="Seleccionar rodado o aro"
+                    value={rRim}
+                    onChange={(e) => {
+                      setRRim(e.target.value);
+                      setRWidthAspect("");
+                    }}
+                    className={selectCls}
+                  >
+                    <option value="">Aro</option>
+                    {allAvailableRims.map((r) => (
+                      <option key={r} value={r}>
+                        Rodado {r}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#E3151A]" />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500 pl-2">
+                  Ancho / Altura
+                </label>
+                <div className="relative">
+                  <select
+                    aria-label="Seleccionar ancho y altura del rodado"
+                    value={rWidthAspect}
+                    onChange={(e) => setRWidthAspect(e.target.value)}
+                    disabled={!rRim}
+                    className={selectCls}
+                  >
+                    <option value="">{rRim ? "Todas las medidas" : "Seleccione"}</option>
+                    {availableWidthAspectForRim.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#E3151A]" />
+                </div>
+              </div>
+
+              <button type="submit" disabled={!rRim} className={`${actionBtnCls} h-[42px]`}>
+                Buscar
+              </button>
+            </div>
+          </form>
+
+          {/* CUADRANTE 4: BÚSQUEDA INTELIGENTE */}
+          <div ref={smartBoxRef} className="relative p-6 sm:p-7">
+            <div className="mb-4 flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-[#E3151A]" />
+              <h2 className="text-sm sm:text-[15px] font-bold uppercase tracking-wide text-slate-600">
+                Búsqueda <span className="font-black text-slate-950">Inteligente de Neumáticos</span>
+              </h2>
+            </div>
+
+            <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500 pl-2">
+              Medida, marca o modelo
+            </label>
+            <form
+              onSubmit={handleSmartSubmit}
+              className="relative flex items-center rounded-full border border-slate-300 bg-white pl-4 pr-2 py-1 shadow-sm focus-within:border-[#E3151A] focus-within:ring-2 focus-within:ring-[#E3151A]/20 transition"
+            >
+              <input
+                ref={smartInputRef}
+                type="text"
+                value={smartQuery}
+                onFocus={() => setSmartOpen(true)}
+                onChange={(e) => {
+                  setSmartQuery(e.target.value);
+                  setSmartOpen(true);
+                }}
+                onKeyDown={handleSmartKeyDown}
+                placeholder="Buscá por medida, aro, marca o modelo (ej: 205/55R16 Michelin)"
+                aria-label="Búsqueda inteligente de neumáticos"
+                autoComplete="off"
+                className="w-full bg-transparent py-1.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none"
+              />
+              {smartQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSmartQuery("");
+                    setHighlightedIdx(-1);
+                    smartInputRef.current?.focus();
+                  }}
+                  aria-label="Limpiar búsqueda"
+                  className="p-1.5 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+              <button
+                type="submit"
+                aria-label="Ejecutar búsqueda inteligente"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#E3151A] text-white hover:bg-red-700 transition cursor-pointer"
+              >
+                <Search className="h-4 w-4" />
+              </button>
+            </form>
+
+            {/* Dropdown predictivo en vivo */}
+            {smartOpen && smartQuery.trim().length > 0 && (
+              <div className="absolute left-6 right-6 top-[calc(100%-8px)] z-50 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+                {navigableItems.length > 0 ? (
+                  <div className="max-h-[360px] overflow-y-auto divide-y divide-slate-100">
+                    {smartResult.brandMatches.length > 0 && (
+                      <div className="p-2.5 bg-slate-50/90">
+                        <div className="px-2 pb-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                          Marcas encontradas
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {smartResult.brandMatches.map((b, bIdx) => (
                             <button
                               key={b.brand}
                               type="button"
+                              onMouseDown={(e) => e.preventDefault()}
                               onClick={() => triggerBrandPick(b.brand)}
-                              className={`w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition ${
-                                isActive
-                                  ? "bg-red-50 ring-1 ring-[#E3151A]"
-                                  : "hover:bg-white hover:shadow-xs"
+                              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                                highlightedIdx === bIdx
+                                  ? "border-[#E3151A] bg-red-50 text-[#E3151A]"
+                                  : "border-slate-200 bg-white text-slate-800 hover:border-[#E3151A]"
                               }`}
                             >
-                              <div className="flex items-center gap-3 min-w-0">
-                                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white border border-neutral-200 text-[#E3151A]">
-                                  <Tag className="h-4 w-4" />
-                                </span>
-                                <div className="min-w-0">
-                                  <div className="flex items-center gap-2">
-                                    <BrandLogo brand={b.brand} className="h-4 w-auto max-w-[80px]" />
-                                    <span className="text-sm font-black uppercase text-neutral-900 truncate">
-                                      {b.brand}
-                                    </span>
-                                  </div>
-                                  <p className="text-[11px] text-neutral-500">
-                                    Ver todos los neumáticos de {b.brand}
-                                  </p>
-                                </div>
-                              </div>
-                              <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-neutral-900 px-3 py-1 text-[11px] font-bold text-white">
-                                {b.count} modelos <ArrowRight className="h-3 w-3" />
-                              </span>
+                              <BrandLogo brand={b.brand} className="h-4 w-auto max-w-[54px] object-contain" />
+                              <span>{b.brand}</span>
+                              <span className="text-[10px] font-semibold text-slate-400">({b.count})</span>
                             </button>
-                          );
-                        })}
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    )}
 
-                  {/* 2. Modelos directos */}
-                  {smartResult.suggestions.length > 0 && (
-                    <div className="p-3">
-                      <div className="px-2 pb-1.5 flex items-center justify-between">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-neutral-400">
-                          {smartResult.strictMatches.length > 0
-                            ? "Modelos encontrados (clic para ir directo)"
-                            : "Coincidencias cercanas"}
-                        </span>
-                        {smartResult.strictMatches.length > 0 && (
-                          <span className="text-[10px] font-bold text-emerald-600">
-                            {smartResult.strictMatches.length} coincidencia
-                            {smartResult.strictMatches.length !== 1 ? "s" : ""}
-                          </span>
-                        )}
-                      </div>
-                      <div className="space-y-1">
+                    {smartResult.suggestions.length > 0 && (
+                      <div className="p-1.5">
+                        <div className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                          {smartResult.strictMatches.length > 0 ? "Coincidencias exactas" : "Sugerencias"}
+                        </div>
                         {smartResult.suggestions.map((m, idx) => {
                           const flatIdx = smartResult.brandMatches.length + idx;
-                          const isActive = highlightedIdx === flatIdx;
                           const p = m.product;
-                          const priceArs = Number(p.price_ars) || 0;
-                          const transferPrice = Math.round(priceArs * 0.85);
                           const thumb = p.image_url || "/images/continental-premiumcontact-7.webp";
+                          const priceNum = Number(p.price_ars) || 0;
                           return (
                             <button
                               key={p.id}
                               type="button"
+                              onMouseDown={(e) => e.preventDefault()}
                               onClick={() => triggerProductPick(p)}
-                              className={`w-full flex items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition ${
-                                isActive
-                                  ? "bg-red-50 ring-1 ring-[#E3151A]"
-                                  : "hover:bg-neutral-50"
+                              className={`w-full flex items-center gap-3 rounded-xl px-2.5 py-2 text-left transition cursor-pointer ${
+                                highlightedIdx === flatIdx ? "bg-red-50" : "hover:bg-slate-50"
                               }`}
                             >
-                              <div className="flex items-center gap-3 min-w-0">
-                                <div className="h-11 w-11 shrink-0 rounded-lg border border-neutral-200 bg-neutral-50 p-1 flex items-center justify-center overflow-hidden">
-                                  <img
-                                    src={thumb}
-                                    alt={`${p.brand || ""} ${p.model || ""}`}
-                                    loading="lazy"
-                                    referrerPolicy="no-referrer"
-                                    className="max-h-full max-w-full object-contain"
-                                    onError={(e) => {
-                                      const el = e.currentTarget;
-                                      if (!el.src.endsWith("/images/continental-premiumcontact-7.webp")) {
-                                        el.src = "/images/continental-premiumcontact-7.webp";
-                                      }
-                                    }}
-                                  />
+                              <img
+                                src={thumb}
+                                alt={`${p.brand} ${p.model}`}
+                                className="h-11 w-11 rounded-lg bg-slate-100 object-contain p-1 shrink-0"
+                                onError={(e) => {
+                                  const el = e.currentTarget;
+                                  if (!el.src.endsWith("/images/continental-premiumcontact-7.webp")) {
+                                    el.src = "/images/continental-premiumcontact-7.webp";
+                                  }
+                                }}
+                              />
+                              <div className="min-w-0 flex-1">
+                                <div className="truncate text-xs font-extrabold text-slate-900">
+                                  {p.brand} {p.model}
                                 </div>
-                                <div className="min-w-0">
-                                  <div className="flex items-center gap-1.5 flex-wrap">
-                                    {p.brand && (
-                                      <span className="text-[10px] font-black uppercase tracking-wide text-[#E3151A]">
-                                        {p.brand}
-                                      </span>
-                                    )}
-                                    {p.size && (
-                                      <span className="rounded bg-neutral-900 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                                        {cleanTireSize(p.size)}
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="text-sm font-bold text-neutral-900 truncate">
-                                    {p.model || p.size}
-                                  </div>
+                                <div className="text-[11px] font-semibold text-slate-500">
+                                  {cleanTireSize(p.size)}
                                 </div>
                               </div>
-                              <div className="shrink-0 text-right">
-                                {priceArs > 0 && (
-                                  <div className="text-xs sm:text-sm font-black text-emerald-600">
-                                    {format(transferPrice)}
+                              <div className="text-right shrink-0">
+                                {priceNum > 0 && (
+                                  <div className="text-xs font-black text-[#E3151A]">
+                                    {format(priceNum)}
                                   </div>
                                 )}
-                                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold uppercase text-neutral-500">
-                                  Ir al modelo <ArrowRight className="h-3 w-3 text-[#E3151A]" />
-                                </span>
+                                <ArrowRight className="ml-auto mt-0.5 h-3.5 w-3.5 text-slate-400" />
                               </div>
                             </button>
                           );
                         })}
                       </div>
-                    </div>
-                  )}
-
-                  {/* 3. Sin resultados */}
-                  {smartResult.brandMatches.length === 0 && smartResult.suggestions.length === 0 && (
-                    <div className="p-5 text-center space-y-2">
-                      <p className="text-sm font-bold text-neutral-800">
-                        No encontramos un modelo exacto para "{smartQuery.trim()}"
-                      </p>
-                      <p className="text-xs text-neutral-500">
-                        Probá escribir solo la marca (ej: Continental, Michelin, Pirelli) o la medida (ej: 225/75R16).
-                      </p>
-                    </div>
-                  )}
-
-                  {/* 4. Pie: Ver todos los resultados en el catálogo */}
-                  {(smartResult.strictMatches.length > 1 ||
-                    (smartResult.strictMatches.length === 0 && smartResult.measure)) && (
-                    <div className="p-2.5 bg-neutral-50 flex flex-wrap items-center justify-between gap-2">
-                      {smartResult.strictMatches.length > 1 && onTextSearch && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSmartOpen(false);
-                            onTextSearch(
-                              smartQuery.trim(),
-                              smartResult.measure
-                                ? {
-                                    width: smartResult.measure.width,
-                                    aspect: smartResult.measure.aspect,
-                                    rim: smartResult.measure.rim,
-                                  }
-                                : null
-                            );
-                          }}
-                          className="w-full flex items-center justify-center gap-2 rounded-xl bg-neutral-900 hover:bg-[#E3151A] px-4 py-2 text-xs font-black uppercase tracking-wider text-white transition"
-                        >
-                          Ver los {smartResult.strictMatches.length} resultados para "{smartQuery.trim()}"
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                      {smartResult.strictMatches.length === 0 && smartResult.measure && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSmartOpen(false);
-                            onSearch({
-                              width: smartResult.measure!.width,
-                              aspect: smartResult.measure!.aspect,
-                              rim: smartResult.measure!.rim,
-                            });
-                          }}
-                          className="w-full flex items-center justify-center gap-2 rounded-xl bg-neutral-900 hover:bg-[#E3151A] px-4 py-2 text-xs font-black uppercase tracking-wider text-white transition"
-                        >
-                          Ver todas las cubiertas medida {smartResult.measure.width}
-                          {smartResult.measure.aspect && smartResult.measure.aspect !== "STD"
-                            ? `/${smartResult.measure.aspect}`
-                            : ""}
-                          {smartResult.measure.rim ? `R${smartResult.measure.rim}` : ""}
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Separador sutil entre búsqueda libre y selector por medida */}
-        <div className="flex items-center gap-3 mb-5">
-          <div className="h-px flex-1 bg-white/15" />
-          <span className="text-[10px] font-bold uppercase tracking-[1.6px] text-white/75">
-            o buscá por medida paso a paso
-          </span>
-          <div className="h-px flex-1 bg-white/15" />
-        </div>
-
-        {/* Fila de Selectores */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-[1fr_1fr_1fr_180px] gap-3.5 items-end">
-          {/* 1. ANCHO */}
-          <div className="relative">
-            <span className="block text-[11px] font-bold uppercase tracking-[1.2px] text-white/90 mb-1.5 ml-2.5">
-              ANCHO
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setSmartOpen(false);
-                setTrayFilterQuery("");
-                setOpenStep(openStep === "width" ? null : "width");
-              }}
-              className={`w-full flex items-center justify-between rounded-full bg-white px-5 py-3 text-sm font-semibold text-neutral-900 shadow-md transition hover:bg-neutral-50 ${
-                openStep === "width" ? "ring-2 ring-white" : ""
-              }`}
-            >
-              <span className="truncate">{selectedWidth || "Seleccionar"}</span>
-              <div className="flex items-center gap-1.5 shrink-0 ml-1">
-                {selectedWidth && (
-                  <span
-                    onClick={clearWidth}
-                    className="p-0.5 rounded-full hover:bg-neutral-200 text-neutral-400 hover:text-neutral-900"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </span>
-                )}
-                {openStep === "width" ? (
-                  <ChevronUp className="h-4 w-4 text-neutral-400" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 text-neutral-400" />
-                )}
-              </div>
-            </button>
-          </div>
-
-          {/* 2. ALTURA */}
-          <div className="relative">
-            <span className="block text-[11px] font-bold uppercase tracking-[1.2px] text-white/90 mb-1.5 ml-2.5">
-              ALTURA
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setSmartOpen(false);
-                setTrayFilterQuery("");
-                setOpenStep(openStep === "aspect" ? null : "aspect");
-              }}
-              className={`w-full flex items-center justify-between rounded-full bg-white px-5 py-3 text-sm font-semibold text-neutral-900 shadow-md transition hover:bg-neutral-50 ${
-                openStep === "aspect" ? "ring-2 ring-white" : ""
-              }`}
-            >
-              <span className="truncate">{selectedAspect || "Seleccionar"}</span>
-              <div className="flex items-center gap-1.5 shrink-0 ml-1">
-                {selectedAspect && (
-                  <span
-                    onClick={clearAspect}
-                    className="p-0.5 rounded-full hover:bg-neutral-200 text-neutral-400 hover:text-neutral-900"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </span>
-                )}
-                {openStep === "aspect" ? (
-                  <ChevronUp className="h-4 w-4 text-neutral-400" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 text-neutral-400" />
-                )}
-              </div>
-            </button>
-          </div>
-
-          {/* 3. ARO */}
-          <div className="relative">
-            <span className="block text-[11px] font-bold uppercase tracking-[1.2px] text-white/90 mb-1.5 ml-2.5">
-              ARO
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setSmartOpen(false);
-                setTrayFilterQuery("");
-                setOpenStep(openStep === "rim" ? null : "rim");
-              }}
-              className={`w-full flex items-center justify-between rounded-full bg-white px-5 py-3 text-sm font-semibold text-neutral-900 shadow-md transition hover:bg-neutral-50 ${
-                openStep === "rim" ? "ring-2 ring-white" : ""
-              }`}
-            >
-              <span className="truncate">{selectedRim ? `Aro ${selectedRim}` : "Seleccionar"}</span>
-              <div className="flex items-center gap-1.5 shrink-0 ml-1">
-                {selectedRim && (
-                  <span
-                    onClick={clearRim}
-                    className="p-0.5 rounded-full hover:bg-neutral-200 text-neutral-400 hover:text-neutral-900"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </span>
-                )}
-                {openStep === "rim" ? (
-                  <ChevronUp className="h-4 w-4 text-neutral-400" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 text-neutral-400" />
-                )}
-              </div>
-            </button>
-          </div>
-
-          {/* 4. BOTÓN BUSCAR */}
-          <div>
-            <button
-              type="button"
-              onClick={handleManualSearch}
-              className="w-full flex items-center justify-center gap-2 rounded-full bg-white py-3 px-6 text-sm font-black uppercase tracking-wider text-neutral-900 shadow-lg hover:bg-neutral-100 transition hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <Search className="h-4 w-4 text-neutral-700" />
-              BUSCAR
-            </button>
-          </div>
-        </div>
-
-        {/* Bandeja desplegable de selección de medidas */}
-        {openStep && (
-          <div className="mt-6 rounded-2xl bg-white p-5 sm:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.3)] border border-neutral-100 animate-in fade-in zoom-in-95 duration-150">
-            {/* Input de filtro predictivo dentro de la bandeja con soporte para Enter y medida directa */}
-            <div className="relative mb-4">
-              <input
-                type="text"
-                autoFocus
-                placeholder={
-                  openStep === "width"
-                    ? "Buscar Ancho (ej. 215, 265, 175) o escribe la medida..."
-                    : openStep === "aspect"
-                    ? "Buscar Altura (ej. 65, 70, 55)..."
-                    : "Buscar Aro (ej. 16, 17, 18)..."
-                }
-                value={trayFilterQuery}
-                onChange={(e) => setTrayFilterQuery(e.target.value)}
-                onKeyDown={handleInputKeyDown}
-                className="w-full rounded-xl border border-neutral-200 bg-neutral-50/80 px-4 py-2.5 text-xs font-semibold text-neutral-800 placeholder-neutral-400 focus:border-[#E3151A] focus:bg-white focus:outline-none transition"
-              />
-              <Search className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400" />
-            </div>
-
-            {/* Acceso directo si escribió una medida completa (ej: 205/55R16, 10.5 x 16) */}
-            {detectedFullMeasure && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl flex items-center justify-between">
-                <div>
-                  <span className="text-xs text-neutral-600">Medida detectada: </span>
-                  <span className="text-sm font-black text-neutral-900">
-                    {detectedFullMeasure.width}
-                    {detectedFullMeasure.aspect && detectedFullMeasure.aspect !== "STD" ? `/${detectedFullMeasure.aspect}` : ""}{" "}
-                    R{detectedFullMeasure.rim}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedWidth(detectedFullMeasure.width);
-                    setSelectedAspect(detectedFullMeasure.aspect);
-                    setSelectedRim(detectedFullMeasure.rim);
-                    setOpenStep(null);
-                    setTrayFilterQuery("");
-                    onSearch(detectedFullMeasure);
-                  }}
-                  className="rounded-lg bg-[#E3151A] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-red-700 transition"
-                >
-                  Buscar medida directa ↵
-                </button>
-              </div>
-            )}
-
-            {/* OPCIONES DE ANCHO */}
-            {openStep === "width" && (
-              <div className="space-y-4 max-h-[300px] overflow-y-auto pr-1">
-                <div>
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-2">
-                    PASAJERO / SUV / PICKUP
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {passengerWidths
-                      .filter((w) => !trayFilterQuery || w.includes(trayFilterQuery))
-                      .map((w) => (
-                        <button
-                          key={w}
-                          type="button"
-                          onClick={() => handleSelectWidth(w)}
-                          className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
-                            selectedWidth === w
-                              ? "bg-neutral-900 text-white"
-                              : "bg-neutral-100 text-neutral-800 hover:bg-[#E3151A] hover:text-white"
-                          }`}
-                        >
-                          {w}
-                        </button>
-                      ))}
-                  </div>
-                </div>
-
-                {commercialWidths.length > 0 && (
-                  <div className="pt-2 border-t border-neutral-100">
-                    <h4 className="text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-2">
-                      CAMIONES / PESADOS / AGRÍCOLAS
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
-                      {commercialWidths
-                        .filter((w) => !trayFilterQuery || w.includes(trayFilterQuery))
-                        .map((w) => (
-                          <button
-                            key={w}
-                            type="button"
-                            onClick={() => handleSelectWidth(w)}
-                            className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
-                              selectedWidth === w
-                                ? "bg-neutral-900 text-white"
-                                : "bg-neutral-100 text-neutral-800 hover:bg-[#E3151A] hover:text-white"
-                            }`}
-                          >
-                            {w}
-                          </button>
-                        ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Si no hubo ningún ancho que coincida con el texto tipeado */}
-                {passengerWidths.filter((w) => !trayFilterQuery || w.includes(trayFilterQuery)).length === 0 &&
-                  commercialWidths.filter((w) => !trayFilterQuery || w.includes(trayFilterQuery)).length === 0 && (
-                    <div className="py-4 text-center">
-                      <p className="text-xs text-neutral-500 mb-2">
-                        No hay anchos estándar que contengan "{trayFilterQuery}".
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setTrayFilterQuery("")}
-                        className="text-xs font-bold text-[#E3151A] hover:underline"
-                      >
-                        Ver todos los anchos
-                      </button>
-                    </div>
-                  )}
-              </div>
-            )}
-
-            {/* OPCIONES DE ALTURA */}
-            {openStep === "aspect" && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-neutral-400">
-                    {selectedWidth ? `ALTURAS DISPONIBLES PARA ANCHO ${selectedWidth}` : "TODAS LAS ALTURAS"}
-                  </h4>
-                  {selectedWidth && (
-                    <button
-                      type="button"
-                      onClick={() => setOpenStep("width")}
-                      className="text-[11px] font-bold text-[#E3151A] hover:underline"
-                    >
-                      ← Cambiar ancho
-                    </button>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-2 max-h-[240px] overflow-y-auto pr-1">
-                  {selectedWidth && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedAspect("STD");
-                        setTrayFilterQuery("");
-                        setOpenStep("rim");
-                      }}
-                      className="rounded-lg px-3.5 py-1.5 text-xs font-bold transition bg-neutral-200 text-neutral-800 hover:bg-[#E3151A] hover:text-white"
-                    >
-                      Cualquier perfil / STD
-                    </button>
-                  )}
-                  {availableAspects
-                    .filter((h) => !trayFilterQuery || h.includes(trayFilterQuery))
-                    .map((h) => (
-                      <button
-                        key={h}
-                        type="button"
-                        onClick={() => handleSelectAspect(h)}
-                        className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
-                          selectedAspect === h
-                            ? "bg-neutral-900 text-white"
-                            : "bg-neutral-100 text-neutral-800 hover:bg-[#E3151A] hover:text-white"
-                        }`}
-                      >
-                        {h}
-                      </button>
-                    ))}
-                  {availableAspects.length === 0 && (
-                    <p className="text-xs text-neutral-500 py-3">No hay perfiles específicos para este ancho.</p>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* OPCIONES DE ARO */}
-            {openStep === "rim" && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-neutral-400">
-                    {selectedWidth && selectedAspect
-                      ? `AROS DISPONIBLES PARA ${selectedWidth}/${selectedAspect}`
-                      : "AROS DISPONIBLES"}
-                  </h4>
-                  <div className="flex items-center gap-2">
-                    {selectedAspect && (
-                      <button
-                        type="button"
-                        onClick={() => setOpenStep("aspect")}
-                        className="text-[11px] font-bold text-[#E3151A] hover:underline"
-                      >
-                        ← Cambiar altura
-                      </button>
                     )}
                   </div>
-                </div>
-                <div className="flex flex-wrap gap-2 max-h-[240px] overflow-y-auto pr-1">
-                  {availableRims
-                    .filter((r) => !trayFilterQuery || r.includes(trayFilterQuery))
-                    .map((r) => (
-                      <button
-                        key={r}
-                        type="button"
-                        onClick={() => handleSelectRim(r)}
-                        className={`rounded-lg px-4 py-2 text-xs font-black transition ${
-                          selectedRim === r
-                            ? "bg-neutral-900 text-white"
-                            : "bg-neutral-100 text-neutral-800 hover:bg-[#E3151A] hover:text-white"
-                        }`}
-                      >
-                        Aro {r}
-                      </button>
-                    ))}
-                  {availableRims.length === 0 && (
-                    <p className="text-xs text-neutral-500 py-3">No se encontraron aros para esta combinación.</p>
-                  )}
-                </div>
+                ) : (
+                  <div className="p-4 text-center text-xs text-slate-500">
+                    No encontramos coincidencias exactas para <strong>"{smartQuery}"</strong>. Probá buscar por medida (ej: 205/55R16) o marca (ej: Continental, Michelin, Pirelli).
+                  </div>
+                )}
               </div>
             )}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
