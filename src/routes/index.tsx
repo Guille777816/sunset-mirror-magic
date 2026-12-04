@@ -977,36 +977,36 @@ function Index() {
         <FeaturedWhiteSection products={products as any[]} />
       )}
 
-      {/* Showcase audiovisual 4x4 propio Le Radial (formato vertical 9:16 + bloque comercial) */}
+      {/* Showcase audiovisual 4x4 propio Le Radial (fondo blanco, letra negra y botones verdes) */}
       {!isCatalogOpen && !viewAllSizes && (
-        <section id="banners" className="w-full bg-slate-950 py-14 md:py-20 text-white border-y border-slate-800">
+        <section id="banners" className="w-full bg-white py-14 md:py-20 text-neutral-900 border-y border-neutral-200">
           <div className="container mx-auto px-4 max-w-6xl">
             <div className="grid items-center gap-10 md:grid-cols-12">
               <div className="md:col-span-7 space-y-5 text-center md:text-left">
-                <span className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-red-400">
+                <span className="inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-neutral-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-neutral-800">
                   Línea 4x4 · SUV · All-Terrain
                 </span>
-                <h2 className="text-3xl font-black tracking-tight text-white md:text-5xl leading-tight">
+                <h2 className="text-3xl font-black tracking-tight text-neutral-950 md:text-5xl leading-tight">
                   Rendimiento real en asfalto y todo terreno
                 </h2>
-                <p className="text-sm md:text-base text-slate-300 max-w-xl mx-auto md:mx-0">
+                <p className="text-sm md:text-base text-neutral-700 max-w-xl mx-auto md:mx-0">
                   Equipá tu camioneta o SUV con cubiertas de primeras marcas: Yokohama Geolandar, Continental, Michelin, Bridgestone, Firestone, Pirelli y Goodyear con entrega a todo el país.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2 pt-2 text-left max-w-xl mx-auto md:mx-0">
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-                    <div className="text-xs font-bold uppercase tracking-wider text-emerald-400">15% OFF Transferencia</div>
-                    <p className="mt-1 text-xs text-slate-300">O pagá en 6 cuotas fijas con todas las tarjetas a través de Mercado Pago.</p>
+                  <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-neutral-950">15% OFF Transferencia</div>
+                    <p className="mt-1 text-xs text-neutral-700">O pagá en 6 cuotas fijas con todas las tarjetas a través de Mercado Pago.</p>
                   </div>
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-                    <div className="text-xs font-bold uppercase tracking-wider text-sky-400">Envíos a toda Argentina</div>
-                    <p className="mt-1 text-xs text-slate-300">Despacho rápido a domicilio o sucursal y envío gratis llevando el juego de 4.</p>
+                  <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-neutral-950">Envíos a toda Argentina</div>
+                    <p className="mt-1 text-xs text-neutral-700">Despacho rápido a domicilio o sucursal y envío gratis llevando el juego de 4.</p>
                   </div>
                 </div>
                 <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
                   <button
                     type="button"
                     onClick={() => handleCategoryNav("camionetas")}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#E3151A] hover:bg-red-700 px-6 py-3 text-sm font-bold text-white shadow-lg transition cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 px-6 py-3 text-sm font-bold text-white shadow-md transition cursor-pointer"
                   >
                     Ver cubiertas para Camionetas →
                   </button>
@@ -1026,7 +1026,7 @@ function Index() {
                         document.getElementById("tienda-catalogo")?.scrollIntoView({ behavior: "smooth", block: "start" });
                       }, 50);
                     }}
-                    className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 hover:bg-slate-800 px-5 py-3 text-sm font-semibold text-slate-100 transition cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 px-6 py-3 text-sm font-bold text-white shadow-md transition cursor-pointer"
                   >
                     Ver catálogo Yokohama
                   </button>
@@ -1034,7 +1034,7 @@ function Index() {
               </div>
 
               <div className="md:col-span-5 flex justify-center">
-                <div className="relative w-full max-w-[320px] sm:max-w-[340px] aspect-[9/16] overflow-hidden rounded-[28px] border border-white/15 bg-black shadow-2xl shadow-black/60">
+                <div className="relative w-full max-w-[320px] sm:max-w-[340px] aspect-[9/16] overflow-hidden rounded-[28px] border border-neutral-200 bg-black shadow-xl">
                   <video
                     src="/videos/leradial-showcase.mp4"
                     poster="/videos/leradial-showcase-poster.jpg"
