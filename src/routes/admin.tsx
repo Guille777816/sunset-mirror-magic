@@ -19,6 +19,7 @@ import { BrandLogo, DEFAULT_BRAND_LOGO_MAP } from "@/components/BrandLogo";
 import { LeRadialDirectorioWorkspace } from "@/components/directorio/LeRadialDirectorioWorkspace";
 import { optimizeAndReadImage } from "@/lib/image-utils";
 import { cleanTireSize } from "@/lib/utils";
+import { isBlockedProduct } from "@/lib/blocked-brands";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -205,6 +206,7 @@ function AdminPage() {
   const { data: products = [], isLoading: productsLoading, error: productsError } = useQuery({
     queryKey: ["admin-products"],
     queryFn: () => fetchAll(),
+    select: (rows) => (Array.isArray(rows) ? rows.filter((p: any) => !isBlockedProduct(p)) : []),
     enabled: ready && isAdmin,
   });
 

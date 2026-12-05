@@ -85,7 +85,27 @@ export const getAdminSettings = createServerFn({ method: "GET" })
     const { data, error } = await supabase
       .from("site_settings").select("*").eq("id", "main").maybeSingle();
     if (error) throw new Error(error.message);
-    return data;
+    const cleaned = sanitizePublicSettings(data as any);
+    if (
+      data &&
+      cleaned &&
+      (data.hero_title !== cleaned.hero_title ||
+        data.hero_subtitle !== cleaned.hero_subtitle ||
+        data.hero_description !== cleaned.hero_description ||
+        data.hero_image_url !== cleaned.hero_image_url)
+    ) {
+      await supabase
+        .from("site_settings")
+        .update({
+          hero_title: cleaned.hero_title,
+          hero_subtitle: cleaned.hero_subtitle,
+          hero_description: cleaned.hero_description,
+          hero_image_url: cleaned.hero_image_url,
+          updated_at: new Date().toISOString(),
+        } as never)
+        .eq("id", "main");
+    }
+    return cleaned;
   });
 
 const settingsSchema = z.object({

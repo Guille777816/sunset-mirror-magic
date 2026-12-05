@@ -165,12 +165,37 @@ export const listAllProducts = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase: supabaseAuthed, userId } = context;
     await assertAdmin(supabaseAuthed, userId);
+
+    const blockedOrFilter = "brand.ilike.*xbri*,brand.ilike.*sunset*,slug.ilike.xbri*,slug.ilike.sunset*";
+    try {
+      const { count } = await supabaseAuthed
+        .from("products")
+        .select("id", { count: "exact", head: true })
+        .or(blockedOrFilter);
+
+      if (count && count > 0) {
+        const { error: delErr } = await supabaseAuthed
+          .from("products")
+          .delete()
+          .or(blockedOrFilter);
+        if (delErr) {
+          console.error("[listAllProducts] Error purgando XBRI/Sunset:", delErr.message);
+        } else {
+          invalidatePublicProductsCache();
+        }
+      }
+    } catch (purgeErr) {
+      console.error("[listAllProducts] Error verificando/purgando XBRI/Sunset:", purgeErr);
+    }
+
     const { data, error } = await supabaseAuthed
       .from("products")
       .select("*")
+      .not("brand", "ilike", "%xbri%")
+      .not("brand", "ilike", "%sunset%")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
-    return data ?? [];
+    return (data ?? []).filter((row) => !isBlockedProduct(row));
   });
 
 export const upsertProduct = createServerFn({ method: "POST" })
@@ -180,6 +205,9 @@ export const upsertProduct = createServerFn({ method: "POST" })
     const { supabase: supabaseAuthed, userId } = context;
     await assertAdmin(supabaseAuthed, userId);
     const { id, ...rest } = data;
+    if (isBlockedProduct(rest)) {
+      throw new Error("La línea XBRI / Sunset fue retirada definitivamente del catálogo.");
+    }
     if (id) {
       const { error } = await supabaseAuthed.from("products").update(rest).eq("id", id);
       if (error) throw new Error(error.message);
