@@ -35,8 +35,10 @@ import {
 } from "@/lib/directorio.functions";
 import { LE_RADIAL_AGENTS } from "@/lib/directorio/brand-profile";
 import {
+  DIRECTORIO_VEHICLE_PRESETS,
   normalizeLeRadialTheme,
   renderLeRadialPosterDataUrl,
+  resolveSmartPostVehicle,
 } from "@/lib/directorio/poster-canvas";
 import type {
   DirectorioCatalogItem,
@@ -725,6 +727,41 @@ export function LeRadialDirectorioWorkspace({ standalone = false }: { standalone
                           </button>
                         );
                       })}
+                    </div>
+
+                    {/* Selector rápido de escena de vehículo */}
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                        Escena de vehículo en la placa
+                      </p>
+                      <div className="flex flex-wrap gap-1">
+                        {DIRECTORIO_VEHICLE_PRESETS.map((vp) => {
+                          const currentImg =
+                            selectedPost.vehicleImageUrl === "none"
+                              ? "none"
+                              : resolveSmartPostVehicle(selectedPost).image;
+                          const isSelected = currentImg === vp.image;
+                          return (
+                            <button
+                              key={vp.id}
+                              type="button"
+                              onClick={() =>
+                                updatePost(selectedPost.id, {
+                                  vehicleImageUrl: vp.image,
+                                  vehicleLabel: vp.tag,
+                                })
+                              }
+                              className={`rounded-md border px-2 py-1 text-[11px] font-bold transition cursor-pointer ${
+                                isSelected
+                                  ? "border-neutral-900 bg-neutral-900 text-white"
+                                  : "border-neutral-200 bg-neutral-50 text-neutral-600 hover:border-neutral-400 hover:text-neutral-900"
+                              }`}
+                            >
+                              {vp.label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2">

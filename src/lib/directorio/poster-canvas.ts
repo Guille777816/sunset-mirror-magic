@@ -1,4 +1,39 @@
 import type { DirectorioPost, PosterTheme } from "./types";
+import { resolveVehicleBackdrop } from "@/lib/product-enrichment";
+
+export const DIRECTORIO_VEHICLE_PRESETS = [
+  { id: "auto", label: "Auto", image: "/images/vehicles/sport-uhp.webp", tag: "Auto Urbano / Ruta" },
+  { id: "suv", label: "SUV", image: "/images/vehicles/suv-highway.webp", tag: "SUV / Crossover Ruta" },
+  { id: "4x4", label: "4x4", image: "/images/vehicles/pickup-mud-mt.webp", tag: "Camioneta 4x4 All-Terrain" },
+  { id: "van", label: "Furgón", image: "/images/vehicles/van-cargo.webp", tag: "Utilitario / Furgón Carga" },
+  { id: "camion", label: "Camión", image: "/images/vehicles/truck-highway.webp", tag: "Camión / Transporte Pesado" },
+  { id: "agro", label: "Agro", image: "/images/vehicles/tractor-agro.webp", tag: "Tractor / Uso Agrícola" },
+  { id: "industrial", label: "Vial", image: "/images/vehicles/industrial-loader.webp", tag: "Vial / Maquinaria Industrial" },
+  { id: "moto", label: "Moto", image: "/images/vehicles/moto-street.webp", tag: "Motocicleta" },
+  { id: "none", label: "Solo goma", image: "none", tag: "Neumático Oficial" },
+] as const;
+
+export function resolveSmartPostVehicle(post: DirectorioPost): { image: string | null; label: string } {
+  if (post.vehicleImageUrl === "none") {
+    return { image: null, label: post.vehicleLabel || "Neumático Oficial" };
+  }
+  const smart = resolveVehicleBackdrop({
+    brand: post.productBrand,
+    model: post.productModel,
+    size: post.productSize,
+  });
+  const stored = (post.vehicleImageUrl || "").trim();
+  // Si el post tenía guardado el viejo fallback genérico de SUV/Van pero el producto es claramente otro segmento,
+  // actualizamos automáticamente al vehículo correcto.
+  if (
+    !stored ||
+    (stored === "/images/vehicles/suv-highway.webp" && smart.segment !== "suv") ||
+    (stored === "/images/vehicles/van-cargo.webp" && smart.segment === "camion")
+  ) {
+    return { image: smart.image, label: smart.label };
+  }
+  return { image: stored, label: post.vehicleLabel || smart.label };
+}
 
 let fontsReadyPromise: Promise<void> | null = null;
 
@@ -190,10 +225,11 @@ export async function renderLeRadialPosterDataUrl(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas no disponible");
 
+  const smartVehicle = resolveSmartPostVehicle(post);
   const [logoImg, tireImg, vehicleImg, docImg] = await Promise.all([
     loadImageCorsSafe("/images/logo-leradial.webp"),
     loadImageCorsSafe(post.productImageUrl || "/images/continental-premiumcontact-7.webp"),
-    loadImageCorsSafe(post.vehicleImageUrl || "/images/vehicles/suv-highway.webp"),
+    smartVehicle.image ? loadImageCorsSafe(smartVehicle.image) : Promise.resolve(null),
     theme === "doc" ? loadImageCorsSafe("/images/doc-leradial-thumb.jpg") : Promise.resolve(null),
   ]);
 
@@ -275,7 +311,7 @@ export async function renderLeRadialPosterDataUrl(
     }
 
     // Vehicle segment pill on left side of hero
-    const vTag = (post.vehicleLabel || "AUTO / CAMIONETA").toUpperCase();
+    const vTag = (smartVehicle.label || "AUTO / CAMIONETA").toUpperCase();
     ctx.font = `800 18px ${SANS}`;
     const vW = Math.min(ctx.measureText(vTag).width + 44, 420);
     drawRoundedRect(ctx, pad, heroH - 134, vW, 44, 22);
@@ -409,8 +445,9 @@ export async function renderLeRadialPosterDataUrl(
     ctx.restore();
 
     // Soft studio radial floor shadow beneath tire
-    const tireZoneW = isStory ? stageW - 60 : stageW * 0.56;
-    const tireX = pad + 26;
+    const showRightPanel = !isStory && ((theme === "doc" && !!docImg) || !!vehicleImg);
+    const tireZoneW = showRightPanel ? stageW * 0.56 : stageW - 60;
+    const tireX = showRightPanel ? pad + 26 : pad + 30;
     const tireY = stageTop + 22;
     const tireH = stageH - 44;
 
@@ -431,8 +468,8 @@ export async function renderLeRadialPosterDataUrl(
       drawContain(ctx, tireImg, tireX + 16, tireY, tireZoneW - 32, tireH - 18);
     }
 
-    // Right side inside stage (for Square) OR below tire (for Story): Vehicle preview / Doc Le Radial + Spec highlights
-    if (!isStory) {
+    // Right side inside stage (for Square): Vehicle preview / Doc Le Radial + Spec highlights
+    if (showRightPanel) {
       const rightX = pad + Math.round(stageW * 0.58);
       const rightW = stageW - Math.round(stageW * 0.58) - 28;
 
@@ -462,7 +499,7 @@ export async function renderLeRadialPosterDataUrl(
         docSub.forEach((ln, i) => ctx.fillText(ln, cx, stageTop + 286 + i * 26));
         ctx.textAlign = "left";
       } else if (vehicleImg) {
-        // Crisp rounded preview of the tire's matching vehicle segment!
+        // Crisp rounded preview of the tire's matching wide scenic vehicle!
         const vh = 215;
         ctx.save();
         drawRoundedRect(ctx, rightX, stageTop + 26, rightW, vh, 22);
@@ -477,7 +514,7 @@ export async function renderLeRadialPosterDataUrl(
         ctx.fillStyle = "#FFFFFF";
         ctx.font = `800 15px ${SANS}`;
         ctx.textAlign = "center";
-        ctx.fillText((post.vehicleLabel || "AUTO / RUTA").toUpperCase(), rightX + rightW / 2, stageTop + 26 + vh - 23);
+        ctx.fillText((smartVehicle.label || "AUTO / RUTA").toUpperCase(), rightX + rightW / 2, stageTop + 26 + vh - 23);
         ctx.textAlign = "left";
 
         // 3 clean trust checkmarks below vehicle preview
@@ -493,7 +530,7 @@ export async function renderLeRadialPosterDataUrl(
     }
 
     // Bold Brand + Model + Size headline block
-    const textTop = stageTop + stageH + (isStory ? 66 : 48);
+    const textTop = stageTop + stageH + (isStory ? 62 : 48);
     ctx.fillStyle = "#E3151A";
     ctx.font = `800 22px ${SANS}`;
     ctx.fillText(
@@ -514,7 +551,80 @@ export async function renderLeRadialPosterDataUrl(
     ctx.fillStyle = "#475569";
     ctx.font = `600 ${isStory ? 28 : 23}px ${SANS}`;
     const sLines = wrapText(ctx, subText, W - pad * 2, 2);
-    sLines.forEach((ln, idx) => ctx.fillText(ln, pad, cy + 4 + idx * 32));
+    sLines.forEach((ln, idx) => ctx.fillText(ln, pad, cy + 4 + idx * 34));
+
+    // Story 9:16 middle showcase strip: fills the gap cleanly with matching vehicle lifestyle + trust checks
+    if (isStory) {
+      const stripTop = Math.max(cy + sLines.length * 34 + 34, 1280);
+      const stripH = Math.min(340, H - 246 - 28 - stripTop);
+      if (stripH >= 170) {
+        drawRoundedRect(ctx, pad, stripTop, stageW, stripH, 28);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#E2E8F0";
+        ctx.stroke();
+
+        const hasVisual = (theme === "doc" && !!docImg) || !!vehicleImg;
+        const innerPad = 20;
+        const imgW = hasVisual ? Math.round(stageW * 0.52) : 0;
+        const imgH = stripH - innerPad * 2;
+
+        if (theme === "doc" && docImg) {
+          const rad = Math.min(92, imgH / 2 - 8);
+          const cx = pad + innerPad + imgW / 2;
+          const cyDoc = stripTop + stripH / 2;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cyDoc, rad, 0, Math.PI * 2);
+          ctx.clip();
+          drawCover(ctx, docImg, cx - rad, cyDoc - rad, rad * 2, rad * 2);
+          ctx.restore();
+          ctx.beginPath();
+          ctx.arc(cx, cyDoc, rad + 2, 0, Math.PI * 2);
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "#E3151A";
+          ctx.stroke();
+        } else if (vehicleImg) {
+          ctx.save();
+          drawRoundedRect(ctx, pad + innerPad, stripTop + innerPad, imgW, imgH, 20);
+          ctx.clip();
+          drawCover(ctx, vehicleImg, pad + innerPad, stripTop + innerPad, imgW, imgH);
+          ctx.restore();
+
+          // Segment label pill
+          const pillW = Math.min(imgW - 24, 340);
+          drawRoundedRect(ctx, pad + innerPad + 12, stripTop + stripH - innerPad - 46, pillW, 34, 12);
+          ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = `800 15px ${SANS}`;
+          ctx.fillText((smartVehicle.label || "AUTO / RUTA").toUpperCase(), pad + innerPad + 26, stripTop + stripH - innerPad - 23);
+        }
+
+        const infoX = hasVisual ? pad + innerPad + imgW + 28 : pad + 34;
+        ctx.fillStyle = "#0F172A";
+        ctx.font = `900 24px ${SANS}`;
+        ctx.fillText(theme === "doc" ? "DOC LE RADIAL" : "COMPRA SEGURA LE RADIAL", infoX, stripTop + 56);
+
+        const checks = [
+          "✓ Stock real e inmediato",
+          "✓ Garantía oficial de fábrica 5 años",
+          "✓ Envíos rápidos a todo el país",
+        ];
+        ctx.fillStyle = "#334155";
+        ctx.font = `700 21px ${SANS}`;
+        checks.forEach((c, i) => ctx.fillText(c, infoX, stripTop + 104 + i * 44));
+
+        // Accent CTA pill
+        drawRoundedRect(ctx, infoX, stripTop + stripH - 72, Math.min(350, stageW - (infoX - pad) - 24), 46, 23);
+        ctx.fillStyle = "#E3151A";
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = `800 18px ${SANS}`;
+        ctx.fillText("PEDILA EN LERADIAL.COM.AR →", infoX + 22, stripTop + stripH - 43);
+      }
+    }
 
     // Price cards (15% OFF Transferencia + 6 Cuotas Fijas MP)
     if (priceArs > 0) {

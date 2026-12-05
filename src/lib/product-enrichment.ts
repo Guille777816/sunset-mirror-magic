@@ -60,9 +60,10 @@ export function resolveVehicleBackdrop(p: ProductEnrichmentInput): VehicleBackdr
 
   if (
     cat === "motos" ||
-    /\b(tourance|metzeler|super\s*city|mt60|city\s*grip|starcross|anakee|pilot\s*road|road\s*6)\b/i.test(
+    /\b(tourance|metzeler|super\s*city|mt\s*60|city\s*grip|starcross|anakee|pilot\s*road|pilot\s*street|road\s*6|diablo|max\s*grip|moto\b)\b/i.test(
       modelLow,
-    )
+    ) ||
+    /^(?:80|90|100|110|120|130|140|150|160)\/\d{2}-\d{2}\b|^[234]\.\d{2}-\d{2}\b/.test(sizeUp)
   ) {
     return {
       image: "/images/vehicles/moto-street.webp",
@@ -73,10 +74,10 @@ export function resolveVehicleBackdrop(p: ProductEnrichmentInput): VehicleBackdr
 
   if (
     cat === "agricolas" ||
-    /\b(tractor|trator|implemento|agribib|arrocera|tm95|tm-95|pd22|r-1w?|r-2|f-2|f-3|i-1)\b/i.test(
+    /\b(tractor|trator|implemento|agribib|arrocera|tm95|tm-95|pd22|r-?1w?|r-?2|f-?2|f-?3|i-?1)\b/i.test(
       modelLow,
     ) ||
-    /\b(11L|12\.5L|14\.9|16\.9|18\.4|23\.1)\b/.test(sizeUp)
+    /\b(11L|12\.5L|14\.9|16\.9|18\.4|23\.1|600\/50-22\.5)\b/.test(sizeUp)
   ) {
     return {
       image: "/images/vehicles/tractor-agro.webp",
@@ -87,7 +88,8 @@ export function resolveVehicleBackdrop(p: ProductEnrichmentInput): VehicleBackdr
 
   if (
     cat === "industriales" ||
-    /\b(otr|industrial|loader|l-2|e-2|g-2|skid|forklift|maciza)\b/i.test(modelLow)
+    /\b(otr|industrial|loader|l-?2d?|l-?3a?|l-?5|e-?2|e-?3|g-?2|r-?4|glr08|glr09|cl619|skid|forklift|maciza|autoelevador)\b/i.test(modelLow) ||
+    /\b(16\/70-2[04]|17\.5-?R?25|20\.5-?R?25|23\.5-?R?25|29\.5-?R?25|19\.5L-24|14-17\.5|10-16\.5|12-16\.5|18X7-8|28X9-15|6\.00-9)\b/.test(sizeUp)
   ) {
     return {
       image: "/images/vehicles/industrial-loader.webp",
@@ -101,20 +103,20 @@ export function resolveVehicleBackdrop(p: ProductEnrichmentInput): VehicleBackdr
     /\b(robusto|ecomix|ecocity|trans\s*master|traccion|tracción|direccional|liso|18pr|20pr|16pr)\b/i.test(
       modelLow,
     ) ||
-    /R22\.5|R17\.5|R19\.5|R20\b/.test(sizeUp)
+    /R22\.5|R17\.5|R19\.5|10\.00R20|11\.00R20|12\.00-20|7\.50-?R?16/.test(sizeUp)
   ) {
     return {
-      image: "/images/vehicles/van-cargo.webp",
+      image: "/images/vehicles/truck-highway.webp",
       label: "Camión / Transporte Pesado",
       segment: "camion",
     };
   }
 
   if (
-    /\b(van|vancontact|cargo|chrono|agilis|primevan|portran|vanco|duravis|transforce|commercial)\b/i.test(
+    /\b(van|vancontact|cargo|chrono|agilis|primevan|portran|vanco|duravis|transforce|commercial|vantra)\b/i.test(
       modelLow,
     ) ||
-    /R1[456]C\b/.test(sizeUp)
+    /R1[23456]C\b/.test(sizeUp)
   ) {
     return {
       image: "/images/vehicles/van-cargo.webp",
@@ -124,7 +126,7 @@ export function resolveVehicleBackdrop(p: ProductEnrichmentInput): VehicleBackdr
   }
 
   if (
-    /\b(m\/t|mud|mtr|stt|boulder\s*mt|crawler|mud-terrain)\b/i.test(modelLow)
+    /\b(m\/t|mud|mtr|stt|boulder\s*mt|crawler|mud-terrain|km3)\b/i.test(modelLow)
   ) {
     return {
       image: "/images/vehicles/pickup-mud-mt.webp",
@@ -133,8 +135,12 @@ export function resolveVehicleBackdrop(p: ProductEnrichmentInput): VehicleBackdr
     };
   }
 
+  const isFlotationPickup = /\b(?:30|31|32|33|35|37)\s*[X/]\s*\d{1,2}(?:\.\d{1,2})?\s*R\s*\d{2}\b/i.test(sizeUp);
+  const isLtPickup = /\bLT\s*\d{3}\/\d{2}/i.test(sizeUp) || /\bLT\b/.test(sizeUp);
   if (
-    /\b(a\/t|at\b|atr|all[\s-]*terrain|r\/t|grabber|wrangler|open\s*country|destination|wildpeak|terra|primemax)\b/i.test(
+    isFlotationPickup ||
+    isLtPickup ||
+    /\b(a\/t|at\b|at3|atr|all[\s-]*terrain|r\/t|grabber|wrangler|adventure|adventuro|duratrac|armortrac|open\s*country|destination|wildpeak|discoverer|geolandar|ko2|ko3|terra|primemax|scorpion\s*atr)\b/i.test(
       modelLow,
     ) ||
     cat === "camionetas"
@@ -148,7 +154,7 @@ export function resolveVehicleBackdrop(p: ProductEnrichmentInput): VehicleBackdr
 
   if (
     cat === "suv" ||
-    /\b(suv|h\/t|ht\b|crugen|grandtrek|crosscontact|dueler|scorpion|verde|primacy\s*suv|sierra)\b/i.test(
+    /\b(suv|h\/t|ht\b|crugen|grandtrek|crosscontact|dueler|scorpion|verde|primacy\s*suv|alenza|sierra|roadian\s*hp)\b/i.test(
       modelLow,
     )
   ) {
@@ -174,7 +180,7 @@ export function resolveVehicleBackdrop(p: ProductEnrichmentInput): VehicleBackdr
   }
 
   return {
-    image: "/images/vehicles/suv-highway.webp",
+    image: "/images/vehicles/sport-uhp.webp",
     label: "Auto Urbano / Ruta",
     segment: "auto",
   };
