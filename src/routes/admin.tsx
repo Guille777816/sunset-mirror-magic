@@ -20,6 +20,7 @@ import { LeRadialDirectorioWorkspace } from "@/components/directorio/LeRadialDir
 import { optimizeAndReadImage } from "@/lib/image-utils";
 import { cleanTireSize } from "@/lib/utils";
 import { isBlockedProduct } from "@/lib/blocked-brands";
+import { NeumafloresSyncBanner } from "@/components/NeumafloresSyncBanner";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -572,6 +573,13 @@ function AdminPage() {
       </div>
 
       <div className="container mx-auto px-4 py-8">
+        <NeumafloresSyncBanner
+          enabled={ready && isAdmin}
+          onComplete={() => {
+            qc.invalidateQueries({ queryKey: ["admin-products"] });
+            qc.invalidateQueries({ queryKey: ["public-products"] });
+          }}
+        />
 
         {/* ── TAB: PRODUCTOS ── */}
         {tab === "productos" && (

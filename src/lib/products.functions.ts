@@ -357,3 +357,12 @@ export const checkIsAdmin = createServerFn({ method: "GET" })
       .maybeSingle();
     return { isAdmin: !!data, userId };
   });
+
+export const clearPublicCatalogCache = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase: supabaseAuthed, userId } = context;
+    await assertAdmin(supabaseAuthed, userId);
+    invalidatePublicProductsCache();
+    return { ok: true };
+  });
