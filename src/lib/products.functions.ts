@@ -96,8 +96,9 @@ export const listPublicProducts = createServerFn({ method: "GET" }).handler(asyn
     }
 
     const MOTO_KEYWORDS = [
-      "starcross", "scorcher", "road 6", "pilot road", "commander",
-      "anakee", "ac 10", "city grip", "bib mouse", "bib mousse", "reggae", "tourance"
+      "starcross", "scorcher", "road 6", "pilot road", "pilot street", "commander",
+      "anakee", "ac 10", "city grip", "bib mouse", "bib mousse", "reggae", "tourance",
+      "max grip", "diablo", "angel ct", "super city", "mt 60", "mandrake", "moto "
     ];
 
     const mapped = rawCombined.map((p: any) => {
@@ -105,7 +106,12 @@ export const listPublicProducts = createServerFn({ method: "GET" }).handler(asyn
       let cats = Array.isArray(p.categories) ? [...p.categories] : (p.category ? [p.category] : []);
       const mLow = String(p.model || "").toLowerCase();
       const bLow = String(p.brand || "").toLowerCase();
-      const isMoto = MOTO_KEYWORDS.some((kw) => mLow.includes(kw)) || (bLow.includes("michelin") && mLow.includes("tracker"));
+      const sLow = String(p.size || "").toLowerCase();
+      const isMoto =
+        MOTO_KEYWORDS.some((kw) => mLow.includes(kw)) ||
+        bLow.includes("servis") ||
+        (bLow.includes("michelin") && mLow.includes("tracker")) ||
+        /^(?:80|90|100|110|120|130|140|150|160)\/\d{2}-\d{2}\b|^[234]\.\d{2}-\d{2}\b/.test(sLow);
 
       if (isMoto) {
         cat = "motos";

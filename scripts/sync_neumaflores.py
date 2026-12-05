@@ -80,29 +80,38 @@ def norm_brand(b: str) -> str:
 
 
 def norm_size(s: str) -> str:
-    """Normaliza medidas como '225/55 R17', '225/55R17C', 'LT265/70 R16', '31x10.5 R15'."""
+    """Normaliza medidas métricas, comerciales, flotación, industriales, agro y motos."""
     raw = strip_accents(s or "").upper().strip()
     raw = raw.replace(",", ".").replace("–", "-").replace("—", "-")
+    # Flotation: 31X10.50R15, 33X12.5R18, LT31X10.50 R15
+    m = re.search(r"(\d{2})\s*[X/]\s*(\d{1,2}(?:\.\d{1,2})?)\s*R\s*(\d{2})", raw)
+    if m:
+        w = m.group(2).rstrip("0").rstrip(".") if "." in m.group(2) else m.group(2)
+        return f"{m.group(1)}X{w}R{m.group(3)}"
     # Metric: 225/55 R17, 225/55ZR17, 195/70R15C, LT265/70R16
-    m = re.search(r"(\d{3})\s*/\s*(\d{2,3})\s*[Z]?R\s*(\d{2}(?:\.\d)?)", raw)
+    m = re.search(r"(\d{2,3})\s*/\s*(\d{2,3})\s*[ZVP]?R\s*(\d{2}(?:\.\d)?)", raw)
     if m:
         return f"{m.group(1)}/{m.group(2)}R{m.group(3)}"
-    # Commercial without aspect ratio: 195R14C, 7.50R16, 11R22.5, 10.00R20
+    # Bias moto / industrial slash-dash: 130/70-16, 16/70-24, 90/90-18
+    m = re.search(r"(\d{2,3})\s*/\s*(\d{2,3})\s*-\s*(\d{2}(?:\.\d)?)", raw)
+    if m:
+        return f"{m.group(1)}/{m.group(2)}-{m.group(3)}"
+    # Commercial / OTR / radial without aspect ratio: 195R14C, 7.50R16, 11R22.5, 29.5R25, 17.5R25
     m = re.search(r"(\d{1,3}(?:\.\d{1,2})?)\s*R\s*(\d{2}(?:\.\d)?)", raw)
     if m:
         return f"{m.group(1)}R{m.group(2)}"
-    # Flotation: 31X10.50R15, 33X12.5R18
-    m = re.search(r"(\d{2})\s*[X/]\s*(\d{1,2}(?:\.\d{1,2})?)\s*R\s*(\d{2})", raw)
+    # Industrial / Agro / Forklift / Moto dash: 17.5-25, 20.5-25, 19.5L-24, 14-17.5, 18X7-8, 6.00-9, 2.75-18
+    m = re.search(r"(\d{1,2}(?:\.\d{1,2})?(?:L|X\d{1,2}(?:\.\d)?)?)\s*-\s*(\d{1,2}(?:\.\d)?)", raw)
     if m:
-        w = m.group(2).rstrip("0").rstrip(".")
-        return f"{m.group(1)}X{w}R{m.group(3)}"
+        return f"{m.group(1)}-{m.group(2)}"
     return re.sub(r"\s+", "", raw)
 
 
 def clean_display_size(s: str) -> str:
     raw = strip_accents(s or "").upper().strip()
-    raw = re.sub(r"\s+([Z]?R)", r"\1", raw)
-    raw = re.sub(r"\s+", " ", raw)
+    raw = re.sub(r"\b\d{1,2}PR\b", "", raw)
+    raw = re.sub(r"\s+([ZVP]?R)", r"\1", raw)
+    raw = re.sub(r"\s+", " ", raw).strip()
     return raw
 
 
@@ -118,7 +127,7 @@ NOISE_TOKENS = {
 }
 
 RUNFLAT_RE = re.compile(r"\b(run\s*-?\s*flat|rft|rf|ssr|zp|rof|emt|hrs|dsst|moe)\b", re.I)
-CARGO_RE = re.compile(r"(?:\bLT\b|R\d{2}(?:\.\d)?C\b|\b\d{1,2}PR\b)", re.I)
+CARGO_RE = re.compile(r"(?:\bLT\b|R\d{2}(?:\.\d)?C\b)", re.I)
 
 
 def is_runflat(text: str) -> bool:
@@ -135,9 +144,9 @@ def model_tokens(model: str, brand: str = "") -> set[str]:
     if b and s.startswith(b):
         s = s[len(b):]
     # Remove sizes embedded in model
-    s = re.sub(r"\b\d{3}\s*/\s*\d{2,3}\s*[z]?r\s*\d{2}(?:\.\d)?[a-z]*\b", " ", s)
-    # Remove load/speed ratings like 97w, 104/102s, 112/109r, 91v
-    s = re.sub(r"\b\d{2,3}(?:/\d{2,3})?[a-z]{1,2}\b", " ", s)
+    s = re.sub(r"\b\d{3}\s*/\s*\d{2,3}\s*[zvp]?r\s*\d{2}(?:\.\d)?[a-z]*\b", " ", s)
+    # Remove load/speed ratings like 97w, 99(y), 104/102s, 112/109r, 91v
+    s = re.sub(r"\b\d{2,3}(?:/\d{2,3})?\s*\(?[a-z]{1,2}\)?\b", " ", s)
     # Remove ply ratings like 10pr, 8l
     s = re.sub(r"\b\d{1,2}(?:pr|p|l)\b", " ", s)
     # Normalize A/T -> at, H/T -> ht, M/T -> mt, T/A -> ta, R/T -> rt
@@ -148,7 +157,7 @@ def model_tokens(model: str, brand: str = "") -> set[str]:
     return set(tokens)
 
 
-def infer_category(model: str, size: str, full_title: str = "") -> tuple[str, list[str]]:
+def infer_category(model: str, size: str, full_title: str = "", collection: str = "") -> tuple[str, list[str]]:
     text = f"{model} {size} {full_title}".upper()
     ns = norm_size(size)
     rim_m = re.search(r"R(\d{2}(?:\.\d)?)", ns)
@@ -156,13 +165,14 @@ def infer_category(model: str, size: str, full_title: str = "") -> tuple[str, li
     width_m = re.match(r"(\d{3})/", ns)
     width = int(width_m.group(1)) if width_m else 0
 
-    if re.search(r"\b(MOTO|SCOOTER|ENDURO|MOTOCROSS|DIABLO|PILOT ROAD|PILOT STREET|ROAD 6|STARCROSS|CITY GRIP|TOURANCE|ANAKEE|SERVIS)\b", text) or re.match(r"^(?:80|90|100|110|120|130|140|150|160)/\d{2}-\d{2}", ns):
-        return "motos", ["motos"]
-    if re.search(r"\b(L-?3A?|L-?5|E-?3|G-?2|FORKLIFT|SKID|OTR)\b", text) or re.search(r"\b(16/70-2[04]|17\.5-25|20\.5-25|23\.5-25|10-16\.5|12-16\.5)\b", text):
+    if collection == "neumaticos-de-moto" or re.search(r"\b(MOTO|SCOOTER|ENDURO|MOTOCROSS|DIABLO|PILOT ROAD|PILOT STREET|ROAD 6|STARCROSS|CITY GRIP|TOURANCE|ANAKEE|SERVIS)\b", text) or re.match(r"^(?:80|90|100|110|120|130|140|150|160)/\d{2}-\d{2}", ns) or re.match(r"^[234]\.\d{2}-\d{2}\b", ns):
+        # El trigger validate_product_categories() en producción acepta 'autos' y el frontend/server los clasifica en 'motos'
+        return "autos", ["autos"]
+    if collection in ("neumaticos-industriales", "neumaticos-de-autoelevador") or re.search(r"\b(L-?2D?|L-?3A?|L-?5|E-?3|G-?2|R-?4|GLR08|GLR09|CL619|FORKLIFT|SKID|OTR|AUTOELEVADOR)\b", text) or re.search(r"\b(16/70-2[04]|17\.5-?R?25|20\.5-?R?25|23\.5-?R?25|29\.5-?R?25|19\.5L-24|14-17\.5|10-16\.5|12-16\.5|18X7-8|28X9-15|6\.00-9|7\.00-12)\b", text):
         return "industriales", ["industriales"]
     if re.search(r"\b(FARM|AGRI|IMPLEMENT|11L|12\.5L|18\.4-|23\.1-|14\.9-|16\.9-)\b", text):
         return "agricolas", ["agricolas"]
-    if rim in (17.5, 19.5, 22.5, 24.5) or re.search(r"\b(295/80|315/80|275/80|385/65|11R22|12R22|10\.00R20|7\.50R16)\b", ns):
+    if collection == "neumaticos-camion" or rim in (17.5, 19.5, 22.5, 24.5) or re.search(r"\b(295/80|315/80|275/80|385/65|11R22|12R22|10\.00R20|7\.50R16|7\.50-16)\b", ns):
         return "camiones", ["camiones"]
     if re.search(r"\b(A/T|AT|AT3|M/T|MT|R/T|RT|MUD|ALL TERRAIN|WRANGLER|SCORPION ATR|DUELER|DESTINATION|OPEN COUNTRY|GEOLANDAR|WILDPEAK|GRABBER|DISCOVERER|KO2|KO3|KM3|RUGGED|TERRA|ADVENTURO)\b", text):
         if width >= 235 or rim >= 16 or "LT" in text or "X" in ns:
@@ -224,8 +234,8 @@ def calc_list_price_from_nf_cash(cash_ars: float) -> int:
     return int(round((cash_ars / 0.85) / 100.0) * 100)
 
 
-def parse_collection_page(page: int) -> tuple[list[dict], int]:
-    url = f"https://neumaflores.com.ar/collections/neumaticos?page={page}"
+def parse_collection_page(page: int, collection: str = "neumaticos") -> tuple[list[dict], int]:
+    url = f"https://neumaflores.com.ar/collections/{collection}?page={page}"
     for attempt in range(3):
         try:
             req = urllib.request.Request(url, headers=HEADERS)
@@ -234,7 +244,7 @@ def parse_collection_page(page: int) -> tuple[list[dict], int]:
             break
         except Exception as e:
             if attempt == 2:
-                print(f"[WARN] Page {page} failed: {e}")
+                print(f"[WARN] {collection} page {page} failed: {e}")
                 return [], 0
             time.sleep(1.5 * (attempt + 1))
 
@@ -248,7 +258,6 @@ def parse_collection_page(page: int) -> tuple[list[dict], int]:
         href_m = re.search(r'class="nfc__media"\s+href="([^"]*)"', c)
         img_m = re.search(r'class="nfc__media"[^>]*>\s*<img[^>]*src="([^"]*)"', c)
         alt_m = re.search(r'class="nfc__media"[^>]*>\s*<img[^>]*alt="([^"]*)"', c)
-        # Brand from logo alt or vendor text
         brand_m = re.search(r'class="nfc__v[^"]*"[^>]*>.*?alt="([^"]+)"', c, re.S)
         if not brand_m:
             brand_m = re.search(r'class="nfc__v[^"]*"[^>]*>(.*?)</p>', c, re.S)
@@ -271,7 +280,6 @@ def parse_collection_page(page: int) -> tuple[list[dict], int]:
         cash_ars = round(int(cash_m.group(1)) / 100.0) if cash_m else 0
         unit_ars = round(int(unit_m.group(1)) / 100.0) if unit_m else 0
 
-        # Fallback parse cash from visible text if form missing (e.g. sin stock)
         if cash_ars <= 0:
             p_cash = re.search(r'nfc__ap-cash.*?nfc__ap-price">\$([\d\.]+)', c, re.S)
             if p_cash:
@@ -283,7 +291,6 @@ def parse_collection_page(page: int) -> tuple[list[dict], int]:
 
         in_stock = bool(id_m)
 
-        # Fallback extract load/speed from line if present
         load_speed = ""
         if line and medida:
             rem = line.replace(medida, "").strip()
@@ -292,9 +299,17 @@ def parse_collection_page(page: int) -> tuple[list[dict], int]:
         if not brand and full_title:
             brand = full_title.split()[0]
         if not medida:
-            m_sz = re.search(r"\d{3}/\d{2,3}\s*[Z]?R\d{2}(?:\.\d)?|\d{2}X\d{1,2}(?:\.\d{1,2})?R\d{2}", full_title, re.I)
+            m_sz = re.search(
+                r"\b(?:LT)?\d{2,3}/\d{2,3}\s*[ZVP]?R\s*\d{2}(?:\.\d)?C?\b"
+                r"|\b(?:LT)?\d{2}X\d{1,2}(?:\.\d{1,2})?\s*R\s*\d{2}\b"
+                r"|\b(?:LT)?\d{1,3}(?:\.\d{1,2})?\s*R\s*\d{2}(?:\.\d)?C?\b"
+                r"|\b\d{2,3}/\d{2,3}-\d{2}(?:\.\d)?\b"
+                r"|\b\d{1,2}(?:\.\d{1,2})?(?:L|X\d{1,2}(?:\.\d)?)?-\d{1,2}(?:\.\d)?\b",
+                f"{line} {full_title}",
+                re.I,
+            )
             if m_sz:
-                medida = m_sz.group(0)
+                medida = m_sz.group(0).strip()
 
         if BLOCKED_RE.search(f"{brand} {model} {href}"):
             continue
@@ -304,6 +319,7 @@ def parse_collection_page(page: int) -> tuple[list[dict], int]:
         items.append({
             "nf_id": id_m.group(1) if id_m else "",
             "url": href,
+            "collection": collection,
             "brand": brand,
             "model": model,
             "load_speed": load_speed,
@@ -318,13 +334,13 @@ def parse_collection_page(page: int) -> tuple[list[dict], int]:
 
 
 def fetch_all_neumaflores() -> list[dict]:
-    print("[1/4] Descargando página 1 de Neumaflores para detectar total de páginas...")
-    first_items, max_page = parse_collection_page(1)
-    print(f"      Total de páginas detectadas: {max_page} (página 1 trajo {len(first_items)} cubiertas)")
+    print("[1/4] Descargando colecciones de neumáticos de Neumaflores (general + industriales + autoelevador + motos + camión)...")
+    first_items, max_page = parse_collection_page(1, "neumaticos")
+    print(f"      /collections/neumaticos -> {max_page} páginas (página 1 trajo {len(first_items)} cubiertas)")
     all_items = list(first_items)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
-        futures = {ex.submit(parse_collection_page, p): p for p in range(2, max_page + 1)}
+        futures = {ex.submit(parse_collection_page, p, "neumaticos"): p for p in range(2, max_page + 1)}
         done = 1
         for fut in concurrent.futures.as_completed(futures):
             items, _ = fut.result()
@@ -333,7 +349,15 @@ def fetch_all_neumaflores() -> list[dict]:
             if done % 25 == 0 or done == max_page:
                 print(f"      Progreso: {done}/{max_page} páginas ({len(all_items)} cubiertas)...")
 
-    # Deduplicate by url
+    # Colecciones especializadas (industriales, autoelevador, motos, camión)
+    for extra_col in ("neumaticos-industriales", "neumaticos-de-autoelevador", "neumaticos-de-moto", "neumaticos-camion"):
+        p1_items, extra_max = parse_collection_page(1, extra_col)
+        all_items.extend(p1_items)
+        for p in range(2, extra_max + 1):
+            more, _ = parse_collection_page(p, extra_col)
+            all_items.extend(more)
+        print(f"      /collections/{extra_col} -> {extra_max} pág(s), {len(p1_items)}+ cubiertas")
+
     seen = set()
     unique = []
     for it in all_items:
@@ -383,12 +407,15 @@ def fetch_all_leradial() -> list[dict]:
 
 def match_catalogs(nf_items: list[dict], lr_rows: list[dict]):
     print("[3/4] Cruzando Neumaflores vs Le Radial por Marca + Medida + Modelo...")
-    # Index Le Radial by (norm_brand, norm_size)
+    # Index Le Radial by (norm_brand, norm_size) and by exact slug
     lr_index: dict[tuple[str, str], list[dict]] = {}
+    lr_by_slug: dict[str, dict] = {}
     existing_slugs = set()
     for r in lr_rows:
         if r.get("slug"):
-            existing_slugs.add(r["slug"].lower())
+            s_low = r["slug"].lower()
+            existing_slugs.add(s_low)
+            lr_by_slug[s_low] = r
         key = (norm_brand(r.get("brand", "")), norm_size(r.get("size", "")))
         r["_tokens"] = model_tokens(r.get("model", ""), r.get("brand", ""))
         r["_rf"] = is_runflat(f"{r.get('model', '')} {r.get('size', '')}")
@@ -403,6 +430,17 @@ def match_catalogs(nf_items: list[dict], lr_rows: list[dict]):
     nf_items = [x for x in nf_items if x.get("model") and x.get("medida") and x.get("brand")]
 
     for nf in nf_items:
+        # 1) Direct exact slug match first (guarantees idempotency on re-runs!)
+        brand_clean_tmp = nf["brand"].strip().upper()
+        model_full_tmp = f"{nf['model']} {nf['load_speed']}".strip() if nf["load_speed"] else nf["model"].strip()
+        size_clean_tmp = clean_display_size(nf["medida"])
+        cand_slug = slugify(f"{brand_clean_tmp}-{model_full_tmp}-{size_clean_tmp}")
+        if cand_slug in lr_by_slug:
+            r_exact = lr_by_slug[cand_slug]
+            matched_nf_urls.add(nf["url"])
+            matched_lr_best[r_exact["id"]] = (1.0, r_exact, nf)
+            continue
+
         nb = norm_brand(nf["brand"])
         ns = norm_size(nf["medida"])
         candidates = lr_index.get((nb, ns), [])
@@ -509,14 +547,12 @@ def match_catalogs(nf_items: list[dict], lr_rows: list[dict]):
         brand_clean = nf["brand"].strip().upper()
         model_full = f"{nf['model']} {nf['load_speed']}".strip() if nf["load_speed"] else nf["model"].strip()
         size_clean = clean_display_size(nf["medida"])
-        cat, cats = infer_category(model_full, size_clean, nf["full_title"])
+        cat, cats = infer_category(model_full, size_clean, nf["full_title"], nf.get("collection", ""))
 
         base_slug = slugify(f"{brand_clean}-{model_full}-{size_clean}")
+        if base_slug in existing_slugs:
+            continue
         slug = base_slug
-        n = 2
-        while slug in existing_slugs:
-            slug = f"{base_slug}-{n}"
-            n += 1
         existing_slugs.add(slug)
 
         inserts.append({
