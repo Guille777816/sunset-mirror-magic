@@ -1,4 +1,4 @@
-import forge from "node-forge";
+import crypto from "node:crypto";
 import {
   buildArcaQrUrl,
   cleanDocDigits,
@@ -7,6 +7,126 @@ import {
   type InvoiceType,
   type IvaCondition,
 } from "@/lib/invoicing";
+
+// ── Constructor PKCS#7 / CMS SignedData nativo con node:crypto (0 dependencias externas, ~5ms) ──
+function derLen(len: number): Buffer {
+  if (len < 128) return Buffer.from([len]);
+  const bytes: number[] = [];
+  let n = len;
+  while (n > 0) {
+    bytes.unshift(n & 0xff);
+    n >>= 8;
+  }
+  return Buffer.from([0x80 | bytes.length, ...bytes]);
+}
+function derTag(tag: number, content: Buffer | Buffer[]): Buffer {
+  const buf = Buffer.isBuffer(content) ? content : Buffer.concat(content);
+  return Buffer.concat([Buffer.from([tag]), derLen(buf.length), buf]);
+}
+const derSeq = (items: Buffer[]) => derTag(0x30, items);
+const derSet = (items: Buffer[]) => derTag(0x31, items);
+function derInt(n: number): Buffer {
+  if (n === 0) return Buffer.from([0x02, 0x01, 0x00]);
+  const bytes: number[] = [];
+  let v = n;
+  while (v > 0) {
+    bytes.unshift(v & 0xff);
+    v >>= 8;
+  }
+  if (bytes[0] & 0x80) bytes.unshift(0x00);
+  return derTag(0x02, Buffer.from(bytes));
+}
+const derOctet = (buf: Buffer) => derTag(0x04, buf);
+const derNull = () => Buffer.from([0x05, 0x00]);
+function derOid(oid: string): Buffer {
+  const parts = oid.split(".").map(Number);
+  const out = [parts[0] * 40 + parts[1]];
+  for (let i = 2; i < parts.length; i++) {
+    let v = parts[i];
+    const enc = [v & 0x7f];
+    v >>= 7;
+    while (v > 0) {
+      enc.unshift((v & 0x7f) | 0x80);
+      v >>= 7;
+    }
+    out.push(...enc);
+  }
+  return derTag(0x06, Buffer.from(out));
+}
+function readTlv(buf: Buffer, offset: number) {
+  const tag = buf[offset];
+  const lenByte = buf[offset + 1];
+  let len = 0;
+  let headerLen = 2;
+  if ((lenByte & 0x80) === 0) {
+    len = lenByte;
+  } else {
+    const numBytes = lenByte & 0x7f;
+    for (let i = 0; i < numBytes; i++) len = (len << 8) | buf[offset + 2 + i];
+    headerLen = 2 + numBytes;
+  }
+  return {
+    tag,
+    valueStart: offset + headerLen,
+    end: offset + headerLen + len,
+    raw: buf.subarray(offset, offset + headerLen + len),
+  };
+}
+function extractCertIssuerAndSerial(certDer: Buffer): { issuerRaw: Buffer; serialRaw: Buffer } {
+  const outer = readTlv(certDer, 0);
+  const tbs = readTlv(certDer, outer.valueStart);
+  let pos = tbs.valueStart;
+  let el = readTlv(certDer, pos);
+  if (el.tag === 0xa0) {
+    pos = el.end;
+    el = readTlv(certDer, pos);
+  }
+  const serialRaw = el.raw;
+  pos = el.end;
+  const sigAlg = readTlv(certDer, pos);
+  pos = sigAlg.end;
+  const issuerRaw = readTlv(certDer, pos).raw;
+  return { issuerRaw, serialRaw };
+}
+function pemToDer(pem: string): Buffer {
+  const b64 = pem
+    .replace(/-----BEGIN [^-]+-----/g, "")
+    .replace(/-----END [^-]+-----/g, "")
+    .replace(/\s+/g, "");
+  return Buffer.from(b64, "base64");
+}
+function signCmsPkcs7Base64(contentUtf8: string, certPem: string, keyPem: string): string {
+  const data = Buffer.from(contentUtf8, "utf8");
+  const certDer = pemToDer(certPem);
+  const { issuerRaw, serialRaw } = extractCertIssuerAndSerial(certDer);
+
+  const sha256Oid = derOid("2.16.840.1.101.3.4.2.1");
+  const rsaEncOid = derOid("1.2.840.113549.1.1.1");
+  const dataOid = derOid("1.2.840.113549.1.7.1");
+  const signedDataOid = derOid("1.2.840.113549.1.7.2");
+
+  const digestAlgId = derSeq([sha256Oid, derNull()]);
+  const contentInfo = derSeq([dataOid, derTag(0xa0, derOctet(data))]);
+  const signature = crypto.createSign("RSA-SHA256").update(data).sign(keyPem);
+
+  const signerInfo = derSeq([
+    derInt(1),
+    derSeq([issuerRaw, serialRaw]),
+    digestAlgId,
+    derSeq([rsaEncOid, derNull()]),
+    derOctet(signature),
+  ]);
+
+  const signedData = derSeq([
+    derInt(1),
+    derSet([digestAlgId]),
+    contentInfo,
+    derTag(0xa0, certDer),
+    derSet([signerInfo]),
+  ]);
+
+  return derSeq([signedDataOid, derTag(0xa0, signedData)]).toString("base64");
+}
 
 const WSAA_URLS = {
   homologation: "https://wsaahomo.afip.gov.ar/ws/services/LoginCms",
@@ -125,26 +245,7 @@ async function getWsaaTicket(cfg: ArcaConfig): Promise<{ token: string; sign: st
   <service>wsfe</service>
 </loginTicketRequest>`;
 
-  const cert = forge.pki.certificateFromPem(cfg.certPem);
-  const privateKey = forge.pki.privateKeyFromPem(cfg.keyPem);
-
-  const p7 = forge.pkcs7.createSignedData();
-  p7.content = forge.util.createBuffer(traXml, "utf8");
-  p7.addCertificate(cert);
-  p7.addSigner({
-    key: privateKey as any,
-    certificate: cert,
-    digestAlgorithm: forge.pki.oids.sha256,
-    authenticatedAttributes: [
-      { type: forge.pki.oids.contentType, value: forge.pki.oids.data },
-      { type: forge.pki.oids.messageDigest },
-      { type: forge.pki.oids.signingTime, value: now as any },
-    ],
-  });
-  p7.sign();
-
-  const derBytes = forge.asn1.toDer(p7.toAsn1()).getBytes();
-  const cmsBase64 = forge.util.encode64(derBytes);
+  const cmsBase64 = signCmsPkcs7Base64(traXml, cfg.certPem, cfg.keyPem);
 
   const soap = `<?xml version="1.0" encoding="UTF-8"?>
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:wsaa="http://wsaa.view.sua.dvadac.desein.afip.gov">
