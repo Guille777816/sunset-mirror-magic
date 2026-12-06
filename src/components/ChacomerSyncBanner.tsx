@@ -19,7 +19,7 @@ type ChacomerInsert = {
   categories: string[];
   price_ars: number;
   stock: number;
-  image_url: string;
+  image_url: string | null;
   description: string;
   is_active: boolean;
   is_featured: boolean;

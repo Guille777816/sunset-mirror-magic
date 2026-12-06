@@ -598,6 +598,16 @@ function AdminPage() {
             qc.invalidateQueries({ queryKey: ["public-products"] });
           }}
         />
+        <ChacomerSyncBanner
+          enabled={ready && isAdmin}
+          endpoint="/data/ferrari-sync.json"
+          storageKey="lr_ferrari_sync_applied_version_v1"
+          title="Catálogo Ferrari Autocentro PY"
+          onComplete={() => {
+            qc.invalidateQueries({ queryKey: ["admin-products"] });
+            qc.invalidateQueries({ queryKey: ["public-products"] });
+          }}
+        />
 
         {/* ── TAB: PRODUCTOS ── */}
         {tab === "productos" && (
