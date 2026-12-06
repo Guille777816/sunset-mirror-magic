@@ -1,10 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { X, Minus, Plus, ShoppingCart, Trash2, Check, Lock, CreditCard, Copy, CheckCheck, MessageCircle } from "lucide-react";
+import { X, Minus, Plus, ShoppingCart, Trash2, Check, Lock, CreditCard, Copy, CheckCheck, MessageCircle, FileText, Printer } from "lucide-react";
 import { createOrder } from "./orders.functions";
 import { createMpPreference } from "./mercadopago.functions";
 import { useCurrency } from "./currency";
 import { PaymentMethodsWidget } from "@/components/PaymentMethodsWidget";
+import { calculateOrderTotals, isValidCuit, type InvoiceType } from "@/lib/invoicing";
+import { openPrintableInvoice } from "@/lib/invoice-pdf";
 
 export type CartItem = {
   id: string;
@@ -84,9 +86,11 @@ function CartDrawer() {
   const { format } = useCurrency();
   const submit = useServerFn(createOrder);
   const [step, setStep] = useState<"cart" | "form" | "done">("cart");
+  const [invoiceType, setInvoiceType] = useState<InvoiceType>("B");
   const [form, setForm] = useState({
     customer_name: "",
     customer_dni: "",
+    customer_business_name: "",
     customer_phone: "",
     customer_email: "",
     customer_address: "",
@@ -94,20 +98,28 @@ function CartDrawer() {
   });
 
   const isTransfer = paymentMethod === "transfer";
-  const discountAmount = isTransfer ? Math.round(total * 0.15) : 0;
-  const finalTotal = Math.max(0, total - discountAmount);
-  const transferTotal = Math.max(0, total - Math.round(total * 0.15));
+  const isFacturaA = invoiceType === "A";
+  const currentTotals = calculateOrderTotals(total, paymentMethod, invoiceType);
+  const cardTotals = calculateOrderTotals(total, "card", invoiceType);
+  const transferTotals = calculateOrderTotals(total, "transfer", invoiceType);
+
+  const discountAmount = currentTotals.discountAmount;
+  const ivaAmount = currentTotals.ivaAmount;
+  const finalTotal = currentTotals.finalTotal;
+  const transferTotal = transferTotals.finalTotal;
 
   const cartWaSummary = items
     .map((it) => `• ${it.qty}x ${it.brand} ${it.model} ${it.size} (${format(it.price_ars)} c/u)`)
     .join("\n");
   const cartWaHref = `https://wa.me/5491123951455?text=${encodeURIComponent(
-    `¡Hola Le Radial! Tengo en mi carrito:\n${cartWaSummary}\n\nTotal 6 cuotas sin interés: ${format(total)}\nTotal Transferencia (-15%): ${format(transferTotal)}\n\nQuiero confirmar stock, envío / Factura A o coordinar el pago (incl. 2 tarjetas o seña).`
+    `¡Hola Le Radial! Tengo en mi carrito:\n${cartWaSummary}\n\nComprobante: ${isFacturaA ? "Factura A (+21% IVA)" : "Factura B (Consumidor Final)"}\nTotal 6 cuotas sin interés: ${format(cardTotals.finalTotal)}\nTotal Transferencia (-15%): ${format(transferTotal)}\n\nQuiero confirmar stock, envío o coordinar el pago (incl. 2 tarjetas o seña).`
   )}`;
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [orderId, setOrderId] = useState<string | null>(null);
   const [orderTotal, setOrderTotal] = useState<number>(0);
+  const [orderNotesSaved, setOrderNotesSaved] = useState<string | null>(null);
+  const [orderInvoiceType, setOrderInvoiceType] = useState<InvoiceType>("B");
   const [orderPayment, setOrderPayment] = useState<any>(null);
   const [orderInitPoint, setOrderInitPoint] = useState<string | null>(null);
   const [confirmedItems, setConfirmedItems] = useState<CartItem[]>([]);
@@ -122,31 +134,39 @@ function CartDrawer() {
     if (!form.customer_name.trim() || !form.customer_dni.trim() || !form.customer_phone.trim()) {
       setError("Nombre, DNI / CUIT y teléfono son obligatorios para despachar tu pedido."); return;
     }
+    if (isFacturaA) {
+      if (!isValidCuit(form.customer_dni)) {
+        setError("Para emitir Factura A (+21% IVA) ingresá un CUIT válido de 11 dígitos (ej: 30-71234567-9).");
+        return;
+      }
+      if (form.customer_business_name.trim().length < 2) {
+        setError("Para Factura A ingresá la Razón Social de tu empresa o titular.");
+        return;
+      }
+    }
     setSending(true);
     try {
       const itemsSnapshot = [...items];
       setConfirmedItems(itemsSnapshot);
       const origin = typeof window !== "undefined" ? window.location.origin : "https://www.leradial.com.ar";
-      const dniNote = `DNI/CUIT: ${form.customer_dni.trim()}`;
-      const paymentNote = isTransfer 
-        ? "Forma de pago: Transferencia Bancaria (15% OFF aplicado)" 
-        : "Forma de pago: Tarjeta de Crédito / Mercado Pago (6 cuotas sin interés)";
-      const parts = [dniNote];
-      if (form.notes?.trim()) parts.push(form.notes.trim());
-      parts.push(paymentNote);
-      const notesWithPayment = parts.join(" | ");
 
       const res = await submit({ data: {
         customer_name: form.customer_name.trim(),
         customer_phone: form.customer_phone.trim(),
         customer_email: form.customer_email.trim(),
         customer_address: form.customer_address.trim(),
-        notes: notesWithPayment,
+        customer_doc: form.customer_dni.trim(),
+        customer_business_name: isFacturaA ? form.customer_business_name.trim() : "",
+        payment_method: paymentMethod,
+        invoice_type: invoiceType,
+        notes: form.notes.trim(),
         items: itemsSnapshot.map(i => ({ id: i.id, qty: i.qty })),
         back_url_base: origin,
       }});
       setOrderId(res.id);
-      setOrderTotal(isTransfer ? finalTotal : (res.total ?? total));
+      setOrderTotal(res.total ?? finalTotal);
+      setOrderNotesSaved(res.notes ?? null);
+      setOrderInvoiceType(invoiceType);
       setOrderPayment(res.payment ?? null);
       if (res.init_point) {
         setOrderInitPoint(res.init_point);
@@ -275,52 +295,99 @@ function CartDrawer() {
 
               {/* Selector de Forma de Pago dentro del scroll */}
               {items.length > 0 && (
-                <div className="space-y-2 pt-2 border-t border-neutral-200/70">
-                  <p className="text-xs font-black uppercase tracking-wider text-secondary">
-                    Seleccioná tu medio de pago:
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod("card")}
-                      className={`rounded-2xl border p-3 text-left transition ${
-                        !isTransfer
-                          ? "border-[#009EE3] bg-[#009EE3]/10 text-secondary shadow-sm ring-2 ring-[#009EE3]/40"
-                          : "border-neutral-200 bg-background text-neutral-600 hover:border-neutral-300"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-black uppercase text-[#009EE3]">Tarjeta / MP</span>
-                        <span className="rounded bg-[#009EE3] px-1.5 py-0.5 text-[9px] font-black text-white uppercase">6 cuotas</span>
-                      </div>
-                      <p className="mt-1 text-sm font-black text-secondary">
-                        {format(total)}
-                      </p>
-                      <p className="mt-0.5 text-[10px] font-semibold text-emerald-700">
-                        6 de {format(Math.round(total / 6))} sin interés
-                      </p>
-                    </button>
+                <div className="space-y-3 pt-2 border-t border-neutral-200/70">
+                  <div>
+                    <p className="text-xs font-black uppercase tracking-wider text-secondary mb-2">
+                      1. Seleccioná tu medio de pago:
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod("card")}
+                        className={`rounded-2xl border p-3 text-left transition ${
+                          !isTransfer
+                            ? "border-[#009EE3] bg-[#009EE3]/10 text-secondary shadow-sm ring-2 ring-[#009EE3]/40"
+                            : "border-neutral-200 bg-background text-neutral-600 hover:border-neutral-300"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-black uppercase text-[#009EE3]">Tarjeta / MP</span>
+                          <span className="rounded bg-[#009EE3] px-1.5 py-0.5 text-[9px] font-black text-white uppercase">6 cuotas</span>
+                        </div>
+                        <p className="mt-1 text-sm font-black text-secondary">
+                          {format(cardTotals.finalTotal)}
+                        </p>
+                        <p className="mt-0.5 text-[10px] font-semibold text-emerald-700">
+                          6 de {format(Math.round(cardTotals.finalTotal / 6))} sin interés
+                        </p>
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod("transfer")}
-                      className={`rounded-2xl border p-3 text-left transition ${
-                        isTransfer
-                          ? "border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm ring-2 ring-emerald-500/40"
-                          : "border-neutral-200 bg-background text-neutral-600 hover:border-neutral-300"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-black uppercase text-emerald-800">Transferencia</span>
-                        <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-black text-white uppercase">15% OFF</span>
-                      </div>
-                      <p className="mt-1 text-sm font-black text-emerald-950">
-                        {format(Math.round(total * 0.85))}
-                      </p>
-                      <p className="mt-0.5 text-[10px] font-semibold text-emerald-700">
-                        Ahorrás {format(discountAmount)}
-                      </p>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => setPaymentMethod("transfer")}
+                        className={`rounded-2xl border p-3 text-left transition ${
+                          isTransfer
+                            ? "border-emerald-600 bg-emerald-50 text-emerald-950 shadow-sm ring-2 ring-emerald-500/40"
+                            : "border-neutral-200 bg-background text-neutral-600 hover:border-neutral-300"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-black uppercase text-emerald-800">Transferencia</span>
+                          <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-black text-white uppercase">15% OFF</span>
+                        </div>
+                        <p className="mt-1 text-sm font-black text-emerald-950">
+                          {format(transferTotals.finalTotal)}
+                        </p>
+                        <p className="mt-0.5 text-[10px] font-semibold text-emerald-700">
+                          Ahorrás {format(transferTotals.discountAmount)}
+                        </p>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Selector de Tipo de Factura (B vs A +21% IVA) */}
+                  <div>
+                    <p className="text-xs font-black uppercase tracking-wider text-secondary mb-2 flex items-center gap-1.5">
+                      <FileText className="h-3.5 w-3.5 text-primary" />
+                      2. Tipo de comprobante / factura:
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setInvoiceType("B")}
+                        className={`rounded-xl border p-2.5 text-left transition ${
+                          !isFacturaA
+                            ? "border-neutral-900 bg-neutral-900/5 text-secondary shadow-2xs ring-2 ring-neutral-900/20"
+                            : "border-neutral-200 bg-background text-neutral-600 hover:border-neutral-300"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-xs font-black text-secondary">Factura B</span>
+                          <span className="rounded bg-neutral-200 px-1.5 py-0.5 text-[9px] font-bold text-neutral-700">Final</span>
+                        </div>
+                        <p className="mt-0.5 text-[10px] text-muted-foreground leading-tight">
+                          Consumidor Final · Precio publicado
+                        </p>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setInvoiceType("A")}
+                        className={`rounded-xl border p-2.5 text-left transition ${
+                          isFacturaA
+                            ? "border-amber-600 bg-amber-50 text-amber-950 shadow-2xs ring-2 ring-amber-500/35"
+                            : "border-neutral-200 bg-background text-neutral-600 hover:border-neutral-300"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-xs font-black text-amber-900">Factura A</span>
+                          <span className="rounded bg-amber-600 px-1.5 py-0.5 text-[9px] font-black text-white">+21% IVA</span>
+                        </div>
+                        <p className="mt-0.5 text-[10px] text-amber-800/90 leading-tight">
+                          Resp. Inscripto · Discrimina IVA con CUIT
+                        </p>
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -340,15 +407,21 @@ function CartDrawer() {
                       <span>-{format(discountAmount)}</span>
                     </div>
                   )}
+                  {isFacturaA && (
+                    <div className="flex justify-between font-bold text-amber-800">
+                      <span>IVA 21% (Factura A)</span>
+                      <span>+{format(ivaAmount)}</span>
+                    </div>
+                  )}
                   <div className="flex items-baseline justify-between border-t border-neutral-200/80 pt-2 text-sm">
                     <span className="font-black uppercase tracking-wider text-secondary">Total a abonar</span>
                     <span className="text-xl font-black text-emerald-600">
                       {format(finalTotal)}
                     </span>
                   </div>
-                  {!isTransfer && total > 0 && (
+                  {!isTransfer && finalTotal > 0 && (
                     <p className="text-[11px] font-bold text-emerald-600 text-right">
-                      o 6 cuotas fijas sin interés de {format(Math.round(total / 6))}
+                      o 6 cuotas fijas sin interés de {format(Math.round(finalTotal / 6))}
                     </p>
                   )}
                 </div>
@@ -432,10 +505,40 @@ function CartDrawer() {
                 </p>
               </div>
 
+              {/* Selector rápido Factura B / A en el formulario */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setInvoiceType("B")}
+                  className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                    !isFacturaA ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-200 bg-background text-neutral-600"
+                  }`}
+                >
+                  Factura B (Consumidor Final)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInvoiceType("A")}
+                  className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                    isFacturaA ? "border-amber-600 bg-amber-600 text-white" : "border-neutral-200 bg-background text-amber-900"
+                  }`}
+                >
+                  Factura A (+21% IVA)
+                </button>
+              </div>
+
               <Field label="Nombre y apellido *" value={form.customer_name} onChange={v => setForm({ ...form, customer_name: v })} placeholder="Ej: Juan Pérez" />
-              <Field label="DNI o CUIT (para despacho y factura) *" value={form.customer_dni} onChange={v => setForm({ ...form, customer_dni: v })} placeholder="Ej: 35.123.456 o 20-35123456-8" />
+              {isFacturaA && (
+                <Field label="Razón Social (para Factura A) *" value={form.customer_business_name} onChange={v => setForm({ ...form, customer_business_name: v })} placeholder="Ej: Transportes del Sur SRL" />
+              )}
+              <Field
+                label={isFacturaA ? "CUIT (11 dígitos para Factura A) *" : "DNI o CUIT (para despacho y factura) *"}
+                value={form.customer_dni}
+                onChange={v => setForm({ ...form, customer_dni: v })}
+                placeholder={isFacturaA ? "Ej: 30-71234567-9" : "Ej: 35.123.456 o 20-35123456-8"}
+              />
               <Field label="Teléfono (WhatsApp) *" value={form.customer_phone} onChange={v => setForm({ ...form, customer_phone: v })} placeholder="Ej: 11 2345 6789" type="tel" />
-              <Field label="Email" value={form.customer_email} onChange={v => setForm({ ...form, customer_email: v })} type="email" placeholder="Para recibir tu comprobante" />
+              <Field label="Email" value={form.customer_email} onChange={v => setForm({ ...form, customer_email: v })} type="email" placeholder="Para recibir tu factura y comprobante" />
               <Field label="Dirección / Localidad de entrega" value={form.customer_address} onChange={v => setForm({ ...form, customer_address: v })} placeholder="Ej: Av. Rivadavia 1234, CABA" />
 
               <label className="block">
@@ -452,13 +555,19 @@ function CartDrawer() {
               {error && <p className="rounded-lg bg-destructive/10 p-3 text-xs text-destructive font-medium">{error}</p>}
 
               <div className="rounded-xl bg-neutral-100 p-3 text-xs space-y-1">
+                {isFacturaA && (
+                  <div className="flex justify-between text-amber-900 font-bold">
+                    <span>IVA 21% (Factura A):</span>
+                    <span>+{format(ivaAmount)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between items-baseline">
-                  <span className="text-muted-foreground">Total a abonar:</span>
+                  <span className="text-muted-foreground">Total a abonar ({isFacturaA ? "Factura A" : "Factura B"}):</span>
                   <strong className="text-base text-secondary">{format(finalTotal)}</strong>
                 </div>
                 {!isTransfer ? (
                   <p className="text-[11px] font-semibold text-[#009EE3]">
-                    💳 Financiación: 6 cuotas sin interés de {format(Math.round(total / 6))}
+                    💳 Financiación: 6 cuotas sin interés de {format(Math.round(finalTotal / 6))}
                   </p>
                 ) : (
                   <p className="text-[11px] font-semibold text-emerald-700">
@@ -517,7 +626,7 @@ function CartDrawer() {
               </div>
               <h3 className="mt-3 text-xl font-black text-secondary">¡Pedido registrado con éxito!</h3>
               <p className="mt-1 text-xs text-muted-foreground">
-                Pedido{orderId ? ` #${orderId.slice(0, 8).toUpperCase()}` : ""} · Total
+                Pedido{orderId ? ` #${orderId.slice(0, 8).toUpperCase()}` : ""} · {orderInvoiceType === "A" ? "Factura A (+21% IVA)" : "Factura B"} · Total
               </p>
               <p className="mt-1 text-3xl font-black text-primary">{format(orderTotal)}</p>
               {!isTransfer && (
@@ -525,12 +634,34 @@ function CartDrawer() {
                   En hasta 6 cuotas fijas sin interés de {format(Math.round(orderTotal / 6))}
                 </p>
               )}
+              {orderId && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    openPrintableInvoice({
+                      id: orderId,
+                      customer_name: form.customer_name,
+                      customer_phone: form.customer_phone,
+                      customer_email: form.customer_email,
+                      customer_address: form.customer_address,
+                      notes: orderNotesSaved,
+                      items: confirmedItems,
+                      total_ars: orderTotal,
+                    })
+                  }
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-white px-4 py-2 text-xs font-bold text-secondary shadow-2xs hover:bg-neutral-50 transition"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  Imprimir / Guardar Comprobante (Factura {orderInvoiceType})
+                </button>
+              )}
             </div>
 
             {orderId && (
               <MercadoPagoBlock
                 orderId={orderId}
                 total={orderTotal}
+                invoiceType={orderInvoiceType}
                 payment={orderPayment}
                 initialInitPoint={orderInitPoint}
                 items={confirmedItems}
@@ -586,6 +717,7 @@ function Field({
 function MercadoPagoBlock({
   orderId,
   total,
+  invoiceType = "B",
   payment,
   initialInitPoint,
   items,
@@ -594,6 +726,7 @@ function MercadoPagoBlock({
 }: {
   orderId: string;
   total: number;
+  invoiceType?: InvoiceType;
   payment?: any;
   initialInitPoint?: string | null;
   items?: CartItem[];
@@ -610,7 +743,7 @@ function MercadoPagoBlock({
   const rawWa = payment?.whatsapp || "5491123951455";
   const cleanWa = rawWa.replace(/[^0-9]/g, "");
   const waMsg = encodeURIComponent(
-    `¡Hola Le Radial! Acabo de confirmar el Pedido #${shortRef} por un total de $${total.toLocaleString("es-AR")}${isTransfer ? " (con 15% OFF por transferencia)" : ""} en la tienda online y quiero coordinar el pago / enviar el comprobante.`
+    `¡Hola Le Radial! Acabo de confirmar el Pedido #${shortRef} (${invoiceType === "A" ? "Factura A +21% IVA" : "Factura B"}) por un total de $${total.toLocaleString("es-AR")}${isTransfer ? " (con 15% OFF por transferencia)" : ""} en la tienda online y quiero coordinar el pago / enviar el comprobante.`
   );
   const waHref = `https://wa.me/${cleanWa}?text=${waMsg}`;
 
@@ -638,6 +771,7 @@ function MercadoPagoBlock({
       const res = await createPref({
         data: {
           order_id: orderId,
+          invoice_type: invoiceType,
           back_url_base: window.location.origin,
           items: items?.map((i) => ({
             id: i.id,

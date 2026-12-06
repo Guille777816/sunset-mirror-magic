@@ -2,7 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/lib/supabase-auth-middleware";
 import { supabase } from "@/integrations/supabase/client";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import {
+  buildOrderNotesWithFiscal,
+  calculateOrderTotals,
+  cleanDocDigits,
+  formatCuit,
+  isValidCuit,
+  type OrderFiscalMeta,
+} from "@/lib/invoicing";
 
 const ItemSchema = z.object({
   id: z.string().uuid(),
@@ -14,6 +21,10 @@ const OrderSchema = z.object({
   customer_phone: z.string().min(5).max(40),
   customer_email: z.string().email().max(160).optional().or(z.literal("")),
   customer_address: z.string().max(300).optional().or(z.literal("")),
+  customer_doc: z.string().max(40).optional().or(z.literal("")),
+  customer_business_name: z.string().max(160).optional().or(z.literal("")),
+  payment_method: z.enum(["transfer", "card"]).optional().default("card"),
+  invoice_type: z.enum(["B", "A"]).optional().default("B"),
   notes: z.string().max(800).optional().or(z.literal("")),
   items: z.array(ItemSchema).min(1).max(50),
   back_url_base: z.string().optional(),
@@ -22,6 +33,19 @@ const OrderSchema = z.object({
 export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => OrderSchema.parse(i))
   .handler(async ({ data }) => {
+    const invoiceType = data.invoice_type ?? "B";
+    const paymentMethod = data.payment_method ?? "card";
+    const rawDoc = String(data.customer_doc || "").trim();
+
+    if (invoiceType === "A") {
+      if (!isValidCuit(rawDoc)) {
+        throw new Error("Para Factura A ingresá un CUIT válido de 11 dígitos.");
+      }
+      if (!data.customer_business_name || data.customer_business_name.trim().length < 2) {
+        throw new Error("Para Factura A ingresá la Razón Social.");
+      }
+    }
+
     // SEGURIDAD: precios SIEMPRE desde la base de datos, nunca desde el cliente
     const productIds = data.items.map((i) => i.id);
     const { data: dbProducts, error: prodErr } = await supabase
@@ -46,7 +70,31 @@ export const createOrder = createServerFn({ method: "POST" })
       };
     });
 
-    const total = verifiedItems.reduce((s, it) => s + it.price_ars * it.qty, 0);
+    const baseTotal = verifiedItems.reduce((s, it) => s + it.price_ars * it.qty, 0);
+    // Totales exactos según medio de pago elegido + tipo de factura (Factura A suma +21% IVA)
+    const calc = calculateOrderTotals(baseTotal, paymentMethod, invoiceType);
+    // Total para link de Mercado Pago (sin 15% OFF de transferencia, pero SÍ sumando +21% IVA si eligió Factura A)
+    const mpCalc = calculateOrderTotals(baseTotal, "card", invoiceType);
+
+    const digits = cleanDocDigits(rawDoc);
+    const docType: "DNI" | "CUIT" = invoiceType === "A" || digits.length === 11 ? "CUIT" : "DNI";
+    const formattedDoc = docType === "CUIT" ? formatCuit(digits) : rawDoc || "Sin informar";
+
+    const fiscalMeta: OrderFiscalMeta = {
+      invoice_type: invoiceType,
+      payment_method: paymentMethod,
+      doc_type: docType,
+      doc_number: formattedDoc,
+      business_name: data.customer_business_name?.trim() || undefined,
+      iva_condition: invoiceType === "A" ? "responsable_inscripto" : "consumidor_final",
+      base_total: calc.baseTotal,
+      discount_ars: calc.discountAmount,
+      subtotal_ars: calc.subtotalAfterDiscount,
+      iva_ars: calc.ivaAmount,
+      final_total_ars: calc.finalTotal,
+    };
+
+    const notesWithFiscal = buildOrderNotesWithFiscal(data.notes, fiscalMeta);
 
     // Cargar datos bancarios usando cliente seguro sin depender de supabaseAdmin
     let settings: any = null;
@@ -74,14 +122,24 @@ export const createOrder = createServerFn({ method: "POST" })
       try {
         const shortRef = orderId.slice(0, 8).toUpperCase();
         const base = (data.back_url_base || "https://www.leradial.com.ar").replace(/\/+$/, "");
-        const mpPayload = {
-          items: verifiedItems.map((it) => ({
-            id: String(it.id ?? ""),
-            title: `${it.brand ?? ""} ${it.model ?? ""} ${it.size ?? ""}`.trim() || "Neumático Le Radial",
-            quantity: Number(it.qty) || 1,
-            unit_price: Number(it.price_ars) || 0,
+        const mpItems = verifiedItems.map((it) => ({
+          id: String(it.id ?? ""),
+          title: `${it.brand ?? ""} ${it.model ?? ""} ${it.size ?? ""}`.trim() || "Neumático Le Radial",
+          quantity: Number(it.qty) || 1,
+          unit_price: Number(it.price_ars) || 0,
+          currency_id: "ARS",
+        }));
+        if (invoiceType === "A" && mpCalc.ivaAmount > 0) {
+          mpItems.push({
+            id: "iva-21-factura-a",
+            title: "IVA 21% — Factura A",
+            quantity: 1,
+            unit_price: mpCalc.ivaAmount,
             currency_id: "ARS",
-          })),
+          });
+        }
+        const mpPayload = {
+          items: mpItems,
           payment_methods: {
             installments: 6,
             default_installments: 6,
@@ -101,7 +159,11 @@ export const createOrder = createServerFn({ method: "POST" })
           },
           auto_return: "approved",
           notification_url: `${base}/api/public/mp-webhook`,
-          metadata: { order_id: orderId },
+          metadata: {
+            order_id: orderId,
+            invoice_type: invoiceType,
+            cuit: invoiceType === "A" ? digits : undefined,
+          },
         };
 
         const mpRes = await fetch("https://api.mercadopago.com/checkout/preferences", {
@@ -134,16 +196,20 @@ export const createOrder = createServerFn({ method: "POST" })
         customer_phone: data.customer_phone,
         customer_email: data.customer_email || null,
         customer_address: data.customer_address || null,
-        notes: data.notes || null,
+        notes: notesWithFiscal,
         items: verifiedItems,
-        total_ars: total,
+        total_ars: calc.finalTotal,
         mp_preference_id: mpPrefId,
       });
     if (error) throw new Error(error.message);
 
     return {
       id: orderId,
-      total,
+      total: calc.finalTotal,
+      card_total: mpCalc.finalTotal,
+      iva_ars: calc.ivaAmount,
+      invoice_type: invoiceType,
+      notes: notesWithFiscal,
       init_point: initPoint,
       payment: {
         bank_name: settings?.bank_name || "Banco",

@@ -59,6 +59,39 @@ export const Route = createFileRoute("/api/public/mp-webhook")({
         if (mpStatus === "approved") patch.status = "pagado";
         else if (mpStatus === "rejected" || mpStatus === "cancelled") patch.status = "cancelado";
 
+        // Si el pago fue aprobado y ARCA está configurado, emitimos la Factura Electrónica automáticamente
+        if (mpStatus === "approved") {
+          try {
+            const { getArcaConfig, emitArcaInvoice } = await import("@/lib/arca.server");
+            const cfg = getArcaConfig();
+            if (cfg.configured) {
+              const { data: ord } = await supabaseAdmin
+                .from("orders")
+                .select("id, total_ars, notes")
+                .eq("id", orderId)
+                .maybeSingle();
+              if (ord) {
+                const { attachArcaToNotes, parseOrderMetadata } = await import("@/lib/invoicing");
+                const parsed = parseOrderMetadata(ord.notes);
+                if (!parsed.arca?.cae) {
+                  const requestedLetter = parsed.fiscal?.invoice_type || "B";
+                  const arca = await emitArcaInvoice({
+                    requestedLetter,
+                    totalArs: Number(pay?.transaction_amount || ord.total_ars || 0),
+                    docNumber: parsed.fiscal?.doc_number || parsed.dni || "",
+                    ivaCondition:
+                      parsed.fiscal?.iva_condition ||
+                      (requestedLetter === "A" ? "responsable_inscripto" : "consumidor_final"),
+                  });
+                  patch.notes = attachArcaToNotes(ord.notes, arca);
+                }
+              }
+            }
+          } catch (arcaErr: any) {
+            console.error("[mp-webhook] Auto-emisión ARCA falló (el pedido igual queda pagado):", arcaErr?.message || arcaErr);
+          }
+        }
+
         const { error } = await supabaseAdmin.from("orders").update(patch as any).eq("id", orderId);
         if (error) console.error("mp-webhook update error", error.message);
 

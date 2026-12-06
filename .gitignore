@@ -20,6 +20,9 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# ARCA / AFIP private keys & CSR
+arca-certs/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

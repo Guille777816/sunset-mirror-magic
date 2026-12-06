@@ -1,10 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { calculateOrderTotals, parseOrderMetadata } from "@/lib/invoicing";
 
 const inputSchema = z.object({
   order_id: z.string().uuid(),
   back_url_base: z.string().url().optional(),
+  invoice_type: z.enum(["B", "A"]).optional(),
   items: z.array(z.object({
     id: z.string().optional(),
     brand: z.string().optional(),
@@ -40,13 +42,14 @@ export const createMpPreference = createServerFn({ method: "POST" })
     let customerName = data.customer_name;
     let customerEmail = data.customer_email;
     let customerPhone = data.customer_phone;
+    let invoiceType: "B" | "A" = data.invoice_type ?? "B";
 
     // Si no vinieron los items por parámetro, intentamos leerlos de la base
     if (!items || items.length === 0) {
       try {
         const { data: order } = await supabase
           .from("orders")
-          .select("id, customer_name, customer_email, customer_phone, items, total_ars, status")
+          .select("id, customer_name, customer_email, customer_phone, items, total_ars, status, notes")
           .eq("id", data.order_id)
           .maybeSingle();
         if (order) {
@@ -54,6 +57,10 @@ export const createMpPreference = createServerFn({ method: "POST" })
           customerName = customerName || (order.customer_name ?? undefined);
           customerEmail = customerEmail || (order.customer_email ?? undefined);
           customerPhone = customerPhone || (order.customer_phone ?? undefined);
+          const parsed = parseOrderMetadata(order.notes);
+          if (!data.invoice_type && parsed.fiscal?.invoice_type) {
+            invoiceType = parsed.fiscal.invoice_type;
+          }
         }
       } catch {
         // ignore
@@ -71,6 +78,20 @@ export const createMpPreference = createServerFn({ method: "POST" })
       unit_price: Number(it.price_ars) || 0,
       currency_id: "ARS",
     }));
+
+    if (invoiceType === "A") {
+      const baseTotal = mpItems.reduce((s, it) => s + it.unit_price * it.quantity, 0);
+      const mpCalc = calculateOrderTotals(baseTotal, "card", "A");
+      if (mpCalc.ivaAmount > 0) {
+        mpItems.push({
+          id: "iva-21-factura-a",
+          title: "IVA 21% — Factura A",
+          quantity: 1,
+          unit_price: mpCalc.ivaAmount,
+          currency_id: "ARS",
+        });
+      }
+    }
 
     const base = (data.back_url_base || "https://www.leradial.com.ar").replace(/\/+$/, "");
     const shortRef = data.order_id.slice(0, 8).toUpperCase();

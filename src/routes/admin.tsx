@@ -12,6 +12,9 @@ import {
 } from "@/lib/products.functions";
 import { getSettings, getAdminSettings, updateSettings, parseBranches, type Branch } from "@/lib/settings.functions";
 import { listOrders, updateOrderStatus, deleteOrder } from "@/lib/orders.functions";
+import { emitArcaInvoiceForOrder, getArcaStatus } from "@/lib/arca.functions";
+import { formatArcaDate, formatCbteNumber, parseOrderMetadata } from "@/lib/invoicing";
+import { openPrintableInvoice } from "@/lib/invoice-pdf";
 import { listAllBanners, upsertBanner, deleteBanner } from "@/lib/banners.functions";
 import { listAllTestimonials, setTestimonialApproved, deleteTestimonial } from "@/lib/testimonials.functions";
 import { Upload, Trash2, Pencil, Plus, X, ImageIcon, LayoutGrid, Settings2, Package, ClipboardList, Image as ImageLucide, MessageSquare, Star, Check, Tag, RotateCcw, FileText, Store, MapPin, Clock, Phone, Zap, Car, Sparkles, ExternalLink, DownloadCloud, Ticket, Trophy, Gift, Search, RefreshCw, Copy, Users, AlertTriangle } from "lucide-react";
@@ -3091,14 +3094,22 @@ function parseOrderDni(notes?: string | null) {
 function OrdersPanel() {
   const qc = useQueryClient();
   const fetchOrders = useServerFn(listOrders);
+  const fetchArcaStatus = useServerFn(getArcaStatus);
+  const emitArca = useServerFn(emitArcaInvoiceForOrder);
   const setStatus = useServerFn(updateOrderStatus);
   const delOrder = useServerFn(deleteOrder);
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ["admin-orders"],
     queryFn: () => fetchOrders(),
   });
+  const { data: arcaStatus } = useQuery({
+    queryKey: ["admin-arca-status"],
+    queryFn: () => fetchArcaStatus().catch(() => null),
+  });
   const [filter, setFilter] = useState<OrderStatus | "todos">("todos");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [arcaBusyId, setArcaBusyId] = useState<string | null>(null);
+  const [arcaFeedback, setArcaFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
 
   const statusMut = useMutation({
     mutationFn: (v: { id: string; status: OrderStatus }) => setStatus({ data: v }),
@@ -3109,12 +3120,72 @@ function OrdersPanel() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-orders"] }),
   });
 
+  async function handleEmitArca(order: any, forceLetter: "B" | "A") {
+    setArcaFeedback(null);
+    setArcaBusyId(order.id);
+    try {
+      const res = await emitArca({ data: { orderId: order.id, forceLetter } });
+      await qc.invalidateQueries({ queryKey: ["admin-orders"] });
+      const a = res?.arca;
+      if (a?.cae) {
+        setArcaFeedback({
+          type: "ok",
+          msg: `Factura ${a.cbte_letra} N° ${formatCbteNumber(a.pto_vta, a.cbte_nro)} autorizada por ARCA · CAE ${a.cae}`,
+        });
+        openPrintableInvoice(order, undefined, a);
+      }
+    } catch (e: any) {
+      setArcaFeedback({
+        type: "err",
+        msg: e?.message || "No se pudo emitir la factura en ARCA.",
+      });
+    } finally {
+      setArcaBusyId(null);
+    }
+  }
+
   const list = (orders as any[]).filter((o) => filter === "todos" || o.status === filter);
   const counts: Record<string, number> = { todos: (orders as any[]).length };
   for (const s of STATUS_OPTIONS) counts[s] = (orders as any[]).filter((o: any) => o.status === s).length;
 
   return (
     <div className="space-y-4">
+      {/* Estado de conexión ARCA */}
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-xs ${
+          arcaStatus?.configured
+            ? "border-emerald-200 bg-emerald-50/80 text-emerald-950"
+            : "border-amber-200 bg-amber-50/80 text-amber-950"
+        }`}
+      >
+        <div className="flex items-center gap-2">
+          <FileText className="h-4 w-4 shrink-0" />
+          {arcaStatus?.configured ? (
+            <span>
+              <strong>ARCA conectado ({arcaStatus.env === "production" ? "Producción" : "Homologación"})</strong> · CUIT {arcaStatus.cuit} · Pto. Vta {String(arcaStatus.ptoVta).padStart(4, "0")} ·{" "}
+              <strong>{arcaStatus.allowTypeA ? "Factura A y B habilitadas" : "Emitiendo Factura B (Factura A en espera)"}</strong>
+            </span>
+          ) : (
+            <span>
+              <strong>Facturador ARCA listo para activar:</strong> ya podés imprimir comprobantes B/A y cobrar +21% IVA en Factura A. Cargá <code>ARCA_CERT_PEM</code>, <code>ARCA_KEY_PEM</code> y <code>ARCA_PTO_VTA</code> en Cloudflare para emitir CAE automático.
+            </span>
+          )}
+        </div>
+      </div>
+
+      {arcaFeedback && (
+        <div
+          className={`flex items-center justify-between rounded-xl border px-4 py-2.5 text-xs font-semibold ${
+            arcaFeedback.type === "ok"
+              ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+              : "border-red-300 bg-red-50 text-red-900"
+          }`}
+        >
+          <span>{arcaFeedback.msg}</span>
+          <button onClick={() => setArcaFeedback(null)} className="ml-3 font-bold">✕</button>
+        </div>
+      )}
+
       <div className="flex flex-wrap gap-2">
         {(["todos", ...STATUS_OPTIONS] as const).map((s) => (
           <button
@@ -3141,7 +3212,7 @@ function OrdersPanel() {
             <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">Pedido</th>
-                <th className="px-4 py-3">Cliente / DNI</th>
+                <th className="px-4 py-3">Cliente / Factura</th>
                 <th className="px-4 py-3">Teléfono</th>
                 <th className="px-4 py-3 text-right">Total</th>
                 <th className="px-4 py-3">Estado</th>
@@ -3153,7 +3224,12 @@ function OrdersPanel() {
                 const date = new Date(o.created_at).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
                 const isOpen = openId === o.id;
                 const wa = String(o.customer_phone || "").replace(/\D/g, "");
-                const { dni, cleanNotes } = parseOrderDni(o.notes);
+                const meta = parseOrderMetadata(o.notes);
+                const dni = meta.dni;
+                const cleanNotes = meta.cleanNotes;
+                const fiscal = meta.fiscal;
+                const arca = meta.arca;
+                const requestedType = fiscal?.invoice_type || "B";
                 return (
                   <Fragment key={o.id}>
                     <tr key={o.id} className="border-t">
@@ -3164,14 +3240,30 @@ function OrdersPanel() {
                         </button>
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-bold text-secondary leading-tight">{o.customer_name}</p>
-                        {dni ? (
-                          <span className="inline-block mt-1 rounded bg-neutral-100 border border-neutral-300 px-1.5 py-0.5 text-[11px] font-mono font-bold text-neutral-800">
-                            DNI: {dni}
+                        <p className="font-bold text-secondary leading-tight">
+                          {fiscal?.business_name || o.customer_name}
+                        </p>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-black uppercase ${
+                              requestedType === "A"
+                                ? "bg-amber-100 text-amber-900 border border-amber-300"
+                                : "bg-neutral-100 text-neutral-700 border border-neutral-200"
+                            }`}
+                          >
+                            Factura {requestedType}{requestedType === "A" ? " (+21%)" : ""}
                           </span>
-                        ) : (
-                          <span className="text-[10px] text-muted-foreground italic">Sin DNI</span>
-                        )}
+                          {arca?.cae && (
+                            <span className="rounded bg-emerald-100 border border-emerald-300 px-1.5 py-0.5 text-[10px] font-black text-emerald-800">
+                              CAE ✓ {arca.cbte_letra} {formatCbteNumber(arca.pto_vta, arca.cbte_nro)}
+                            </span>
+                          )}
+                          {dni && (
+                            <span className="rounded bg-neutral-100 border border-neutral-300 px-1.5 py-0.5 text-[10px] font-mono font-bold text-neutral-800">
+                              {fiscal?.doc_type || "DNI"}: {dni}
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="px-4 py-3">
                         {wa ? (
@@ -3188,8 +3280,15 @@ function OrdersPanel() {
                           {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
                         </select>
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        <button onClick={() => setOpenId(isOpen ? null : o.id)} className="mr-2 rounded-full bg-muted px-3 py-1 text-xs font-bold text-secondary hover:bg-secondary hover:text-secondary-foreground">
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <button
+                          onClick={() => openPrintableInvoice(o)}
+                          className="mr-1.5 rounded-full bg-neutral-900 px-3 py-1 text-xs font-bold text-white hover:bg-neutral-700"
+                          title="Imprimir / Guardar PDF de la factura o comprobante"
+                        >
+                          PDF
+                        </button>
+                        <button onClick={() => setOpenId(isOpen ? null : o.id)} className="mr-1.5 rounded-full bg-muted px-3 py-1 text-xs font-bold text-secondary hover:bg-secondary hover:text-secondary-foreground">
                           {isOpen ? "Ocultar" : "Ver"}
                         </button>
                         <button
@@ -3215,12 +3314,25 @@ function OrdersPanel() {
                                   </li>
                                 ))}
                               </ul>
+                              {fiscal && (
+                                <div className="mt-3 rounded-xl border bg-background p-3 text-xs space-y-1">
+                                  <div className="flex justify-between"><span>Lista:</span><span>$ {Number(fiscal.base_total).toLocaleString("es-AR")}</span></div>
+                                  {fiscal.discount_ars > 0 && (
+                                    <div className="flex justify-between text-emerald-700 font-bold"><span>Descuento Transf. (-15%):</span><span>-$ {Number(fiscal.discount_ars).toLocaleString("es-AR")}</span></div>
+                                  )}
+                                  {fiscal.iva_ars > 0 && (
+                                    <div className="flex justify-between text-amber-800 font-bold"><span>IVA 21% (Factura A):</span><span>+$ {Number(fiscal.iva_ars).toLocaleString("es-AR")}</span></div>
+                                  )}
+                                  <div className="flex justify-between border-t pt-1 font-black text-secondary"><span>Total final:</span><span>$ {Number(o.total_ars).toLocaleString("es-AR")}</span></div>
+                                </div>
+                              )}
                             </div>
                             <div className="space-y-1.5 text-sm">
                               <p><strong>Cliente:</strong> <span className="font-bold text-secondary">{o.customer_name}</span></p>
+                              {fiscal?.business_name && <p><strong>Razón Social:</strong> {fiscal.business_name}</p>}
                               {dni && (
                                 <p>
-                                  <strong>DNI / CUIT:</strong>{" "}
+                                  <strong>{fiscal?.doc_type || "DNI / CUIT"}:</strong>{" "}
                                   <span className="font-mono font-bold text-secondary bg-neutral-100 px-2 py-0.5 rounded border border-neutral-200">
                                     {dni}
                                   </span>
@@ -3230,6 +3342,71 @@ function OrdersPanel() {
                               {o.customer_email && <p><strong>Email:</strong> {o.customer_email}</p>}
                               {o.customer_address && <p><strong>Dirección:</strong> {o.customer_address}</p>}
                               {cleanNotes && <p><strong>Notas:</strong> {cleanNotes}</p>}
+
+                              {/* Bloque de Facturación Electrónica ARCA */}
+                              <div className="mt-3 rounded-xl border bg-background p-3 space-y-2">
+                                <p className="text-xs font-black uppercase tracking-wider text-secondary">
+                                  Facturación Electrónica ARCA
+                                </p>
+                                {arca?.cae ? (
+                                  <div className="space-y-1 text-xs">
+                                    <p className="text-emerald-700 font-bold">
+                                      ✅ Factura {arca.cbte_letra} N° {formatCbteNumber(arca.pto_vta, arca.cbte_nro)} ({arca.mode === "arca_prod" ? "Producción" : "Homologación"})
+                                    </p>
+                                    <p><strong>CAE:</strong> <span className="font-mono">{arca.cae}</span> · <strong>Vto:</strong> {formatArcaDate(arca.cae_vto)}</p>
+                                    <div className="flex flex-wrap gap-2 pt-1">
+                                      <button
+                                        type="button"
+                                        onClick={() => openPrintableInvoice(o)}
+                                        className="rounded-full bg-neutral-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-neutral-700"
+                                      >
+                                        Imprimir / Guardar PDF Oficial
+                                      </button>
+                                      {wa && (
+                                        <a
+                                          href={`https://wa.me/${wa}?text=${encodeURIComponent(
+                                            `¡Hola ${o.customer_name}! Tu Factura ${arca.cbte_letra} N° ${formatCbteNumber(arca.pto_vta, arca.cbte_nro)} (CAE ${arca.cae}) de Le Radial ya fue emitida por $${Number(arca.imp_total).toLocaleString("es-AR")}. ¡Gracias por tu compra!`
+                                          )}`}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                                        >
+                                          Avisar por WhatsApp
+                                        </a>
+                                      )}
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="flex flex-wrap gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => openPrintableInvoice(o)}
+                                      className="rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-xs font-bold text-secondary hover:bg-neutral-50"
+                                    >
+                                      Imprimir Comprobante ({requestedType})
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={arcaBusyId === o.id}
+                                      onClick={() => handleEmitArca(o, "B")}
+                                      className="rounded-full bg-[#009EE3] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0081b8] disabled:opacity-50"
+                                    >
+                                      {arcaBusyId === o.id ? "Emitiendo en ARCA..." : "Emitir Factura B (ARCA)"}
+                                    </button>
+                                    {arcaStatus?.allowTypeA && requestedType === "A" && (
+                                      <button
+                                        type="button"
+                                        disabled={arcaBusyId === o.id}
+                                        onClick={() => handleEmitArca(o, "A")}
+                                        className="rounded-full bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-50"
+                                      >
+                                        {arcaBusyId === o.id ? "Emitiendo..." : "Emitir Factura A (ARCA)"}
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+
                               <p className="text-xs text-muted-foreground pt-1">Referencia para el cliente: LR-{o.id.slice(0, 8).toUpperCase()}</p>
                             </div>
                           </div>
