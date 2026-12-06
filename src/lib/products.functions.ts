@@ -5,17 +5,20 @@ import { supabase } from "@/integrations/supabase/client";
 import { productIdSchema, productSchema } from "@/lib/products.schema";
 import { assertAdmin } from "@/lib/products.server";
 import {
-  normalizeImageBrand,
-  normalizeImageModelKey,
-  resolveProductListImages,
   type SiblingImageLookup,
 } from "@/lib/product-image-resolver";
-import { isBlockedAssetUrl, isBlockedProduct } from "@/lib/blocked-brands";
+import { isBlockedProduct } from "@/lib/blocked-brands";
+import {
+  normalizePublicProductRows,
+  PUBLIC_PRODUCT_COLS,
+  PUBLIC_PRODUCT_COLS_NO_IMG,
+} from "@/lib/products.catalog";
 
-// Cache en memoria a nivel de Worker/Servidor para evitar consultas pesadas repetidas
-// de 7.800+ productos a Supabase en cada visita (elimina tiempos de 4-8s y timeouts 500)
+// Cache en memoria a nivel de Worker/Servidor para evitar consultas repetidas a Supabase
 let cachedPublicProducts: any[] | null = null;
 let cachedPublicProductsTime = 0;
+let cachedHomeProducts: any[] | null = null;
+let cachedHomeProductsTime = 0;
 let cachedSiblingImageLookup: SiblingImageLookup | null = null;
 let cachedCatalogByModel: Map<string, string> | null = null;
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutos de caché en memoria del servidor
@@ -37,9 +40,88 @@ export function getCachedCatalogByModel(): Map<string, string> | null {
 export function invalidatePublicProductsCache() {
   cachedPublicProducts = null;
   cachedPublicProductsTime = 0;
+  cachedHomeProducts = null;
+  cachedHomeProductsTime = 0;
   cachedSiblingImageLookup = null;
   cachedCatalogByModel = null;
 }
+
+/**
+ * Carga liviana para SSR de portada (~130 productos destacados, ofertas económicas y muestra por categoría).
+ * Mantiene el HTML SSR liviano y el uso de CPU/RAM del Cloudflare Worker mínimo (evita Error 1102).
+ * El catálogo completo de 10.000+ cubiertas se hidrata en el navegador directamente desde Supabase.
+ */
+export const listHomeProducts = createServerFn({ method: "GET" }).handler(async () => {
+  const now = Date.now();
+  if (cachedHomeProducts && now - cachedHomeProductsTime < CACHE_TTL_MS) {
+    return cachedHomeProducts;
+  }
+
+  try {
+    const base = () =>
+      supabase
+        .from("products")
+        .select(PUBLIC_PRODUCT_COLS)
+        .eq("is_active", true)
+        .not("brand", "ilike", "%xbri%")
+        .not("brand", "ilike", "%sunset%")
+        .or("image_url.is.null,image_url.not.like.data:*");
+
+    const timeoutPromise = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("Supabase home products query timed out")), 12000)
+    );
+
+    const [featuredRes, econRes, autosRes, pickupsRes, trucksRes] = await (Promise.race([
+      Promise.all([
+        base()
+          .or("is_featured.eq.true,free_shipping.eq.true")
+          .order("is_featured", { ascending: false })
+          .order("created_at", { ascending: false })
+          .limit(36),
+        base()
+          .gt("price_ars", 50000)
+          .lte("price_ars", 260000)
+          .order("price_ars", { ascending: true })
+          .limit(40),
+        base()
+          .eq("category", "autos")
+          .order("is_featured", { ascending: false })
+          .order("created_at", { ascending: false })
+          .limit(20),
+        base()
+          .in("category", ["camionetas", "suv"])
+          .order("is_featured", { ascending: false })
+          .order("created_at", { ascending: false })
+          .limit(30),
+        base()
+          .eq("category", "camiones")
+          .order("is_featured", { ascending: false })
+          .order("created_at", { ascending: false })
+          .limit(18),
+      ]),
+      timeoutPromise,
+    ]) as any);
+
+    const combined = [
+      ...(featuredRes?.data ?? []),
+      ...(econRes?.data ?? []),
+      ...(autosRes?.data ?? []),
+      ...(pickupsRes?.data ?? []),
+      ...(trucksRes?.data ?? []),
+    ];
+
+    const { products } = normalizePublicProductRows(combined);
+    cachedHomeProducts = products;
+    cachedHomeProductsTime = Date.now();
+    return products;
+  } catch (err) {
+    console.error("[listHomeProducts] Error fetching home showcase:", err);
+    if (cachedHomeProducts && cachedHomeProducts.length > 0) {
+      return cachedHomeProducts;
+    }
+    return [];
+  }
+});
 
 export const listPublicProducts = createServerFn({ method: "GET" }).handler(async () => {
   const now = Date.now();
@@ -48,11 +130,10 @@ export const listPublicProducts = createServerFn({ method: "GET" }).handler(asyn
   }
 
   try {
-    // Dos consultas paralelas livianas: evitamos traer blobs base64 (data:...) de image_url y vehicle_image_url
-    // que antes superaban los 35s y disparaban timeout. Además excluimos marcas retiradas del catálogo.
+    // Evitamos siempre traer blobs base64 (data:...) de image_url que saturaban RAM/CPU del Worker.
     const normalQuery = supabase
       .from("products")
-      .select("id,slug,brand,model,size,category,categories,price_ars,stock,image_url,vehicle_tag,is_featured,free_shipping,catalog_url")
+      .select(PUBLIC_PRODUCT_COLS)
       .eq("is_active", true)
       .not("brand", "ilike", "%xbri%")
       .not("brand", "ilike", "%sunset%")
@@ -62,7 +143,7 @@ export const listPublicProducts = createServerFn({ method: "GET" }).handler(asyn
 
     const inlineImageRowsQuery = supabase
       .from("products")
-      .select("id,slug,brand,model,size,category,categories,price_ars,stock,vehicle_tag,is_featured,free_shipping,catalog_url")
+      .select(PUBLIC_PRODUCT_COLS_NO_IMG)
       .eq("is_active", true)
       .not("brand", "ilike", "%xbri%")
       .not("brand", "ilike", "%sunset%")
@@ -82,74 +163,10 @@ export const listPublicProducts = createServerFn({ method: "GET" }).handler(asyn
     if (normalRes?.error) throw new Error(normalRes.error.message);
     if (inlineRes?.error) throw new Error(inlineRes.error.message);
 
-    const seenIds = new Set<string>();
-    const rawCombined: any[] = [];
-    for (const row of [...(normalRes?.data ?? []), ...(inlineRes?.data ?? [])]) {
-      if (!row?.id || seenIds.has(row.id)) continue;
-      if (isBlockedProduct(row)) continue;
-      seenIds.add(row.id);
-      rawCombined.push({
-        ...row,
-        image_url: isBlockedAssetUrl(row.image_url) ? null : row.image_url ?? null,
-        catalog_url: isBlockedAssetUrl(row.catalog_url) ? null : row.catalog_url ?? null,
-      });
-    }
-
-    const MOTO_KEYWORDS = [
-      "starcross", "scorcher", "road 6", "pilot road", "pilot street", "commander",
-      "anakee", "ac 10", "city grip", "bib mouse", "bib mousse", "reggae", "tourance",
-      "max grip", "diablo", "angel ct", "super city", "mt 60", "mandrake", "moto "
-    ];
-
-    const mapped = rawCombined.map((p: any) => {
-      let cat = p.category;
-      let cats = Array.isArray(p.categories) ? [...p.categories] : (p.category ? [p.category] : []);
-      const mLow = String(p.model || "").toLowerCase();
-      const bLow = String(p.brand || "").toLowerCase();
-      const sLow = String(p.size || "").toLowerCase();
-      const isMoto =
-        MOTO_KEYWORDS.some((kw) => mLow.includes(kw)) ||
-        bLow.includes("servis") ||
-        (bLow.includes("michelin") && mLow.includes("tracker")) ||
-        /^(?:80|90|100|110|120|130|140|150|160)\/\d{2}-\d{2}\b|^[234]\.\d{2}-\d{2}\b/.test(sLow);
-
-      if (isMoto) {
-        cat = "motos";
-        cats = ["motos"];
-      } else if (p.size && (p.size.toUpperCase().includes("11L") || p.size.toUpperCase().includes("12.5L"))) {
-        if (!cats.includes("agricolas")) cats.push("agricolas");
-      }
-
-      return {
-        ...p,
-        category: cat,
-        categories: cats,
-      };
-    });
-
-    const { products: resolvedProducts, lookup } = resolveProductListImages(mapped);
-
-    // Heredar automáticamente catalog_url PDF entre medidas del mismo modelo (sin inflar el payload)
-    const catalogMap = new Map<string, string>();
-    for (const p of resolvedProducts) {
-      const cu = typeof p.catalog_url === "string" ? p.catalog_url.trim() : "";
-      if (!cu || !/^https?:\/\//i.test(cu)) continue;
-      const b = normalizeImageBrand(p.brand);
-      const mk = normalizeImageModelKey(p.model);
-      if (b && mk && !catalogMap.has(`${b}::${mk}`)) {
-        catalogMap.set(`${b}::${mk}`, cu);
-      }
-    }
-
-    const enrichedProducts = resolvedProducts.map((p: any) => {
-      if (p.catalog_url && /^https?:\/\//i.test(String(p.catalog_url).trim())) {
-        return p;
-      }
-      const b = normalizeImageBrand(p.brand);
-      const mk = normalizeImageModelKey(p.model);
-      const inheritedCatalog = b && mk ? catalogMap.get(`${b}::${mk}`) : undefined;
-      return inheritedCatalog ? { ...p, catalog_url: inheritedCatalog } : p;
-    });
+    const { products: enrichedProducts, lookup, catalogMap } = normalizePublicProductRows([
+      ...(normalRes?.data ?? []),
+      ...(inlineRes?.data ?? []),
+    ]);
 
     cachedPublicProducts = enrichedProducts;
     cachedPublicProductsTime = Date.now();
@@ -158,7 +175,6 @@ export const listPublicProducts = createServerFn({ method: "GET" }).handler(asyn
     return enrichedProducts;
   } catch (err) {
     console.error("[listPublicProducts] Error fetching from Supabase:", err);
-    // Resiliencia crítica: si la base de datos se satura o demora, devolvemos la última caché disponible
     if (cachedPublicProducts && cachedPublicProducts.length > 0) {
       console.warn("[listPublicProducts] Devolviendo catálogo en caché previo como salvavidas");
       return cachedPublicProducts;

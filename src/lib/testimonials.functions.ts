@@ -62,7 +62,15 @@ export const DEFAULT_APPROVED_TESTIMONIALS = [
   },
 ];
 
+let cachedApprovedTestimonials: any[] | null = null;
+let cachedApprovedTestimonialsTime = 0;
+const TESTIMONIALS_CACHE_TTL_MS = 5 * 60 * 1000;
+
 export const listApprovedTestimonials = createServerFn({ method: "GET" }).handler(async () => {
+  const now = Date.now();
+  if (cachedApprovedTestimonials && now - cachedApprovedTestimonialsTime < TESTIMONIALS_CACHE_TTL_MS) {
+    return cachedApprovedTestimonials;
+  }
   try {
     const { data, error } = await supabase
       .from("testimonials")
@@ -75,11 +83,16 @@ export const listApprovedTestimonials = createServerFn({ method: "GET" }).handle
       // Prioritize live approved testimonials, append defaults so the carousel is always full
       const existingIds = new Set(data.map((d: any) => d.id));
       const complement = DEFAULT_APPROVED_TESTIMONIALS.filter((t) => !existingIds.has(t.id));
-      return [...data, ...complement];
+      const combined = [...data, ...complement];
+      cachedApprovedTestimonials = combined;
+      cachedApprovedTestimonialsTime = Date.now();
+      return combined;
     }
   } catch (err) {
     console.warn("Could not fetch testimonials from Supabase, using defaults:", err);
   }
+  cachedApprovedTestimonials = DEFAULT_APPROVED_TESTIMONIALS;
+  cachedApprovedTestimonialsTime = Date.now();
   return DEFAULT_APPROVED_TESTIMONIALS;
 });
 
@@ -126,6 +139,8 @@ export const setTestimonialApproved = createServerFn({ method: "POST" })
     const { error } = await context.supabase
       .from("testimonials").update({ is_approved: data.is_approved }).eq("id", data.id);
     if (error) throw new Error(error.message);
+    cachedApprovedTestimonials = null;
+    cachedApprovedTestimonialsTime = 0;
     return { ok: true };
   });
 
@@ -136,5 +151,7 @@ export const deleteTestimonial = createServerFn({ method: "POST" })
     await assertAdmin(context.supabase, context.userId);
     const { error } = await context.supabase.from("testimonials").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
+    cachedApprovedTestimonials = null;
+    cachedApprovedTestimonialsTime = 0;
     return { ok: true };
   });

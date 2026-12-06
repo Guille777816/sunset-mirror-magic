@@ -62,7 +62,36 @@ export type PublicSettings = {
   updated_at: string;
 } | null;
 
+let cachedPublicSettings: PublicSettings | undefined;
+let cachedPublicSettingsTime = 0;
+const SETTINGS_CACHE_TTL_MS = 5 * 60 * 1000;
+
+function stripInlineBase64ForPublic(settings: PublicSettings): PublicSettings {
+  if (!settings || typeof settings !== "object") return settings;
+  const next: Record<string, any> = { ...settings };
+  if (typeof next.logo_url === "string" && next.logo_url.startsWith("data:") && next.logo_url.length > 8000) {
+    next.logo_url = "";
+  }
+  if (typeof next.hero_image_url === "string" && next.hero_image_url.startsWith("data:") && next.hero_image_url.length > 8000) {
+    next.hero_image_url = "";
+  }
+  if (next.category_images && typeof next.category_images === "object") {
+    const lightImages: Record<string, any> = {};
+    for (const [k, v] of Object.entries(next.category_images)) {
+      // Evitamos inyectar 600+ KB de logos base64 en SSR (ya existen como archivos estáticos en /images/brands/ y /images/sucursal-mitre.jpg)
+      if (typeof v === "string" && v.startsWith("data:")) continue;
+      lightImages[k] = v;
+    }
+    next.category_images = lightImages;
+  }
+  return next as PublicSettings;
+}
+
 export const getSettings = createServerFn({ method: "GET" }).handler(async () => {
+  const now = Date.now();
+  if (cachedPublicSettings !== undefined && now - cachedPublicSettingsTime < SETTINGS_CACHE_TTL_MS) {
+    return cachedPublicSettings;
+  }
   // "site_settings_public" is a DB view (not in the auto-generated types yet),
   // so we cast the client here to keep the rest of the app's typing intact.
   const { data, error } = await (supabase as any)
@@ -71,7 +100,10 @@ export const getSettings = createServerFn({ method: "GET" }).handler(async () =>
     .eq("id", "main")
     .maybeSingle();
   if (error) throw new Error(error.message);
-  return sanitizePublicSettings(data as PublicSettings);
+  const cleaned = stripInlineBase64ForPublic(sanitizePublicSettings(data as PublicSettings));
+  cachedPublicSettings = cleaned;
+  cachedPublicSettingsTime = Date.now();
+  return cleaned;
 });
 
 // Admin: incluye datos bancarios para edición en el panel.
@@ -197,5 +229,7 @@ export const updateSettings = createServerFn({ method: "POST" })
       .update({ ...payload, updated_at: new Date().toISOString() })
       .eq("id", "main");
     if (error) throw new Error(error.message);
+    cachedPublicSettings = undefined;
+    cachedPublicSettingsTime = 0;
     return { ok: true };
   });

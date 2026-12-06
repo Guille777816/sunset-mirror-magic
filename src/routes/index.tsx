@@ -12,7 +12,8 @@ import tireTruck from "@/assets/tire-truck.jpg";
 import tireAgro from "@/assets/tire-agro.jpg";
 import tireMoto from "@/assets/tire-moto.jpg";
 import { supabase } from "@/integrations/supabase/client";
-import { listPublicProducts } from "@/lib/products.functions";
+import { listHomeProducts } from "@/lib/products.functions";
+import { fetchFullPublicProductsDirect } from "@/lib/products.catalog";
 import { getSettings, parseBranches } from "@/lib/settings.functions";
 import { listPublicBanners } from "@/lib/banners.functions";
 import { listApprovedTestimonials, submitTestimonial } from "@/lib/testimonials.functions";
@@ -116,13 +117,13 @@ export const Route = createFileRoute("/")({
       ],
     };
   },
-  // Carga los datos en el servidor: la portada llega al navegador con los
-  // productos ya renderizados, sin la espera de 3-5 s del fetch en el cliente.
+  // Carga liviana en el servidor (~130 productos destacados/carruseles) para evitar Error 1102
+  // en Cloudflare Workers y mantener un HTML ultra rápido. El catálogo completo de 10.000+
+  // cubiertas se carga en el navegador directamente desde Supabase tras hidratar.
   loader: async () => {
-    // Si el backend no responde, la portada igual se muestra y el navegador reintenta.
     const [products, settings, banners, testimonials] = await Promise.all([
-      listPublicProducts().catch((err) => {
-        console.error("Error loading products in loader:", err);
+      listHomeProducts().catch((err) => {
+        console.error("Error loading home products in loader:", err);
         return [];
       }),
       getSettings().catch(() => null),
@@ -502,20 +503,32 @@ function Index() {
   }, []);
 
   const initial = Route.useLoaderData();
-  const fetchProducts = useServerFn(listPublicProducts);
   const fetchSettings = useServerFn(getSettings);
   const fetchBanners = useServerFn(listPublicBanners);
-  const { data: rawProducts = [], isLoading: productsLoading } = useQuery({
-    queryKey: ["public-products"],
-    queryFn: () => fetchProducts().catch(() => []),
-    initialData: (initial?.products && Array.isArray(initial.products) && initial.products.length > 0)
-      ? (initial.products as any)
-      : undefined,
-    staleTime: 60_000,
+  const initialHomeProducts = useMemo(
+    () => (Array.isArray(initial?.products) ? (initial.products as any[]) : []),
+    [initial?.products]
+  );
+  const {
+    data: fullProducts,
+    isLoading: fullCatalogLoading,
+    isFetching: fullCatalogFetching,
+  } = useQuery({
+    queryKey: ["public-products-full"],
+    queryFn: () => fetchFullPublicProductsDirect().catch(() => []),
+    enabled: typeof window !== "undefined",
+    staleTime: 5 * 60_000,
+    gcTime: 15 * 60_000,
     retry: 2,
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 3000),
   });
-  const products = useMemo(() => (Array.isArray(rawProducts) ? rawProducts : []), [rawProducts]);
+  const hasFullCatalog = Array.isArray(fullProducts) && fullProducts.length > 0;
+  const products = useMemo(
+    () => (hasFullCatalog ? fullProducts : initialHomeProducts),
+    [hasFullCatalog, fullProducts, initialHomeProducts]
+  );
+  const productsLoading = !hasFullCatalog && initialHomeProducts.length === 0 && (fullCatalogLoading || fullCatalogFetching);
+  const isCatalogHydrating = !hasFullCatalog && (fullCatalogLoading || fullCatalogFetching);
   const { data: settings } = useQuery({
     queryKey: ["settings"],
     queryFn: () => fetchSettings().catch(() => null),
@@ -877,6 +890,7 @@ function Index() {
       {isCatalogOpen && (
         <SunsetStoreView
           products={products as any[]}
+          isLoadingFullCatalog={isCatalogHydrating}
           selectedCategory={activeCategory}
           onSelectCategory={(cat) => {
             setActiveCategory(cat);
@@ -1471,7 +1485,7 @@ function AutoCarousel({
   direction?: "left" | "right";
   onSeeAll?: () => void;
 }) {
-  const displayItems = useMemo(() => items.slice(0, 18), [items]);
+  const displayItems = useMemo(() => items.slice(0, 14), [items]);
   // Duplicamos solo 10 items para conseguir el efecto de scroll infinito fluido y súper liviano
   const loop = [...displayItems, ...displayItems];
   const animClass = direction === "left" ? "animate-marquee-left" : "animate-marquee-right";

@@ -3,7 +3,15 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/lib/supabase-auth-middleware";
 import { supabase } from "@/integrations/supabase/client";
 
+let cachedPublicBanners: any[] | null = null;
+let cachedPublicBannersTime = 0;
+const BANNERS_CACHE_TTL_MS = 5 * 60 * 1000;
+
 export const listPublicBanners = createServerFn({ method: "GET" }).handler(async () => {
+  const now = Date.now();
+  if (cachedPublicBanners && now - cachedPublicBannersTime < BANNERS_CACHE_TTL_MS) {
+    return cachedPublicBanners;
+  }
   const { data, error } = await supabase
     .from("banners")
     .select("id, title, subtitle, image_url, link_url, sort_order")
@@ -11,7 +19,10 @@ export const listPublicBanners = createServerFn({ method: "GET" }).handler(async
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
-  return data ?? [];
+  const rows = data ?? [];
+  cachedPublicBanners = rows;
+  cachedPublicBannersTime = Date.now();
+  return rows;
 });
 
 async function assertAdmin(supabase: any, userId: string) {
@@ -56,6 +67,8 @@ export const upsertBanner = createServerFn({ method: "POST" })
     if (id) {
       const { error } = await context.supabase.from("banners").update(rest).eq("id", id);
       if (error) throw new Error(error.message);
+      cachedPublicBanners = null;
+      cachedPublicBannersTime = 0;
       return { id };
     }
     const { data: created, error } = await context.supabase
@@ -64,6 +77,8 @@ export const upsertBanner = createServerFn({ method: "POST" })
       .select("id")
       .single();
     if (error) throw new Error(error.message);
+    cachedPublicBanners = null;
+    cachedPublicBannersTime = 0;
     return created;
   });
 
@@ -74,5 +89,7 @@ export const deleteBanner = createServerFn({ method: "POST" })
     await assertAdmin(context.supabase, context.userId);
     const { error } = await context.supabase.from("banners").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
+    cachedPublicBanners = null;
+    cachedPublicBannersTime = 0;
     return { ok: true };
   });

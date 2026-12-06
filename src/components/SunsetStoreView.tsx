@@ -26,6 +26,7 @@ interface Product {
 
 interface SunsetStoreViewProps {
   products: Product[];
+  isLoadingFullCatalog?: boolean;
   selectedCategory: string | null;
   onSelectCategory: (cat: string | null) => void;
   selectedMeasure?: { width?: string; aspect?: string; rim?: string } | null;
@@ -106,6 +107,7 @@ function getProductCategories(p: any): string[] {
 
 export function SunsetStoreView({
   products,
+  isLoadingFullCatalog = false,
   selectedCategory,
   onSelectCategory,
   selectedMeasure,
@@ -706,7 +708,17 @@ export function SunsetStoreView({
             </div>
 
             {/* Listado de tarjetas de catálogo */}
-            {filteredProducts.length === 0 ? (
+            {filteredProducts.length === 0 && isLoadingFullCatalog ? (
+              <div className="rounded-2xl border border-neutral-200 bg-white p-12 text-center shadow-sm space-y-3">
+                <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-neutral-200 border-t-[#E3151A]" />
+                <h3 className="text-lg font-bold text-neutral-900">
+                  Buscando en el catálogo completo...
+                </h3>
+                <p className="text-sm text-neutral-500 max-w-md mx-auto">
+                  Estamos cargando más de 10.000 neumáticos disponibles para mostrarte todas las opciones.
+                </p>
+              </div>
+            ) : filteredProducts.length === 0 ? (
               <div className="rounded-2xl border border-neutral-200 bg-white p-12 text-center shadow-sm space-y-4">
                 <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-neutral-100 text-neutral-400">
                   <Search className="h-6 w-6" />
