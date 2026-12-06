@@ -28,7 +28,7 @@ csr.setSubject([
   { name: "countryName", value: "AR" },
   { name: "organizationName", value: orgName },
   { name: "commonName", value: "leradialweb" },
-  { name: "serialNumber", value: `CUIT ${rawCuit}` },
+  { type: "2.5.4.5", name: "serialNumber", value: `CUIT ${rawCuit}` },
 ]);
 csr.sign(keys.privateKey, forge.md.sha256.create());
 

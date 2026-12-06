@@ -87,9 +87,9 @@ export function openPrintableInvoice(
       : Number((finalTotal / 1.21).toFixed(2));
   const includedIvaB = invoiceLetter === "B" ? Number((finalTotal - netArs).toFixed(2)) : 0;
 
-  const issuerName = issuer?.business_name || "LE RADIAL";
+  const issuerName = issuer?.business_name || "LE RADIAL NEUMATICOS (SOSA GUILLERMO JESUS)";
   const issuerCuit = formatCuit(arca?.cuit_emisor || issuer?.cuit || "20-32103312-2");
-  const issuerAddress = issuer?.address || "Parque Industrial Ezeiza / Bartolomé Mitre 480, Buenos Aires";
+  const issuerAddress = issuer?.address || "LOPEZ 1396, CP 2600, Venado Tuerto, Santa Fe";
   const issuerPhone = issuer?.phone || "+54 9 11 2395-1455";
   const issuerEmail = issuer?.email || "ventas@leradial.com.ar";
 
