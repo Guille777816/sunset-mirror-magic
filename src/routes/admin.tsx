@@ -628,6 +628,16 @@ function AdminPage() {
             qc.invalidateQueries({ queryKey: ["public-products"] });
           }}
         />
+        <ChacomerSyncBanner
+          enabled={ready && isAdmin}
+          endpoint="/data/autocentro-sync.json"
+          storageKey="lr_autocentro_sync_applied_version_v1"
+          title="Catálogo Auto Centro PY"
+          onComplete={() => {
+            qc.invalidateQueries({ queryKey: ["admin-products"] });
+            qc.invalidateQueries({ queryKey: ["public-products"] });
+          }}
+        />
 
         {/* ── TAB: PRODUCTOS ── */}
         {tab === "productos" && (
