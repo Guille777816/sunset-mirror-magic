@@ -30,6 +30,7 @@ import { AllSizesBrowser } from "@/components/AllSizesBrowser";
 import { BrandLogo } from "@/components/BrandLogo";
 import { InteractiveTireSearch } from "@/components/InteractiveTireSearch";
 import { DocLeRadialSearchLoader } from "@/components/DocLeRadialSearchLoader";
+import { getBrandPromoDiscount, getBrandReferencePrice } from "@/lib/brand-promos";
 
 const HEADER_LOGO_URL = "/images/logo-leradial.png";
 const CIRCLE_LOGO_URL = "/images/logo-leradial.png";
@@ -1230,6 +1231,9 @@ function Index() {
 function ProductCard({ p, eager = false }: { p: any; eager?: boolean }) {
   const cart = useCart();
   const { format } = useCurrency();
+  const priceArs = Number(p.price_ars) || 0;
+  const promoDiscount = priceArs > 0 ? getBrandPromoDiscount(p.brand) : null;
+  const promoRefPrice = promoDiscount ? getBrandReferencePrice(priceArs, promoDiscount) : null;
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl bg-card shadow-[var(--shadow-product)] transition hover:-translate-y-1">
       <Link to="/producto/$slug" params={{ slug: p.slug }} aria-label={`Ver ${p.brand} ${p.model}${p.size ? ` ${p.size}` : ""}`} className="relative block aspect-square overflow-hidden bg-muted">
@@ -1238,10 +1242,19 @@ function ProductCard({ p, eager = false }: { p: any; eager?: boolean }) {
             Oferta
           </span>
         )}
-        {p.free_shipping && (
-          <span className="absolute right-3 top-3 z-10 flex items-center gap-1 rounded-full bg-green-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md">
-            <Truck className="h-3 w-3" /> Envío gratis
-          </span>
+        {(promoDiscount || p.free_shipping) && (
+          <div className="absolute right-3 top-3 z-10 flex flex-col items-end gap-1">
+            {promoDiscount && (
+              <span className="rounded-lg bg-[#E3151A] px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-white shadow-md border border-white/25">
+                {promoDiscount}% OFF
+              </span>
+            )}
+            {p.free_shipping && (
+              <span className="flex items-center gap-1 rounded-full bg-green-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md">
+                <Truck className="h-3 w-3" /> Envío gratis
+              </span>
+            )}
+          </div>
         )}
         {Number(p.price_ars) > 0 && (
           <div className="absolute bottom-2.5 left-2.5 z-10 rounded-lg bg-[#009EE3] backdrop-blur-md px-2 py-1 text-white shadow-md border border-white/20">
@@ -1284,6 +1297,14 @@ function ProductCard({ p, eager = false }: { p: any; eager?: boolean }) {
           <p className="mt-1 text-xs text-muted-foreground">{cleanTireSize(p.size)}</p>
         </Link>
         <div className="mt-auto pt-4">
+          {promoDiscount && promoRefPrice && (
+            <div className="flex items-center justify-between text-[11px] text-neutral-400 mb-0.5">
+              <span className="rounded bg-[#E3151A] px-1.5 py-0.5 text-[9px] font-black uppercase text-white">
+                {promoDiscount}% OFF
+              </span>
+              <span className="line-through font-semibold">{format(promoRefPrice)}</span>
+            </div>
+          )}
           <div className="flex items-baseline justify-between text-xs text-muted-foreground">
             <span>Lista / Tarjetas</span>
             <span className="line-through">{format(Number(p.price_ars))}</span>

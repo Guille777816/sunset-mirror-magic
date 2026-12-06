@@ -9,6 +9,7 @@ import { BrandLogo } from "./BrandLogo";
 import { cleanTireSize } from "@/lib/utils";
 import { resolveVehicleBackdrop } from "@/lib/product-enrichment";
 import { openPrintableCatalogSheet } from "@/lib/catalog-sheet";
+import { getBrandPromoDiscount, getBrandReferencePrice } from "@/lib/brand-promos";
 
 interface Product {
   id: string;
@@ -67,6 +68,8 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
 
   // Secondary price conversions for multi-currency preview
   const priceArs = Number(p.price_ars) || 0;
+  const promoDiscount = priceArs > 0 ? getBrandPromoDiscount(p.brand) : null;
+  const promoRefPrice = promoDiscount ? getBrandReferencePrice(priceArs, promoDiscount) : null;
   const priceUsd = Math.round(priceArs / (rates.rate_usd || 1450));
   const priceBrl = Math.round(priceArs / (rates.rate_brl || 279));
 
@@ -104,6 +107,11 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
         >
           {/* Cara frontal: Neumático */}
           <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-neutral-50/80 p-3 [backface-visibility:hidden] border border-neutral-200/70 shadow-sm">
+            {promoDiscount && (
+              <span className="absolute right-2 top-2 z-20 rounded-lg bg-[#E3151A] px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-white shadow-md border border-white/25">
+                {promoDiscount}% OFF
+              </span>
+            )}
             {priceArs > 0 && (
               <div className="absolute bottom-2 left-2 z-10 rounded-md bg-black/80 backdrop-blur-xs px-2 py-0.5 text-white shadow-sm border border-white/20">
                 <span className="text-[8px] font-black uppercase text-emerald-400 block leading-none">15% OFF Transf.</span>
@@ -195,6 +203,16 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
           </div>
           {priceArs > 0 && (
             <div className="mt-1 flex flex-col items-center md:items-end">
+              {promoDiscount && promoRefPrice && (
+                <div className="flex items-center gap-1.5 mb-0.5">
+                  <span className="text-xs font-semibold text-neutral-400 line-through">
+                    {format(promoRefPrice)}
+                  </span>
+                  <span className="rounded bg-[#E3151A] px-1.5 py-0.5 text-[10px] font-black uppercase text-white">
+                    {promoDiscount}% OFF
+                  </span>
+                </div>
+              )}
               <span className="text-xs font-semibold text-neutral-500">
                 Lista: {format(priceArs)}
               </span>

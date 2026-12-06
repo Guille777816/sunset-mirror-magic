@@ -8,6 +8,7 @@ import { useCart } from "@/lib/cart";
 import { BrandLogo } from "./BrandLogo";
 import { cleanTireSize } from "@/lib/utils";
 import { resolveVehicleBackdrop } from "@/lib/product-enrichment";
+import { getBrandPromoDiscount, getBrandReferencePrice } from "@/lib/brand-promos";
 
 interface Product {
   id: string;
@@ -99,6 +100,9 @@ export function FeaturedWhiteSection({ products }: FeaturedWhiteSectionProps) {
     const autoBackdrop = resolveVehicleBackdrop(p);
     const vehicleBg = customVehicleBg || autoBackdrop.image;
     const vehicleLabel = customVehicleLabel || autoBackdrop.label;
+    const priceArs = Number(p.price_ars) || 0;
+    const promoDiscount = priceArs > 0 ? getBrandPromoDiscount(p.brand) : null;
+    const promoRefPrice = promoDiscount ? getBrandReferencePrice(priceArs, promoDiscount) : null;
 
     return (
       <div
@@ -144,6 +148,11 @@ export function FeaturedWhiteSection({ products }: FeaturedWhiteSectionProps) {
           params={{ slug: p.slug }}
           className="relative z-10 my-4 block aspect-square w-full select-none"
         >
+          {promoDiscount && (
+            <span className="absolute right-2 top-2 z-20 rounded-lg bg-[#E3151A] px-2.5 py-1 text-xs font-black uppercase tracking-wider text-white shadow-md border border-white/25">
+              {promoDiscount}% OFF
+            </span>
+          )}
           {Number(p.price_ars) > 0 && (
             <div className="absolute bottom-2 left-2 z-20 rounded-lg bg-black/85 backdrop-blur-md px-2.5 py-1 text-white shadow-md border border-white/10">
               <span className="text-[9px] font-black uppercase tracking-wider text-emerald-400 block leading-tight">
@@ -192,6 +201,14 @@ export function FeaturedWhiteSection({ products }: FeaturedWhiteSectionProps) {
                 {format(Math.round(Number(p.price_ars) * 0.85))}
               </p>
               <p className="mt-0.5 text-xs font-medium text-neutral-500 transition-colors group-hover:text-neutral-300">
+                {promoDiscount && promoRefPrice && (
+                  <>
+                    <span className="line-through opacity-75 mr-1.5">{format(promoRefPrice)}</span>
+                    <span className="inline-block rounded bg-[#E3151A] px-1.5 py-0.5 text-[10px] font-black text-white mr-1.5">
+                      {promoDiscount}% OFF
+                    </span>
+                  </>
+                )}
                 Lista: {format(Number(p.price_ars))} · 6 cuotas fijas de {format(Math.round(Number(p.price_ars) / 6))}
               </p>
             </div>

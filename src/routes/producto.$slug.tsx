@@ -33,6 +33,7 @@ import {
 import { openPrintableCatalogSheet } from "@/lib/catalog-sheet";
 import { getCachedCatalogByModel, getCachedSiblingImageLookup } from "@/lib/products.functions";
 import { isBlockedAssetUrl, isBlockedProduct } from "@/lib/blocked-brands";
+import { getBrandPromoDiscount, getBrandReferencePrice } from "@/lib/brand-promos";
 
 function cleanSlugCandidate(raw: string): string {
   let s = (raw || "").toLowerCase().trim();
@@ -629,6 +630,9 @@ function ProductDetail() {
   const displayDescription = isWeakOrMissingDescription(p.description)
     ? buildRichTireDescription(p)
     : p.description;
+  const priceArs = Number(p.price_ars) || 0;
+  const promoDiscount = priceArs > 0 ? getBrandPromoDiscount(p.brand) : null;
+  const promoRefPrice = promoDiscount ? getBrandReferencePrice(priceArs, promoDiscount) : null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -642,6 +646,11 @@ function ProductDetail() {
         <div className="grid gap-8 md:grid-cols-2">
           <div className="space-y-3">
             <div className="relative overflow-hidden rounded-2xl bg-muted shadow-[var(--shadow-product)]">
+              {promoDiscount && (
+                <span className="absolute right-4 top-4 z-10 rounded-xl bg-[#E3151A] px-3.5 py-1.5 text-sm font-black uppercase tracking-wider text-white shadow-lg border border-white/25">
+                  {promoDiscount}% OFF
+                </span>
+              )}
               {Number(p.price_ars) > 0 && (
                 <div className="absolute bottom-4 left-4 z-10 rounded-xl bg-black/85 backdrop-blur-md px-3.5 py-2 text-white shadow-lg border border-white/15">
                   <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 block leading-tight">
@@ -762,6 +771,16 @@ function ProductDetail() {
             </p>
             <div className="mt-6 flex flex-wrap items-baseline gap-4">
               <div>
+                {promoDiscount && promoRefPrice && (
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="rounded-md bg-[#E3151A] px-2 py-0.5 text-[11px] font-black uppercase text-white">
+                      {promoDiscount}% OFF
+                    </span>
+                    <span className="text-sm font-bold text-neutral-400 line-through">
+                      $ {promoRefPrice.toLocaleString("es-AR")}
+                    </span>
+                  </div>
+                )}
                 <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">Precio de lista (Tarjetas)</span>
                 <span className="text-2xl font-black text-secondary line-through">
                   $ {Number(p.price_ars).toLocaleString("es-AR")}
