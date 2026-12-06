@@ -438,7 +438,7 @@ function CartDrawer() {
                     CUIT 20-32103312-2 · Parque Industrial Ezeiza · <strong>Factura A y B</strong> · Garantía oficial 5 años · Envío a todo el país.
                   </p>
                   <p className="text-[10px] text-emerald-800/80">
-                    6 cuotas sin interés con Visa, Mastercard y tarjetas bancarias (Amex no aplica sin interés). ¿Querés pagar con 2 tarjetas o seña? Coordinamos por WhatsApp.
+                    6 cuotas sin interés con Visa, Mastercard y tarjetas bancarias (American Express no aplica sin interés). ¿Querés pagar con 2 tarjetas o seña? Coordinamos por WhatsApp.
                   </p>
                 </div>
               )}
