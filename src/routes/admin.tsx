@@ -618,6 +618,16 @@ function AdminPage() {
             qc.invalidateQueries({ queryKey: ["public-products"] });
           }}
         />
+        <ChacomerSyncBanner
+          enabled={ready && isAdmin}
+          endpoint="/data/protyres-neupar-sync.json"
+          storageKey="lr_protyres_neupar_sync_applied_version_v1"
+          title="Combo Protyres (4+ u.) + Neupar PY"
+          onComplete={() => {
+            qc.invalidateQueries({ queryKey: ["admin-products"] });
+            qc.invalidateQueries({ queryKey: ["public-products"] });
+          }}
+        />
 
         {/* ── TAB: PRODUCTOS ── */}
         {tab === "productos" && (
