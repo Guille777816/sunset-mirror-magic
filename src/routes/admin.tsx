@@ -588,6 +588,16 @@ function AdminPage() {
             qc.invalidateQueries({ queryKey: ["public-products"] });
           }}
         />
+        <ChacomerSyncBanner
+          enabled={ready && isAdmin}
+          endpoint="/data/paraguay-sync.json"
+          storageKey="lr_paraguay_sync_applied_version_v1"
+          title="Ofertas CarShop + Catálogo Nissei PY"
+          onComplete={() => {
+            qc.invalidateQueries({ queryKey: ["admin-products"] });
+            qc.invalidateQueries({ queryKey: ["public-products"] });
+          }}
+        />
 
         {/* ── TAB: PRODUCTOS ── */}
         {tab === "productos" && (

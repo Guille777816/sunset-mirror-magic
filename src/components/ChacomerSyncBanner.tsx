@@ -64,9 +64,15 @@ function fmtArs(n: number) {
 export function ChacomerSyncBanner({
   enabled,
   onComplete,
+  endpoint = "/data/chacomer-sync.json",
+  storageKey = STORAGE_KEY,
+  title = "Catálogo Chacomer PY",
 }: {
   enabled: boolean;
   onComplete: () => void;
+  endpoint?: string;
+  storageKey?: string;
+  title?: string;
 }) {
   const clearCacheFn = useServerFn(clearPublicCatalogCache);
   const [payload, setPayload] = useState<ChacomerPayload | null>(null);
@@ -157,7 +163,7 @@ export function ChacomerSyncBanner({
 
       if (errorCount < Math.max(25, totalOps * 0.1)) {
         try {
-          window.localStorage.setItem(STORAGE_KEY, data.version);
+          window.localStorage.setItem(storageKey, data.version);
         } catch {}
       }
 
@@ -179,7 +185,7 @@ export function ChacomerSyncBanner({
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-    fetch("/data/chacomer-sync.json", { cache: "no-store" })
+    fetch(endpoint, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: ChacomerPayload | null) => {
         if (cancelled || !data || !data.version) return;
@@ -187,7 +193,7 @@ export function ChacomerSyncBanner({
         setPayload(data);
         const alreadyApplied = (() => {
           try {
-            return window.localStorage.getItem(STORAGE_KEY) === data.version;
+            return window.localStorage.getItem(storageKey) === data.version;
           } catch {
             return false;
           }
@@ -201,7 +207,7 @@ export function ChacomerSyncBanner({
     return () => {
       cancelled = true;
     };
-  }, [enabled]);
+  }, [enabled, endpoint, storageKey]);
 
   if (!payload && !running && !result && !errorMsg) return null;
 
@@ -214,7 +220,7 @@ export function ChacomerSyncBanner({
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 text-sm font-bold text-secondary">
               <RefreshCw className="h-4 w-4 animate-spin text-blue-600" />
-              <span>Catálogo Chacomer PY — {phase}</span>
+              <span>{title} — {phase}</span>
             </div>
             <span className="text-xs font-bold tabular-nums text-blue-700">
               {progress.current.toLocaleString("es-AR")} / {progress.total.toLocaleString("es-AR")} ({pct}%)
@@ -257,7 +263,7 @@ export function ChacomerSyncBanner({
               <CheckCircle2 className="h-5 w-5 text-blue-600 shrink-0" />
               <div>
                 <p className="text-sm font-bold text-secondary">
-                  ¡Catálogo Chacomer sincronizado! ({result.version})
+                  ¡{title} sincronizado! ({result.version})
                 </p>
                 <p className="text-xs text-muted-foreground">
                   <b>{result.inserted.toLocaleString("es-AR")}</b> cubiertas nuevas con foto y descripción ·{" "}
@@ -329,7 +335,7 @@ export function ChacomerSyncBanner({
       {!running && !result && !errorMsg && payload && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs text-muted-foreground">
-            <span className="font-bold text-secondary">Sync Chacomer ({payload.version}):</span>{" "}
+            <span className="font-bold text-secondary">{title} ({payload.version}):</span>{" "}
             {payload.summary.inserts_count.toLocaleString("es-AR")} nuevas +{" "}
             {payload.summary.updates_count.toLocaleString("es-AR")} bajadas ya sincronizadas.
           </div>
@@ -338,7 +344,7 @@ export function ChacomerSyncBanner({
             onClick={() => runSync(payload)}
             className="flex items-center gap-1.5 rounded-full border border-blue-600/40 bg-blue-50 hover:bg-blue-100 px-3.5 py-1.5 text-xs font-bold text-blue-800 cursor-pointer"
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Volver a aplicar Chacomer
+            <RefreshCw className="h-3.5 w-3.5" /> Volver a aplicar
           </button>
         </div>
       )}
