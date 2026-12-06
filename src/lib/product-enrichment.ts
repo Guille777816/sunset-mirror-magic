@@ -189,7 +189,16 @@ export function resolveVehicleBackdrop(p: ProductEnrichmentInput): VehicleBackdr
 export function isWeakOrMissingDescription(desc?: string | null): boolean {
   if (!desc) return true;
   const trimmed = desc.trim();
-  if (trimmed.length < 35) return true;
+  if (trimmed.length < 60) return true;
+  if (/#html-body|data-pb-style|\{justify-content:|border-style:\s*none/i.test(trimmed)) {
+    return true;
+  }
+  if (
+    trimmed.length < 155 &&
+    /stock inmediato en buenos aires para retiro|primera calidad con garant[ií]a\. env[ií]os en el d[ií]a/i.test(trimmed)
+  ) {
+    return true;
+  }
   if (
     /las especificaciones del producto son dadas por el fabricante/i.test(trimmed) &&
     !/DESCRIPCIÓN/i.test(trimmed) &&
