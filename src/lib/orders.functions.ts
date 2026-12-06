@@ -151,7 +151,7 @@ export const createOrder = createServerFn({ method: "POST" })
         bank_cbu: settings?.bank_cbu || "",
         bank_alias: "LERADIAL", // Alias oficial confirmado por Guillermo
         bank_extra: settings?.bank_extra || "",
-        whatsapp: settings?.whatsapp || "5491178292980",
+        whatsapp: settings?.whatsapp || "5491123951455",
       },
     };
   });

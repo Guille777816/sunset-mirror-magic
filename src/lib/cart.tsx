@@ -37,7 +37,7 @@ const KEY = "leradial.cart.v1";
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<"transfer" | "card">("card");
+  const [paymentMethod, setPaymentMethod] = useState<"transfer" | "card">("transfer");
 
   useEffect(() => {
     try { const raw = localStorage.getItem(KEY); if (raw) setItems(JSON.parse(raw)); } catch {}
@@ -96,6 +96,14 @@ function CartDrawer() {
   const isTransfer = paymentMethod === "transfer";
   const discountAmount = isTransfer ? Math.round(total * 0.15) : 0;
   const finalTotal = Math.max(0, total - discountAmount);
+  const transferTotal = Math.max(0, total - Math.round(total * 0.15));
+
+  const cartWaSummary = items
+    .map((it) => `• ${it.qty}x ${it.brand} ${it.model} ${it.size} (${format(it.price_ars)} c/u)`)
+    .join("\n");
+  const cartWaHref = `https://wa.me/5491123951455?text=${encodeURIComponent(
+    `¡Hola Le Radial! Tengo en mi carrito:\n${cartWaSummary}\n\nTotal 6 cuotas sin interés: ${format(total)}\nTotal Transferencia (-15%): ${format(transferTotal)}\n\nQuiero confirmar stock, envío / Factura A o coordinar el pago (incl. 2 tarjetas o seña).`
+  )}`;
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [orderId, setOrderId] = useState<string | null>(null);
@@ -346,11 +354,19 @@ function CartDrawer() {
                 </div>
               )}
 
-              {/* Nota de garantía compacta */}
+              {/* Bloque de confianza empresarial */}
               {items.length > 0 && (
-                <div className="flex items-center justify-center gap-2 text-[11px] text-muted-foreground pt-1 pb-2">
-                  <Lock className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>Pago 100% seguro · Garantía oficial 5 años</span>
+                <div className="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-3 text-[11px] text-emerald-950 space-y-1">
+                  <div className="flex items-center gap-1.5 font-black uppercase tracking-wider text-emerald-800">
+                    <Lock className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    <span>Compra directa segura · Le Radial SRL</span>
+                  </div>
+                  <p className="text-[10.5px] text-emerald-900/90 leading-snug">
+                    CUIT 20-32103312-2 · Parque Industrial Ezeiza · <strong>Factura A y B</strong> · Garantía oficial 5 años · Envío a todo el país.
+                  </p>
+                  <p className="text-[10px] text-emerald-800/80">
+                    6 cuotas sin interés con Visa, Mastercard y tarjetas bancarias (Amex no aplica sin interés). ¿Querés pagar con 2 tarjetas o seña? Coordinamos por WhatsApp.
+                  </p>
                 </div>
               )}
             </div>
@@ -388,8 +404,18 @@ function CartDrawer() {
                   </button>
                 )}
 
+                <a
+                  href={cartWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-emerald-600/80 bg-emerald-50 py-2.5 px-4 text-xs font-black uppercase tracking-wider text-emerald-800 hover:bg-emerald-100 transition"
+                >
+                  <MessageCircle className="h-4 w-4 text-emerald-600" />
+                  ¿Dudas, 2 tarjetas o Factura A? Cerrar por WhatsApp
+                </a>
+
                 <p className="text-center text-[10px] text-muted-foreground">
-                  {!isTransfer ? "Aceptamos todas las tarjetas de crédito y débito vía Mercado Pago" : "Transferí con 15% OFF directo al Alias oficial LERADIAL"}
+                  {!isTransfer ? "Visa, Mastercard y bancarias en 6 cuotas sin interés vía Mercado Pago" : "Transferí con 15% OFF directo al Alias oficial LERADIAL"}
                 </p>
               </footer>
             )}
@@ -439,6 +465,15 @@ function CartDrawer() {
                     🏦 15% OFF por transferencia bancaria aplicado (-{format(discountAmount)})
                   </p>
                 )}
+                <a
+                  href={cartWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 py-2 px-3 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100 transition"
+                >
+                  <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
+                  ¿Preferís hablar antes de pagar? Escribinos por WhatsApp
+                </a>
               </div>
             </div>
 
@@ -572,7 +607,7 @@ function MercadoPagoBlock({
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const shortRef = orderId.slice(0, 8).toUpperCase();
-  const rawWa = payment?.whatsapp || "5491178292980";
+  const rawWa = payment?.whatsapp || "5491123951455";
   const cleanWa = rawWa.replace(/[^0-9]/g, "");
   const waMsg = encodeURIComponent(
     `¡Hola Le Radial! Acabo de confirmar el Pedido #${shortRef} por un total de $${total.toLocaleString("es-AR")}${isTransfer ? " (con 15% OFF por transferencia)" : ""} en la tienda online y quiero coordinar el pago / enviar el comprobante.`
