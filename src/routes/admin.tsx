@@ -608,6 +608,16 @@ function AdminPage() {
             qc.invalidateQueries({ queryKey: ["public-products"] });
           }}
         />
+        <ChacomerSyncBanner
+          enabled={ready && isAdmin}
+          endpoint="/data/avenida-sync.json"
+          storageKey="lr_avenida_sync_applied_version_v1"
+          title="Catálogo Avenida PY (Dunlop · Falken · Sumitomo)"
+          onComplete={() => {
+            qc.invalidateQueries({ queryKey: ["admin-products"] });
+            qc.invalidateQueries({ queryKey: ["public-products"] });
+          }}
+        />
 
         {/* ── TAB: PRODUCTOS ── */}
         {tab === "productos" && (
