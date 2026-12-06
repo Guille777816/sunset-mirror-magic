@@ -12,7 +12,7 @@ import {
 } from "@/lib/products.functions";
 import { getSettings, getAdminSettings, updateSettings, parseBranches, type Branch } from "@/lib/settings.functions";
 import { listOrders, updateOrderStatus, deleteOrder } from "@/lib/orders.functions";
-import { emitArcaInvoiceForOrder, getArcaStatus } from "@/lib/arca.functions";
+import { emitArcaInvoiceForOrder, getArcaStatus, resendInvoiceEmailForOrder } from "@/lib/arca.functions";
 import { formatArcaDate, formatCbteNumber, parseOrderMetadata } from "@/lib/invoicing";
 import { openPrintableInvoice } from "@/lib/invoice-pdf";
 import { listAllBanners, upsertBanner, deleteBanner } from "@/lib/banners.functions";
@@ -3096,6 +3096,7 @@ function OrdersPanel() {
   const fetchOrders = useServerFn(listOrders);
   const fetchArcaStatus = useServerFn(getArcaStatus);
   const emitArca = useServerFn(emitArcaInvoiceForOrder);
+  const resendEmail = useServerFn(resendInvoiceEmailForOrder);
   const setStatus = useServerFn(updateOrderStatus);
   const delOrder = useServerFn(deleteOrder);
   const { data: orders = [], isLoading } = useQuery({
@@ -3124,13 +3125,19 @@ function OrdersPanel() {
     setArcaFeedback(null);
     setArcaBusyId(order.id);
     try {
-      const res = await emitArca({ data: { orderId: order.id, forceLetter } });
+      const origin = typeof window !== "undefined" ? window.location.origin : "https://leradial.com.ar";
+      const res = await emitArca({ data: { orderId: order.id, forceLetter, siteOrigin: origin } });
       await qc.invalidateQueries({ queryKey: ["admin-orders"] });
       const a = res?.arca;
       if (a?.cae) {
+        const emailNote = res?.emailSent
+          ? " · Email enviado al cliente ✓"
+          : res?.emailReason
+            ? ` · (${res.emailReason})`
+            : "";
         setArcaFeedback({
           type: "ok",
-          msg: `Factura ${a.cbte_letra} N° ${formatCbteNumber(a.pto_vta, a.cbte_nro)} autorizada por ARCA · CAE ${a.cae}`,
+          msg: `Factura ${a.cbte_letra} N° ${formatCbteNumber(a.pto_vta, a.cbte_nro)} autorizada por ARCA · CAE ${a.cae}${emailNote}`,
         });
         openPrintableInvoice(order, undefined, a);
       }
@@ -3139,6 +3146,20 @@ function OrdersPanel() {
         type: "err",
         msg: e?.message || "No se pudo emitir la factura en ARCA.",
       });
+    } finally {
+      setArcaBusyId(null);
+    }
+  }
+
+  async function handleResendEmail(order: any) {
+    setArcaFeedback(null);
+    setArcaBusyId(order.id);
+    try {
+      const origin = typeof window !== "undefined" ? window.location.origin : "https://leradial.com.ar";
+      await resendEmail({ data: { orderId: order.id, siteOrigin: origin } });
+      setArcaFeedback({ type: "ok", msg: `Email con Factura oficial reenviado a ${order.customer_email} ✓` });
+    } catch (e: any) {
+      setArcaFeedback({ type: "err", msg: e?.message || "No se pudo reenviar el email." });
     } finally {
       setArcaBusyId(null);
     }
@@ -3163,7 +3184,8 @@ function OrdersPanel() {
           {arcaStatus?.configured ? (
             <span>
               <strong>ARCA conectado ({arcaStatus.env === "production" ? "Producción" : "Homologación"})</strong> · CUIT {arcaStatus.cuit} · Pto. Vta {String(arcaStatus.ptoVta).padStart(4, "0")} ·{" "}
-              <strong>{arcaStatus.allowTypeA ? "Factura A y B habilitadas" : "Emitiendo Factura B (Factura A en espera)"}</strong>
+              <strong>{arcaStatus.allowTypeA ? "Factura A y B habilitadas" : "Emitiendo Factura B (Factura A en espera)"}</strong> ·{" "}
+              {arcaStatus.emailConfigured ? "Email automático ✓" : "Email automático pendiente (cargar RESEND_API_KEY)"}
             </span>
           ) : (
             <span>
@@ -3355,23 +3377,45 @@ function OrdersPanel() {
                                     </p>
                                     <p><strong>CAE:</strong> <span className="font-mono">{arca.cae}</span> · <strong>Vto:</strong> {formatArcaDate(arca.cae_vto)}</p>
                                     <div className="flex flex-wrap gap-2 pt-1">
-                                      <button
-                                        type="button"
-                                        onClick={() => openPrintableInvoice(o)}
+                                      <a
+                                        href={`/factura/${o.id}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
                                         className="rounded-full bg-neutral-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-neutral-700"
                                       >
-                                        Imprimir / Guardar PDF Oficial
+                                        Ver / PDF Oficial
+                                      </a>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const url = `${window.location.origin}/factura/${o.id}`;
+                                          navigator.clipboard?.writeText(url);
+                                          setArcaFeedback({ type: "ok", msg: `Link de factura copiado: ${url}` });
+                                        }}
+                                        className="rounded-full border border-neutral-300 bg-white px-3 py-1.5 text-xs font-bold text-secondary hover:bg-neutral-50"
+                                      >
+                                        Copiar link
                                       </button>
+                                      {o.customer_email && (
+                                        <button
+                                          type="button"
+                                          disabled={arcaBusyId === o.id}
+                                          onClick={() => handleResendEmail(o)}
+                                          className="rounded-full border border-sky-300 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-900 hover:bg-sky-100 disabled:opacity-50"
+                                        >
+                                          Reenviar Email
+                                        </button>
+                                      )}
                                       {wa && (
                                         <a
                                           href={`https://wa.me/${wa}?text=${encodeURIComponent(
-                                            `¡Hola ${o.customer_name}! Tu Factura ${arca.cbte_letra} N° ${formatCbteNumber(arca.pto_vta, arca.cbte_nro)} (CAE ${arca.cae}) de Le Radial ya fue emitida por $${Number(arca.imp_total).toLocaleString("es-AR")}. ¡Gracias por tu compra!`
+                                            `¡Hola ${o.customer_name}! Tu Factura ${arca.cbte_letra} N° ${formatCbteNumber(arca.pto_vta, arca.cbte_nro)} (CAE ${arca.cae}) de Le Radial ya fue emitida por $${Number(arca.imp_total).toLocaleString("es-AR")}.\n\nPodés verla y descargarla en PDF acá:\nhttps://leradial.com.ar/factura/${o.id}\n\n¡Gracias por tu compra!`
                                           )}`}
                                           target="_blank"
                                           rel="noopener noreferrer"
                                           className="rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
                                         >
-                                          Avisar por WhatsApp
+                                          Enviar por WhatsApp
                                         </a>
                                       )}
                                     </div>
@@ -3391,7 +3435,7 @@ function OrdersPanel() {
                                       onClick={() => handleEmitArca(o, "B")}
                                       className="rounded-full bg-[#009EE3] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0081b8] disabled:opacity-50"
                                     >
-                                      {arcaBusyId === o.id ? "Emitiendo en ARCA..." : "Emitir Factura B (ARCA)"}
+                                      {arcaBusyId === o.id ? "Emitiendo en ARCA..." : "Emitir y Enviar Factura B (ARCA)"}
                                     </button>
                                     {arcaStatus?.allowTypeA && requestedType === "A" && (
                                       <button
@@ -3400,7 +3444,7 @@ function OrdersPanel() {
                                         onClick={() => handleEmitArca(o, "A")}
                                         className="rounded-full bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-50"
                                       >
-                                        {arcaBusyId === o.id ? "Emitiendo..." : "Emitir Factura A (ARCA)"}
+                                        {arcaBusyId === o.id ? "Emitiendo..." : "Emitir y Enviar Factura A (ARCA)"}
                                       </button>
                                     )}
                                   </div>

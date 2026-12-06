@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/lib/supabase-auth-middleware";
 import { attachArcaToNotes, parseOrderMetadata } from "@/lib/invoicing";
 import { emitArcaInvoice, getArcaConfig } from "@/lib/arca.server";
+import { sendInvoiceEmail } from "@/lib/invoice-email.server";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data } = await supabase
@@ -25,12 +26,15 @@ export const getArcaStatus = createServerFn({ method: "GET" })
       cuit: cfg.cuit,
       ptoVta: cfg.ptoVta,
       allowTypeA: cfg.allowTypeA,
+      emailConfigured: Boolean(String(process.env.RESEND_API_KEY || "").trim()),
+      autoEmitMp: String(process.env.ARCA_AUTO_EMIT_MP || "false").toLowerCase() === "true",
     };
   });
 
 const EmitOrderSchema = z.object({
   orderId: z.string().uuid(),
   forceLetter: z.enum(["B", "A"]).optional(),
+  siteOrigin: z.string().optional(),
 });
 
 export const emitArcaInvoiceForOrder = createServerFn({ method: "POST" })
@@ -48,9 +52,18 @@ export const emitArcaInvoiceForOrder = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     if (!order) throw new Error("Pedido no encontrado");
 
+    const base = (data.siteOrigin || "https://leradial.com.ar").replace(/\/+$/, "");
+    const invoiceUrl = `${base}/factura/${order.id}`;
+
     const parsed = parseOrderMetadata(order.notes);
     if (parsed.arca?.cae) {
-      return { alreadyEmitted: true, arca: parsed.arca };
+      return {
+        alreadyEmitted: true,
+        arca: parsed.arca,
+        invoiceUrl,
+        emailSent: false,
+        emailReason: "La factura ya estaba emitida.",
+      };
     }
 
     const requestedLetter = data.forceLetter || parsed.fiscal?.invoice_type || "B";
@@ -59,7 +72,9 @@ export const emitArcaInvoiceForOrder = createServerFn({ method: "POST" })
       forceLetter: data.forceLetter,
       totalArs: Number(order.total_ars) || 0,
       docNumber: parsed.fiscal?.doc_number || parsed.dni || "",
-      ivaCondition: parsed.fiscal?.iva_condition || (requestedLetter === "A" ? "responsable_inscripto" : "consumidor_final"),
+      ivaCondition:
+        parsed.fiscal?.iva_condition ||
+        (requestedLetter === "A" ? "responsable_inscripto" : "consumidor_final"),
     });
 
     const nextNotes = attachArcaToNotes(order.notes, arca);
@@ -72,5 +87,52 @@ export const emitArcaInvoiceForOrder = createServerFn({ method: "POST" })
       console.error("[ARCA] Factura emitida con CAE pero falló update en DB:", updErr.message);
     }
 
-    return { alreadyEmitted: false, arca };
+    const emailRes = await sendInvoiceEmail({
+      orderId: order.id,
+      customerName: parsed.fiscal?.business_name || order.customer_name,
+      customerEmail: order.customer_email,
+      items: Array.isArray(order.items) ? (order.items as any[]) : [],
+      arca,
+      siteOrigin: base,
+    });
+
+    return {
+      alreadyEmitted: false,
+      arca,
+      invoiceUrl,
+      emailSent: emailRes.sent,
+      emailReason: emailRes.reason,
+    };
+  });
+
+export const resendInvoiceEmailForOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ orderId: z.string().uuid(), siteOrigin: z.string().optional() }).parse(i))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { data: order, error } = await context.supabase
+      .from("orders")
+      .select("*")
+      .eq("id", data.orderId)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!order) throw new Error("Pedido no encontrado");
+
+    const parsed = parseOrderMetadata(order.notes);
+    if (!parsed.arca?.cae) {
+      throw new Error("Primero emití la factura en ARCA antes de reenviarla por email.");
+    }
+
+    const res = await sendInvoiceEmail({
+      orderId: order.id,
+      customerName: parsed.fiscal?.business_name || order.customer_name,
+      customerEmail: order.customer_email,
+      items: Array.isArray(order.items) ? (order.items as any[]) : [],
+      arca: parsed.arca,
+      siteOrigin: data.siteOrigin,
+    });
+    if (!res.sent) {
+      throw new Error(res.reason || "No se pudo enviar el email.");
+    }
+    return { ok: true, emailId: res.emailId };
   });

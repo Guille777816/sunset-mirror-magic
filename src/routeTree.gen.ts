@@ -22,6 +22,7 @@ import { Route as PoliticaDevolucionesRouteImport } from './routes/politica-devo
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SuvRouteImport } from './routes/suv'
 import { Route as CategoriaCategoryRouteImport } from './routes/categoria.$category'
+import { Route as FacturaOrderIdRouteImport } from './routes/factura.$orderId'
 import { Route as MedidaMedidaRouteImport } from './routes/medida.$medida'
 import { Route as ProductoSlugRouteImport } from './routes/producto.$slug'
 import { Route as ApiPublicCatalogoRouteImport } from './routes/api/public/catalogo'
@@ -94,6 +95,11 @@ const CategoriaCategoryRoute = CategoriaCategoryRouteImport.update({
   path: '/categoria/$category',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FacturaOrderIdRoute = FacturaOrderIdRouteImport.update({
+  id: '/factura/$orderId',
+  path: '/factura/$orderId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MedidaMedidaRoute = MedidaMedidaRouteImport.update({
   id: '/medida/$medida',
   path: '/medida/$medida',
@@ -140,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/suv': typeof SuvRoute
   '/categoria/$category': typeof CategoriaCategoryRoute
+  '/factura/$orderId': typeof FacturaOrderIdRoute
   '/medida/$medida': typeof MedidaMedidaRoute
   '/producto/$slug': typeof ProductoSlugRoute
   '/api/public/catalogo': typeof ApiPublicCatalogoRoute
@@ -161,6 +168,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/suv': typeof SuvRoute
   '/categoria/$category': typeof CategoriaCategoryRoute
+  '/factura/$orderId': typeof FacturaOrderIdRoute
   '/medida/$medida': typeof MedidaMedidaRoute
   '/producto/$slug': typeof ProductoSlugRoute
   '/api/public/catalogo': typeof ApiPublicCatalogoRoute
@@ -183,6 +191,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/suv': typeof SuvRoute
   '/categoria/$category': typeof CategoriaCategoryRoute
+  '/factura/$orderId': typeof FacturaOrderIdRoute
   '/medida/$medida': typeof MedidaMedidaRoute
   '/producto/$slug': typeof ProductoSlugRoute
   '/api/public/catalogo': typeof ApiPublicCatalogoRoute
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/suv'
     | '/categoria/$category'
+    | '/factura/$orderId'
     | '/medida/$medida'
     | '/producto/$slug'
     | '/api/public/catalogo'
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/suv'
     | '/categoria/$category'
+    | '/factura/$orderId'
     | '/medida/$medida'
     | '/producto/$slug'
     | '/api/public/catalogo'
@@ -248,6 +259,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/suv'
     | '/categoria/$category'
+    | '/factura/$orderId'
     | '/medida/$medida'
     | '/producto/$slug'
     | '/api/public/catalogo'
@@ -270,6 +282,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SuvRoute: typeof SuvRoute
   CategoriaCategoryRoute: typeof CategoriaCategoryRoute
+  FacturaOrderIdRoute: typeof FacturaOrderIdRoute
   MedidaMedidaRoute: typeof MedidaMedidaRoute
   ProductoSlugRoute: typeof ProductoSlugRoute
   ApiPublicCatalogoRoute: typeof ApiPublicCatalogoRoute
@@ -371,6 +384,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CategoriaCategoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/factura/$orderId': {
+      id: '/factura/$orderId'
+      path: '/factura/$orderId'
+      fullPath: '/factura/$orderId'
+      preLoaderRoute: typeof FacturaOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/medida/$medida': {
       id: '/medida/$medida'
       path: '/medida/$medida'
@@ -430,6 +450,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SuvRoute: SuvRoute,
   CategoriaCategoryRoute: CategoriaCategoryRoute,
+  FacturaOrderIdRoute: FacturaOrderIdRoute,
   MedidaMedidaRoute: MedidaMedidaRoute,
   ProductoSlugRoute: ProductoSlugRoute,
   ApiPublicCatalogoRoute: ApiPublicCatalogoRoute,

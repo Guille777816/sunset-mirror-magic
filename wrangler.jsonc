@@ -15,6 +15,7 @@
     "ARCA_ENV": "production",
     "ARCA_CUIT": "20321033122",
     "ARCA_PTO_VTA": "5",
-    "ARCA_ALLOW_TYPE_A": "false"
+    "ARCA_ALLOW_TYPE_A": "false",
+    "ARCA_AUTO_EMIT_MP": "false"
   }
 }

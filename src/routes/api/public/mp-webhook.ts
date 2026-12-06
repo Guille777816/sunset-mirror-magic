@@ -59,15 +59,20 @@ export const Route = createFileRoute("/api/public/mp-webhook")({
         if (mpStatus === "approved") patch.status = "pagado";
         else if (mpStatus === "rejected" || mpStatus === "cancelled") patch.status = "cancelado";
 
-        // Si el pago fue aprobado y ARCA está configurado, emitimos la Factura Electrónica automáticamente
-        if (mpStatus === "approved") {
+        // Modo híbrido seguro: por defecto (ARCA_AUTO_EMIT_MP=false) MP marca el pedido como `pagado`
+        // y el administrador emite el CAE con 1 clic tras verificar stock/medida (evita Notas de Crédito).
+        // Si ARCA_AUTO_EMIT_MP=true, emite CAE y envía el email automáticamente en el instante del pago.
+        const autoEmitMp = String(process.env.ARCA_AUTO_EMIT_MP || "false").toLowerCase() === "true";
+        let emittedForEmail: { order: any; arca: any; businessName?: string } | null = null;
+
+        if (mpStatus === "approved" && autoEmitMp) {
           try {
             const { getArcaConfig, emitArcaInvoice } = await import("@/lib/arca.server");
             const cfg = getArcaConfig();
             if (cfg.configured) {
               const { data: ord } = await supabaseAdmin
                 .from("orders")
-                .select("id, total_ars, notes")
+                .select("id, customer_name, customer_email, items, total_ars, notes")
                 .eq("id", orderId)
                 .maybeSingle();
               if (ord) {
@@ -84,6 +89,7 @@ export const Route = createFileRoute("/api/public/mp-webhook")({
                       (requestedLetter === "A" ? "responsable_inscripto" : "consumidor_final"),
                   });
                   patch.notes = attachArcaToNotes(ord.notes, arca);
+                  emittedForEmail = { order: ord, arca, businessName: parsed.fiscal?.business_name };
                 }
               }
             }
@@ -94,6 +100,21 @@ export const Route = createFileRoute("/api/public/mp-webhook")({
 
         const { error } = await supabaseAdmin.from("orders").update(patch as any).eq("id", orderId);
         if (error) console.error("mp-webhook update error", error.message);
+
+        if (emittedForEmail) {
+          try {
+            const { sendInvoiceEmail } = await import("@/lib/invoice-email.server");
+            await sendInvoiceEmail({
+              orderId: emittedForEmail.order.id,
+              customerName: emittedForEmail.businessName || emittedForEmail.order.customer_name,
+              customerEmail: emittedForEmail.order.customer_email,
+              items: Array.isArray(emittedForEmail.order.items) ? emittedForEmail.order.items : [],
+              arca: emittedForEmail.arca,
+            });
+          } catch (mailErr: any) {
+            console.error("[mp-webhook] Envío email factura falló:", mailErr?.message || mailErr);
+          }
+        }
 
         return new Response("ok", { status: 200 });
       },
