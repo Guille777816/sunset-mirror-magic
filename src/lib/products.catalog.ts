@@ -137,15 +137,19 @@ export async function fetchFullPublicProductsDirect(): Promise<any[]> {
 
   clientCatalogInflight = (async () => {
     try {
-      const normalQuery = supabase
-        .from("products")
-        .select(PUBLIC_PRODUCT_COLS)
-        .eq("is_active", true)
-        .not("brand", "ilike", "%xbri%")
-        .not("brand", "ilike", "%sunset%")
-        .or("image_url.is.null,image_url.not.like.data:*")
-        .order("is_featured", { ascending: false })
-        .order("created_at", { ascending: false });
+      const PAGE_SIZE = 5000;
+      const fetchNormalPage = (from: number) =>
+        supabase
+          .from("products")
+          .select(PUBLIC_PRODUCT_COLS)
+          .eq("is_active", true)
+          .not("brand", "ilike", "%xbri%")
+          .not("brand", "ilike", "%sunset%")
+          .or("image_url.is.null,image_url.not.like.data:*")
+          .order("is_featured", { ascending: false })
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: true })
+          .range(from, from + PAGE_SIZE - 1);
 
       // Para filas cuya imagen en DB es base64 (data:*), omitimos image_url para no bajar 14+ MB;
       // resolveProductListImages asigna automáticamente la foto WebP/HTTP hermana del mismo modelo.
@@ -159,12 +163,32 @@ export async function fetchFullPublicProductsDirect(): Promise<any[]> {
         .order("is_featured", { ascending: false })
         .order("created_at", { ascending: false });
 
-      const [normalRes, inlineRes] = await Promise.all([normalQuery, inlineMetaQuery]);
-      if (normalRes.error) throw new Error(normalRes.error.message);
+      // Pedimos los primeros 3 bloques de 5.000 en paralelo (hasta 15.000 filas) para superar el tope de 10.000 de PostgREST
+      const [p0, p1, p2, inlineRes] = await Promise.all([
+        fetchNormalPage(0),
+        fetchNormalPage(PAGE_SIZE),
+        fetchNormalPage(PAGE_SIZE * 2),
+        inlineMetaQuery,
+      ]);
+      if (p0.error) throw new Error(p0.error.message);
+      if (p1.error) throw new Error(p1.error.message);
+      if (p2.error) throw new Error(p2.error.message);
       if (inlineRes.error) throw new Error(inlineRes.error.message);
 
+      const allNormal: any[] = [...(p0.data ?? []), ...(p1.data ?? []), ...(p2.data ?? [])];
+      let nextFrom = PAGE_SIZE * 3;
+      let lastLen = (p2.data ?? []).length;
+      while (lastLen === PAGE_SIZE && nextFrom < 50000) {
+        const extra = await fetchNormalPage(nextFrom);
+        if (extra.error) break;
+        const rows = extra.data ?? [];
+        allNormal.push(...rows);
+        lastLen = rows.length;
+        nextFrom += PAGE_SIZE;
+      }
+
       const { products } = normalizePublicProductRows([
-        ...(normalRes.data ?? []),
+        ...allNormal,
         ...(inlineRes.data ?? []),
       ]);
 
