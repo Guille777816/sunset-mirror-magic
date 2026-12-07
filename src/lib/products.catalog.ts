@@ -14,6 +14,12 @@ export const PUBLIC_PRODUCT_COLS =
 export const PUBLIC_PRODUCT_COLS_NO_IMG =
   "id,slug,brand,model,size,category,categories,price_ars,stock,vehicle_tag,is_featured,free_shipping,catalog_url";
 
+const ADMIN_PRODUCT_COLS =
+  "id,slug,brand,model,size,category,categories,price_ars,stock,image_url,vehicle_tag,catalog_url,is_active,is_featured,free_shipping,created_at,updated_at";
+
+const ADMIN_PRODUCT_COLS_NO_IMG =
+  "id,slug,brand,model,size,category,categories,price_ars,stock,vehicle_tag,catalog_url,is_active,is_featured,free_shipping,created_at,updated_at";
+
 const MOTO_KEYWORDS = [
   "starcross",
   "scorcher",
@@ -201,4 +207,69 @@ export async function fetchFullPublicProductsDirect(): Promise<any[]> {
   })();
 
   return clientCatalogInflight;
+}
+
+/**
+ * Carga liviana y paginada de TODOS los productos (activos e inactivos) para /admin
+ * directo desde Supabase en el navegador: evita saturar los 128 MB del Cloudflare Worker
+ * con 11.000+ descripciones y 14+ MB de imágenes base64.
+ */
+export async function fetchAdminProductsDirect(): Promise<any[]> {
+  const PAGE_SIZE = 5000;
+  const fetchNormalPage = (from: number) =>
+    supabase
+      .from("products")
+      .select(ADMIN_PRODUCT_COLS)
+      .not("brand", "ilike", "%xbri%")
+      .not("brand", "ilike", "%sunset%")
+      .or("image_url.is.null,image_url.not.like.data:*")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, from + PAGE_SIZE - 1);
+
+  const inlineMetaQuery = supabase
+    .from("products")
+    .select(ADMIN_PRODUCT_COLS_NO_IMG)
+    .not("brand", "ilike", "%xbri%")
+    .not("brand", "ilike", "%sunset%")
+    .like("image_url", "data:*")
+    .order("created_at", { ascending: false });
+
+  const [p0, p1, p2, inlineRes] = await Promise.all([
+    fetchNormalPage(0),
+    fetchNormalPage(PAGE_SIZE),
+    fetchNormalPage(PAGE_SIZE * 2),
+    inlineMetaQuery,
+  ]);
+  if (p0.error) throw new Error(p0.error.message);
+  if (p1.error) throw new Error(p1.error.message);
+  if (p2.error) throw new Error(p2.error.message);
+  if (inlineRes.error) throw new Error(inlineRes.error.message);
+
+  const allNormal: any[] = [...(p0.data ?? []), ...(p1.data ?? []), ...(p2.data ?? [])];
+  let nextFrom = PAGE_SIZE * 3;
+  let lastLen = (p2.data ?? []).length;
+  while (lastLen === PAGE_SIZE && nextFrom < 50000) {
+    const extra = await fetchNormalPage(nextFrom);
+    if (extra.error) break;
+    const rows = extra.data ?? [];
+    allNormal.push(...rows);
+    lastLen = rows.length;
+    nextFrom += PAGE_SIZE;
+  }
+
+  const seen = new Set<string>();
+  const combined: any[] = [];
+  for (const row of [...allNormal, ...(inlineRes.data ?? [])]) {
+    if (!row?.id || seen.has(row.id)) continue;
+    if (isBlockedProduct(row)) continue;
+    seen.add(row.id);
+    combined.push({
+      ...row,
+      image_url: isBlockedAssetUrl(row.image_url) ? null : row.image_url ?? null,
+    });
+  }
+
+  combined.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+  return combined;
 }

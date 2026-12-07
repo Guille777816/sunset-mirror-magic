@@ -212,10 +212,12 @@ export const listAllProducts = createServerFn({ method: "GET" })
 
     const { data, error } = await supabaseAuthed
       .from("products")
-      .select("*")
+      .select("id,slug,brand,model,size,category,categories,price_ars,stock,image_url,vehicle_tag,catalog_url,is_active,is_featured,free_shipping,created_at,updated_at")
       .not("brand", "ilike", "%xbri%")
       .not("brand", "ilike", "%sunset%")
-      .order("created_at", { ascending: false });
+      .or("image_url.is.null,image_url.not.like.data:*")
+      .order("created_at", { ascending: false })
+      .limit(5000);
     if (error) throw new Error(error.message);
     return (data ?? []).filter((row) => !isBlockedProduct(row));
   });

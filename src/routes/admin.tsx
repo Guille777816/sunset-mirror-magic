@@ -10,6 +10,7 @@ import {
   applyCatalogToModel,
   applyModelBatchAssets,
 } from "@/lib/products.functions";
+import { fetchAdminProductsDirect } from "@/lib/products.catalog";
 import { getSettings, getAdminSettings, updateSettings, parseBranches, type Branch } from "@/lib/settings.functions";
 import { listOrders, updateOrderStatus, deleteOrder } from "@/lib/orders.functions";
 import { emitArcaInvoiceForOrder, getArcaStatus, resendInvoiceEmailForOrder } from "@/lib/arca.functions";
@@ -210,9 +211,10 @@ function AdminPage() {
 
   const { data: products = [], isLoading: productsLoading, error: productsError } = useQuery({
     queryKey: ["admin-products"],
-    queryFn: () => fetchAll(),
+    queryFn: () => fetchAdminProductsDirect(),
     select: (rows) => (Array.isArray(rows) ? rows.filter((p: any) => !isBlockedProduct(p)) : []),
     enabled: ready && isAdmin,
+    staleTime: 60_000,
   });
 
   const { data: settingsData } = useQuery({
@@ -1652,6 +1654,33 @@ function ProductForm({
   const [vehicleImg, setVehicleImg] = useState<string | null>(() => initDraft ? (initDraft.vehicleImg ?? null) : (value.vehicle_image_url || (value.id && categoryImages ? categoryImages[`vehicle:${value.id}`] || null : null)));
   const [vehicleLabel, setVehicleLabel] = useState<string>(() => initDraft ? (initDraft.vehicleLabel ?? "") : (value.vehicle_tag || (value.id && categoryImages ? categoryImages[`vehicle_label:${value.id}`] || "" : "")));
   const [uploadingVehicle, setUploadingVehicle] = useState(false);
+
+  // Al editar un producto existente, traemos su descripción y foto completa puntual (1 sola fila)
+  // ya que el listado masivo de 11.000+ omite descripciones largas y blobs base64 para cargar en ~1s.
+  useEffect(() => {
+    if (!value.id || initDraft) return;
+    let cancelled = false;
+    supabase
+      .from("products")
+      .select("description,image_url,vehicle_image_url,vehicle_tag")
+      .eq("id", value.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        setP((prev) => ({
+          ...prev,
+          description: prev.description ?? (data as any).description ?? null,
+          image_url: prev.image_url ?? (data as any).image_url ?? null,
+        }));
+        if ((data as any).vehicle_image_url) {
+          setVehicleImg((prev) => prev || (data as any).vehicle_image_url);
+        }
+        if ((data as any).vehicle_tag) {
+          setVehicleLabel((prev) => prev || (data as any).vehicle_tag);
+        }
+      });
+    return () => { cancelled = true; };
+  }, [value.id, initDraft]);
 
   async function handleVehicleUpload(file: File) {
     setUploadingVehicle(true);
