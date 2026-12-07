@@ -37,7 +37,8 @@ import { getBrandPromoDiscount, getBrandReferencePrice } from "@/lib/brand-promo
 
 function cleanSlugCandidate(raw: string): string {
   let s = (raw || "").toLowerCase().trim();
-  s = s.replace(/^gys-/, "");
+  s = s.replace(/^(?:gys|nasser|posadas|neupar|protyres|calzetta|neumaflores|berelejis|alvarez|neumater|chacomer)-/g, "");
+  s = s.replace(/-(?:gys|nasser|posadas|neupar|protyres|calzetta|neumaflores)(?=-|$)/g, "");
   s = s.replace(/^([a-z0-9]+)-\1-/, "$1-");
   s = s.replace(/-neumatico-/g, "-");
   s = s.replace(/-cubierta-/g, "-");
