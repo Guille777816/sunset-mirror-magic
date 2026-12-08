@@ -51,6 +51,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     origin: "China",
     category: "electricos",
     featured: true,
+    coverImage: "/images/revista/byd.webp",
+    coverCaption: "BYD Yuan Pro en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#0f766e",
     accentTo: "#0f172a",
     tagline: "Dolphin Mini, Dolphin, Yuan Pro / Plus, Song Pro / Plus, Seal y Shark",
