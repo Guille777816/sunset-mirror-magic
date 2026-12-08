@@ -25,6 +25,8 @@ import { Route as CategoriaCategoryRouteImport } from './routes/categoria.$categ
 import { Route as FacturaOrderIdRouteImport } from './routes/factura.$orderId'
 import { Route as MedidaMedidaRouteImport } from './routes/medida.$medida'
 import { Route as ProductoSlugRouteImport } from './routes/producto.$slug'
+import { Route as RevistaIndexRouteImport } from './routes/revista.index'
+import { Route as RevistaMarcaRouteImport } from './routes/revista.$marca'
 import { Route as ApiPublicCatalogoRouteImport } from './routes/api/public/catalogo'
 import { Route as ApiPublicDirectorioCronRouteImport } from './routes/api/public/directorio-cron'
 import { Route as ApiPublicMpWebhookRouteImport } from './routes/api/public/mp-webhook'
@@ -110,6 +112,16 @@ const ProductoSlugRoute = ProductoSlugRouteImport.update({
   path: '/producto/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RevistaIndexRoute = RevistaIndexRouteImport.update({
+  id: '/revista/',
+  path: '/revista/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RevistaMarcaRoute = RevistaMarcaRouteImport.update({
+  id: '/revista/$marca',
+  path: '/revista/$marca',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCatalogoRoute = ApiPublicCatalogoRouteImport.update({
   id: '/api/public/catalogo',
   path: '/api/public/catalogo',
@@ -149,6 +161,8 @@ export interface FileRoutesByFullPath {
   '/factura/$orderId': typeof FacturaOrderIdRoute
   '/medida/$medida': typeof MedidaMedidaRoute
   '/producto/$slug': typeof ProductoSlugRoute
+  '/revista/$marca': typeof RevistaMarcaRoute
+  '/revista/': typeof RevistaIndexRoute
   '/api/public/catalogo': typeof ApiPublicCatalogoRoute
   '/api/public/directorio-cron': typeof ApiPublicDirectorioCronRoute
   '/api/public/mp-webhook': typeof ApiPublicMpWebhookRoute
@@ -171,6 +185,8 @@ export interface FileRoutesByTo {
   '/factura/$orderId': typeof FacturaOrderIdRoute
   '/medida/$medida': typeof MedidaMedidaRoute
   '/producto/$slug': typeof ProductoSlugRoute
+  '/revista/$marca': typeof RevistaMarcaRoute
+  '/revista': typeof RevistaIndexRoute
   '/api/public/catalogo': typeof ApiPublicCatalogoRoute
   '/api/public/directorio-cron': typeof ApiPublicDirectorioCronRoute
   '/api/public/mp-webhook': typeof ApiPublicMpWebhookRoute
@@ -194,6 +210,8 @@ export interface FileRoutesById {
   '/factura/$orderId': typeof FacturaOrderIdRoute
   '/medida/$medida': typeof MedidaMedidaRoute
   '/producto/$slug': typeof ProductoSlugRoute
+  '/revista/$marca': typeof RevistaMarcaRoute
+  '/revista/': typeof RevistaIndexRoute
   '/api/public/catalogo': typeof ApiPublicCatalogoRoute
   '/api/public/directorio-cron': typeof ApiPublicDirectorioCronRoute
   '/api/public/mp-webhook': typeof ApiPublicMpWebhookRoute
@@ -218,6 +236,8 @@ export interface FileRouteTypes {
     | '/factura/$orderId'
     | '/medida/$medida'
     | '/producto/$slug'
+    | '/revista/$marca'
+    | '/revista/'
     | '/api/public/catalogo'
     | '/api/public/directorio-cron'
     | '/api/public/mp-webhook'
@@ -240,6 +260,8 @@ export interface FileRouteTypes {
     | '/factura/$orderId'
     | '/medida/$medida'
     | '/producto/$slug'
+    | '/revista/$marca'
+    | '/revista'
     | '/api/public/catalogo'
     | '/api/public/directorio-cron'
     | '/api/public/mp-webhook'
@@ -262,6 +284,8 @@ export interface FileRouteTypes {
     | '/factura/$orderId'
     | '/medida/$medida'
     | '/producto/$slug'
+    | '/revista/$marca'
+    | '/revista/'
     | '/api/public/catalogo'
     | '/api/public/directorio-cron'
     | '/api/public/mp-webhook'
@@ -285,6 +309,8 @@ export interface RootRouteChildren {
   FacturaOrderIdRoute: typeof FacturaOrderIdRoute
   MedidaMedidaRoute: typeof MedidaMedidaRoute
   ProductoSlugRoute: typeof ProductoSlugRoute
+  RevistaMarcaRoute: typeof RevistaMarcaRoute
+  RevistaIndexRoute: typeof RevistaIndexRoute
   ApiPublicCatalogoRoute: typeof ApiPublicCatalogoRoute
   ApiPublicDirectorioCronRoute: typeof ApiPublicDirectorioCronRoute
   ApiPublicMpWebhookRoute: typeof ApiPublicMpWebhookRoute
@@ -405,6 +431,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductoSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/revista/': {
+      id: '/revista/'
+      path: '/revista'
+      fullPath: '/revista/'
+      preLoaderRoute: typeof RevistaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/revista/$marca': {
+      id: '/revista/$marca'
+      path: '/revista/$marca'
+      fullPath: '/revista/$marca'
+      preLoaderRoute: typeof RevistaMarcaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/catalogo': {
       id: '/api/public/catalogo'
       path: '/api/public/catalogo'
@@ -453,6 +493,8 @@ const rootRouteChildren: RootRouteChildren = {
   FacturaOrderIdRoute: FacturaOrderIdRoute,
   MedidaMedidaRoute: MedidaMedidaRoute,
   ProductoSlugRoute: ProductoSlugRoute,
+  RevistaMarcaRoute: RevistaMarcaRoute,
+  RevistaIndexRoute: RevistaIndexRoute,
   ApiPublicCatalogoRoute: ApiPublicCatalogoRoute,
   ApiPublicDirectorioCronRoute: ApiPublicDirectorioCronRoute,
   ApiPublicMpWebhookRoute: ApiPublicMpWebhookRoute,

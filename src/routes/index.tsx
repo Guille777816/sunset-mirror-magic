@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Phone, ShoppingCart, User, Users, Search, Truck, AlertTriangle, MapPin, Plus, Instagram, Facebook, Star, ChevronDown, Camera, CreditCard, CheckCircle2, ShieldCheck, Lock, ExternalLink, Plane } from "lucide-react";
+import { Phone, ShoppingCart, User, Users, Search, Truck, AlertTriangle, MapPin, Plus, Instagram, Facebook, Star, ChevronDown, Camera, CreditCard, CheckCircle2, ShieldCheck, Lock, ExternalLink, Plane, BookOpen } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import heroTire from "@/assets/hero-tire.jpg";
@@ -21,6 +21,7 @@ import { useCart } from "@/lib/cart";
 import { useCurrency, CURRENCIES, type Currency } from "@/lib/currency";
 import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo.constants";
 import { TireSizeGuide } from "@/components/TireSizeGuide";
+import { RevistaShowcaseSection } from "@/components/RevistaShowcaseSection";
 import { FeaturedWhiteSection } from "@/components/FeaturedWhiteSection";
 import { FloatingSearchButton } from "@/components/FloatingSearchButton";
 import { SocialCollageSection } from "@/components/SocialCollageSection";
@@ -232,7 +233,7 @@ function primaryCategory(p: any): string {
 
 const widths = [
   "Todos",
-  "145","155","165","175","185","195","205","215","225","235","245","255","265","275","285","295","305","315","320","385","400","405","460","600","650","850",
+  "145","155","165","175","185","195","205","215","225","235","245","255","265","275","285","295","305","315","320","325","335","345","355","385","400","405","460","600","650","850",
   "05.00","06.00","06.50","07.00","07.50","08.25","08.30","09.00","09.50",
   "10.00","10.5","10.5/80","11.00","11L","12.00","12.4","12.5","12.5L","12.5/80","13.00","13.6","14.00","14.9","15.5",
   "16.70","16.90","17.5","18.4","19.5","20.5","20.8","21.00","23.1","23.5","24.5",
@@ -241,7 +242,7 @@ const widths = [
 const heights = ["Todos","8.50","10.50","12.50","25","30","35","40","45","50","55","60","65","70","75","80","85"];
 const rims = [
   "Todos",
-  "08","09","10","11","12","13","14","15","15.3","15.5","16","16.5","17","17.5","18","19","19.5","20","21","22","22.5",
+  "08","09","10","11","12","13","14","15","15.3","15.5","16","16.5","17","17.5","18","19","19.5","20","21","22","22.5","23",
   "24","24.5","25","26","28","30","30.5","32","34","36","38","42",
 ];
 
@@ -740,6 +741,13 @@ function Index() {
               <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               Ofertas
             </button>
+            <Link
+              to="/revista"
+              className="whitespace-nowrap px-4 py-3 text-sm font-extrabold uppercase tracking-wide text-primary hover:opacity-80 transition flex items-center gap-1.5"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              Revista por Marca
+            </Link>
             {CATEGORY_CONFIG.map((c) => (
               <button
                 key={c.slug}
@@ -987,6 +995,11 @@ function Index() {
         <TireSizeGuide />
       )}
 
+      {/* Revista Le Radial — Guía de medidas por marca y año */}
+      {!isCatalogOpen && !viewAllSizes && (
+        <RevistaShowcaseSection />
+      )}
+
       {/* Productos Destacados */}
       {!isCatalogOpen && !viewAllSizes && (
         <FeaturedWhiteSection products={products as any[]} />
@@ -1185,6 +1198,11 @@ function Index() {
           <ul className="space-y-2 text-sm opacity-80">
   <li>Revendedores</li>
   <li>Contacto</li>
+  <li>
+    <Link to="/revista" className="hover:text-primary hover:opacity-100">
+      Revista de Medidas por Marca
+    </Link>
+  </li>
   <li>
     <a href="/politica-devoluciones" className="hover:text-primary hover:opacity-100">
       Política de Envíos y Devoluciones

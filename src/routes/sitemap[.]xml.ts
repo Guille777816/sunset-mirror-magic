@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { isBlockedProduct } from "@/lib/blocked-brands";
+import { ALL_BRAND_GUIDES } from "@/data/revista";
 
 const BASE_URL = "https://leradial.com.ar";
 const PAGE_SIZE = 1000;
@@ -64,7 +65,12 @@ export const Route = createFileRoute("/sitemap.xml")({
           }
         }
 
-        const staticUrls = [BASE_URL, `${BASE_URL}/politica-devoluciones`];
+        const staticUrls = [
+          BASE_URL,
+          `${BASE_URL}/politica-devoluciones`,
+          `${BASE_URL}/revista`,
+          ...ALL_BRAND_GUIDES.map((b) => `${BASE_URL}/revista/${b.slug}`),
+        ];
 
         const urls = [...staticUrls, ...productUrls];
 
