@@ -114,6 +114,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     origin: "Alemania",
     category: "populares",
     featured: true,
+    coverImage: "/images/revista/volkswagen.webp",
+    coverCaption: "Volkswagen Tiguan R-Line en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#1e3a8a",
     accentTo: "#0f172a",
     tagline: "Amarok V6, Taos, Nivus, T-Cross, Polo, Virtus, Vento GLI, Golf GTI y Gol Trend",
