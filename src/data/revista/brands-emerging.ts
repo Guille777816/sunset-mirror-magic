@@ -281,6 +281,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     name: "Changan",
     origin: "China",
     category: "emergentes",
+    coverImage: "/images/revista/changan.webp",
+    coverCaption: "Changan UNI-T en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#1d4ed8",
     accentTo: "#111827",
     tagline: "CS15, CS35 Plus, CS55 Plus, UNI-T y utilitarios MD201",
