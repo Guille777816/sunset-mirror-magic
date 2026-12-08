@@ -471,6 +471,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     name: "DFSK",
     origin: "China",
     category: "pickups",
+    coverImage: "/images/revista/dfsk.webp",
+    coverCaption: "DFSK C31 Cabina Simple en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#b91c1c",
     accentTo: "#18181b",
     tagline: "C31, C32, C35 Cargo, K01H y Glory 580 / 500",
