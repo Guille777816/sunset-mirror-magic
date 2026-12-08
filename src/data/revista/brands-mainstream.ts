@@ -1267,6 +1267,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     name: "Agrale",
     origin: "Brasil / Argentina",
     category: "pickups",
+    coverImage: "/images/revista/agrale.webp",
+    coverCaption: "Agrale Marruá 4x4 en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#b91c1c",
     accentTo: "#1f2937",
     tagline: "Marruá 4x4, camiones livianos A7500 / A8700 y chasis de buses",

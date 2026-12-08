@@ -375,36 +375,48 @@ function RevistaIndexPage() {
                   key={brand.slug}
                   to="/revista/$marca"
                   params={{ marca: brand.slug }}
-                  className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
+                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
                 >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                          {brand.origin} · {REVISTA_CATEGORY_LABELS[brand.category]}
-                        </span>
-                        <h3 className="mt-1 text-xl font-black tracking-tight text-secondary group-hover:text-primary transition">
-                          {brand.name}
-                        </h3>
-                      </div>
-                      <span
-                        className="h-3 w-3 shrink-0 rounded-full mt-1.5"
-                        style={{ backgroundColor: brand.accentFrom }}
+                  {brand.coverImage && (
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-950 border-b border-border/60">
+                      <img
+                        src={brand.coverImage}
+                        alt={`${brand.name} — Le Radial SRL`}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
                       />
                     </div>
-                    <p className="mt-2 text-xs text-muted-foreground line-clamp-2">
-                      {brand.tagline}
-                    </p>
-                  </div>
+                  )}
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                            {brand.origin} · {REVISTA_CATEGORY_LABELS[brand.category]}
+                          </span>
+                          <h3 className="mt-1 text-xl font-black tracking-tight text-secondary group-hover:text-primary transition">
+                            {brand.name}
+                          </h3>
+                        </div>
+                        <span
+                          className="h-3 w-3 shrink-0 rounded-full mt-1.5"
+                          style={{ backgroundColor: brand.accentFrom }}
+                        />
+                      </div>
+                      <p className="mt-2 text-xs text-muted-foreground line-clamp-2">
+                        {brand.tagline}
+                      </p>
+                    </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-border/70 pt-3 text-xs">
-                    <span className="font-semibold text-secondary/80">
-                      {countBrandModels(brand)}{" "}
-                      {countBrandModels(brand) === 1 ? "configuración" : "configuraciones"}
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-bold text-primary group-hover:translate-x-0.5 transition">
-                      Ver medidas <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
+                    <div className="mt-4 flex items-center justify-between border-t border-border/70 pt-3 text-xs">
+                      <span className="font-semibold text-secondary/80">
+                        {countBrandModels(brand)}{" "}
+                        {countBrandModels(brand) === 1 ? "configuración" : "configuraciones"}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-bold text-primary group-hover:translate-x-0.5 transition">
+                        Ver medidas <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
                   </div>
                 </Link>
               ))}

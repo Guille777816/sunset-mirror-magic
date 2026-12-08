@@ -1344,6 +1344,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     name: "Alfa Romeo",
     origin: "Italia",
     category: "uhp",
+    coverImage: "/images/revista/alfa-romeo.webp",
+    coverCaption: "Alfa Romeo Tonale en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#991b1b",
     accentTo: "#1e293b",
     tagline: "Giulia Quadrifoglio, Stelvio, Tonale, Giulietta y MiTo",
