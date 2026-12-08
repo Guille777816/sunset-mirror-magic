@@ -741,6 +741,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     origin: "Alemania",
     category: "uhp",
     featured: true,
+    coverImage: "/images/revista/bmw.webp",
+    coverCaption: "BMW Serie 2 Coupé M240i en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#1d4ed8",
     accentTo: "#0f172a",
     tagline: "Línea completa BMW y BMW M con homologación Estrella (*) y opciones RunFlat (ZP)",
