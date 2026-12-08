@@ -877,6 +877,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     origin: "Alemania",
     category: "uhp",
     featured: true,
+    coverImage: "/images/revista/mercedes.webp",
+    coverCaption: "Mercedes-Benz GLE Coupé AMG Line en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#3f3f46",
     accentTo: "#09090b",
     tagline: "Clase A, C, E, S, SUVs GLC/GLE y toda la familia Mercedes-AMG (MO / MO1)",
