@@ -7,6 +7,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     origin: "Japón",
     category: "populares",
     featured: true,
+    coverImage: "/images/revista/toyota.webp",
+    coverCaption: "Toyota Hilux GR-Sport en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#b91c1c",
     accentTo: "#111827",
     tagline: "Hilux, SW4, Corolla, Corolla Cross, Yaris, Etios, RAV4, GR Yaris y GR86",
