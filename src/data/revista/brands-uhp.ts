@@ -599,6 +599,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     origin: "Alemania",
     category: "uhp",
     featured: true,
+    coverImage: "/images/revista/audi.webp",
+    coverCaption: "Audi Q4 Sportback e-tron en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#334155",
     accentTo: "#0f172a",
     tagline: "Desde A1, A3 y Q5 hasta la gama Audi Sport S, RS, R8 y e-tron GT",
@@ -694,8 +696,17 @@ export const BRANDS_UHP: BrandGuide[] = [
         ],
       },
       {
-        name: "Audi Q2, Q3, Q5, Q7 y Q8",
+        name: "Audi Q2, Q3, Q4 e-tron, Q5, Q7 y Q8",
         rows: [
+          {
+            generation: "Audi Q4 e-tron / Q4 Sportback e-tron",
+            years: "2021–2026",
+            versions: "40 / 45 / 50 / 55 quattro Eléctrico (19\" a 21\")",
+            rim: '19" / 20" / 21"',
+            front: "235/55R19 · 235/50R20 · 235/45R21",
+            rear: "255/50R19 · 255/45R20 · 255/40R21",
+            recommended: "Pilot Sport EV / e.Primacy / PS4 SUV (AO)",
+          },
           {
             generation: "Audi Q2 / Q3 / Q3 Sportback",
             years: "2012–2026",
