@@ -1,129 +1,107 @@
 import { Link } from "@tanstack/react-router";
-import { BookOpen, ArrowRight, Sparkles, ShieldCheck } from "lucide-react";
-import { FEATURED_BRAND_GUIDES, ALL_BRAND_GUIDES } from "@/data/revista";
+import { ArrowRight, BookOpen } from "lucide-react";
+import { MAGAZINE_PAGES } from "@/data/revista";
 
 export function RevistaShowcaseSection() {
-  const ferrari = FEATURED_BRAND_GUIDES.find((b) => b.slug === "ferrari");
-  const quickBrands = FEATURED_BRAND_GUIDES.filter((b) => b.slug !== "ferrari").slice(0, 8);
+  const firstBrand = MAGAZINE_PAGES[0];
+  const samplePills = MAGAZINE_PAGES.slice(0, 6);
 
   return (
     <section
       id="revista-medidas"
-      className="w-full border-y border-neutral-200 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 py-14 md:py-20 text-white"
+      className="w-full border-y border-stone-200 bg-[#141518] py-16 md:py-24 text-white"
     >
       <div className="container mx-auto max-w-6xl px-4">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-amber-300">
+        <div className="grid items-center gap-12 lg:grid-cols-12">
+          {/* Izquierda: propuesta editorial limpia y aireada */}
+          <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-amber-300">
               <BookOpen className="h-3.5 w-3.5" />
-              Revista Le Radial · Guía Oficial por Marca
+              Edición Digital · {MAGAZINE_PAGES.length} Hojas
             </span>
-            <h2 className="mt-4 text-3xl font-black tracking-tight text-white md:text-4xl leading-tight">
-              Conocé las medidas originales de cada marca y año
+
+            <h2 className="font-editorial text-4xl font-bold tracking-tight text-white sm:text-5xl leading-[1.08]">
+              Revista de Marcas Le Radial
             </h2>
-            <p className="mt-3 text-sm md:text-base text-slate-300">
-              Armamos nuestra revista interactiva con las{" "}
-              <strong className="text-white">{ALL_BRAND_GUIDES.length} marcas</strong> del mercado
-              argentino —desde <strong className="text-white">Ferrari, Porsche y Lamborghini</strong>{" "}
-              hasta pickups, SUVs y autos urbanos—. Tocá tu modelo y entrá directo a comprar tu medida.
+
+            <p className="text-sm sm:text-base text-stone-300 leading-relaxed max-w-xl mx-auto lg:mx-0">
+              Pasá hoja por hoja como en una revista impresa: cada marca tiene su propia ficha
+              dedicada con foto de portada, modelos, años y medidas originales delantera y trasera.
+              Tocá cualquier medida y comprala al instante en nuestra tienda.
             </p>
-          </div>
 
-          <Link
-            to="/revista"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-extrabold uppercase tracking-wide text-primary-foreground shadow-lg transition hover:brightness-110"
-          >
-            Visitar nuestra Revista
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="mt-10 grid gap-6 lg:grid-cols-12">
-          {/* Portada destacada: Ferrari Purosangue real en Le Radial */}
-          {ferrari && (
-            <Link
-              to="/revista/$marca"
-              params={{ marca: ferrari.slug }}
-              className="group relative overflow-hidden rounded-3xl border border-white/15 bg-slate-900 shadow-2xl lg:col-span-6 flex flex-col justify-end min-h-[340px] md:min-h-[400px]"
-            >
-              <img
-                src={ferrari.coverImage}
-                alt="Ferrari Purosangue V12 en Le Radial SRL Ultra High Performance"
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/15" />
-              <div className="relative z-10 p-6 md:p-8">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-[11px] font-black uppercase tracking-wider text-white">
-                    <Sparkles className="h-3 w-3" /> Edición Destacada
-                  </span>
-                  <span className="rounded-full border border-white/25 bg-black/50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-200 backdrop-blur-sm">
-                    Homologación Ferrari K1 / K2
-                  </span>
-                </div>
-                <h3 className="mt-3 text-2xl font-black tracking-tight text-white md:text-3xl">
-                  Ferrari — Purosangue V12, 12Cilindri, SF90, 296 y clásicos
-                </h3>
-                <p className="mt-2 text-sm text-slate-200 line-clamp-2">
-                  Tabla completa de medidas escalonadas delantera/trasera con neumáticos Michelin Ultra High Performance.
-                </p>
-                <span className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-amber-300 group-hover:translate-x-1 transition">
-                  Abrir guía Ferrari <ArrowRight className="h-4 w-4" />
-                </span>
-              </div>
-            </Link>
-          )}
-
-          {/* Grilla rápida de marcas destacadas */}
-          <div className="lg:col-span-6 flex flex-col justify-between gap-4">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2">
-              {quickBrands.map((brand) => (
+            {/* Acceso limpio a las primeras hojas */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+              {samplePills.map((b, idx) => (
                 <Link
-                  key={brand.slug}
+                  key={b.slug}
                   to="/revista/$marca"
-                  params={{ marca: brand.slug }}
-                  className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition hover:border-white/30 hover:bg-white/[0.09]"
+                  params={{ marca: b.slug }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-stone-200 transition hover:border-amber-300/70 hover:text-white"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                        {brand.origin}
-                      </span>
-                      <h3 className="mt-0.5 text-lg font-black tracking-tight text-white group-hover:text-amber-300 transition">
-                        {brand.name}
-                      </h3>
-                    </div>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-white" />
-                  </div>
-                  <p className="mt-1.5 text-xs text-slate-300 line-clamp-2">
-                    {brand.tagline}
-                  </p>
-                  {brand.homologationCode && (
-                    <span className="mt-2.5 inline-flex items-center gap-1 rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-slate-200">
-                      <ShieldCheck className="h-3 w-3 text-emerald-400" />
-                      {brand.homologationCode}
-                    </span>
-                  )}
+                  <span className="font-mono text-[10px] text-amber-300">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  {b.name}
                 </Link>
               ))}
             </div>
 
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+              <Link
+                to="/revista"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-xs font-extrabold uppercase tracking-widest text-white shadow-xl transition hover:brightness-110"
+              >
+                Abrir la Revista
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              {firstBrand && (
+                <Link
+                  to="/revista/$marca"
+                  params={{ marca: firstBrand.slug }}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-stone-100 transition hover:bg-white/10"
+                >
+                  Ir directo a Hoja 01 ({firstBrand.name})
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {/* Derecha: mockup físico elegante de la tapa de la revista */}
+          <div className="lg:col-span-6 flex justify-center">
             <Link
               to="/revista"
-              className="flex items-center justify-between rounded-2xl border border-dashed border-white/25 bg-white/[0.03] px-5 py-4 transition hover:border-primary hover:bg-primary/15"
+              className="group relative block w-full max-w-[440px] rounded-sm bg-[#faf9f5] p-5 sm:p-6 text-stone-900 shadow-[0_30px_80px_-15px_rgba(0,0,0,0.85),8px_8px_0_rgba(255,255,255,0.12),15px_15px_0_rgba(255,255,255,0.05)] transition duration-300 hover:-translate-y-1"
             >
-              <div>
-                <div className="text-sm font-extrabold text-white">
-                  ¿Buscás otra marca? Explorá las {ALL_BRAND_GUIDES.length} marcas completas
-                </div>
-                <p className="text-xs text-slate-300">
-                  Jeep, RAM, Fiat, Peugeot, Renault, Honda, Nissan, Hyundai, Kia, Chery, BAIC, Haval y más.
-                </p>
+              <div className="flex items-center justify-between border-b-2 border-stone-900 pb-2 text-[9px] font-extrabold uppercase tracking-[0.22em] text-stone-500">
+                <span>REVISTA OFICIAL · 2026</span>
+                <span>{MAGAZINE_PAGES.length} MARCAS</span>
               </div>
-              <span className="ml-4 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-slate-950 font-black">
-                →
-              </span>
+
+              <div className="py-3 text-center">
+                <div className="font-editorial text-4xl font-bold tracking-tight text-stone-950 leading-none">
+                  LE RADIAL
+                </div>
+                <div className="mt-1 text-[9px] font-extrabold uppercase tracking-[0.28em] text-primary">
+                  Guía de Medidas por Marca y Año
+                </div>
+              </div>
+
+              <div className="overflow-hidden border border-stone-200 bg-stone-950">
+                <img
+                  src="/images/revista/ferrari.jpg"
+                  alt="Tapa Revista Le Radial — Ferrari Purosangue"
+                  loading="lazy"
+                  className="aspect-[16/11] w-full object-cover object-center transition duration-500 group-hover:scale-105"
+                />
+              </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-stone-200 pt-3 text-[11px] font-bold text-stone-700">
+                <span>Hoja 01: Ferrari · 02: Audi · 03: BMW…</span>
+                <span className="text-primary group-hover:translate-x-0.5 transition">
+                  Leer →
+                </span>
+              </div>
             </Link>
           </div>
         </div>
