@@ -6,6 +6,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     name: "BAIC",
     origin: "China",
     category: "emergentes",
+    coverImage: "/images/revista/baic.webp",
+    coverCaption: "BAIC X55 II en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#b91c1c",
     accentTo: "#18181b",
     tagline: "X35, X55 II, X55 Plus, BJ30, BJ40 Plus, U5 Plus y EU5 Eléctrico",
