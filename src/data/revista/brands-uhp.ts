@@ -203,6 +203,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     origin: "Alemania",
     category: "uhp",
     featured: true,
+    coverImage: "/images/revista/porsche.webp",
+    coverCaption: "Porsche 911 (992.2) 2026 en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#1e293b",
     accentTo: "#0f172a",
     tagline: "Guía completa de las 14 familias Porsche con homologación oficial N (NA0–NF0)",
