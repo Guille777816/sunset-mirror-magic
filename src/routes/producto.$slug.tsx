@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link, useParams, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Phone, ArrowLeft, ShoppingCart, MessageCircle, Download, CreditCard, Minus, Plus } from "lucide-react";
+import { Phone, ArrowLeft, ShoppingCart, MessageCircle, Download, CreditCard, Minus, Plus, Plane } from "lucide-react";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -605,7 +605,14 @@ function ProductDetail() {
   const phone = s?.phone ?? "";
   const wa = s?.whatsapp ?? "";
   const fullName = getCleanFullName(p);
-  const msg = encodeURIComponent(`Hola! Estoy interesado en ${fullName}.`);
+  const isImportacion =
+    Boolean(p.slug?.startsWith("importacion-")) ||
+    String((p as any).vehicle_tag || "").toLowerCase().includes("importaci");
+  const msg = encodeURIComponent(
+    isImportacion
+      ? `Hola! Estoy interesado en ${fullName} (Importación a pedido — entrega 2 semanas).`
+      : `Hola! Estoy interesado en ${fullName}.`,
+  );
   const rawCatalog = cleanText(p.catalog_url);
   const catalogUrl = /^https?:\/\//i.test(rawCatalog) ? rawCatalog : "";
   const autoBackdrop = resolveVehicleBackdrop(p);
@@ -632,7 +639,7 @@ function ProductDetail() {
     ? buildRichTireDescription(p)
     : p.description;
   const priceArs = Number(p.price_ars) || 0;
-  const promoDiscount = priceArs > 0 ? getBrandPromoDiscount(p.brand) : null;
+  const promoDiscount = !isImportacion && priceArs > 0 ? getBrandPromoDiscount(p.brand) : null;
   const promoRefPrice = promoDiscount ? getBrandReferencePrice(priceArs, promoDiscount) : null;
 
   return (
@@ -647,11 +654,15 @@ function ProductDetail() {
         <div className="grid gap-8 md:grid-cols-2">
           <div className="space-y-3">
             <div className="relative overflow-hidden rounded-2xl bg-muted shadow-[var(--shadow-product)]">
-              {promoDiscount && (
+              {isImportacion ? (
+                <span className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#0F2942] to-[#1D4ED8] px-3.5 py-1.5 text-xs sm:text-sm font-black uppercase tracking-wider text-white shadow-lg border border-sky-300/40">
+                  <Plane className="h-4 w-4 text-amber-300" /> IMPORTACIÓN · 2 SEMANAS
+                </span>
+              ) : promoDiscount ? (
                 <span className="absolute right-4 top-4 z-10 rounded-xl bg-[#E3151A] px-3.5 py-1.5 text-sm font-black uppercase tracking-wider text-white shadow-lg border border-white/25">
                   {promoDiscount}% OFF
                 </span>
-              )}
+              ) : null}
               {Number(p.price_ars) > 0 && (
                 <div className="absolute bottom-4 left-4 z-10 rounded-xl bg-black/85 backdrop-blur-md px-3.5 py-2 text-white shadow-lg border border-white/15">
                   <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 block leading-tight">
@@ -770,6 +781,19 @@ function ProductDetail() {
                 : [p.category]
               ).join(", ")}
             </p>
+            {isImportacion && (
+              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-blue-200 bg-blue-50/90 p-3.5 text-blue-950 shadow-2xs">
+                <Plane className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
+                <div className="text-xs sm:text-sm leading-snug">
+                  <p className="font-black uppercase tracking-wide text-blue-900">
+                    Importación directa de EE. UU. · Entrega estimada: 2 semanas
+                  </p>
+                  <p className="mt-0.5 text-blue-800/90">
+                    Neumático 100% nuevo de fábrica. Precio final todo incluido puesto en Argentina (flete internacional, gestión aduanera e impuestos).
+                  </p>
+                </div>
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap items-baseline gap-4">
               <div>
                 {promoDiscount && promoRefPrice && (

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { Search, RotateCcw, Trash2, Filter, ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { Search, RotateCcw, Trash2, Filter, ChevronDown, SlidersHorizontal, X, Plane } from "lucide-react";
 import { SunsetProductCard } from "./SunsetProductCard";
 import { useCurrency } from "@/lib/currency";
 import { cleanTireSize } from "@/lib/utils";
@@ -128,6 +128,7 @@ export function SunsetStoreView({
   const [brandSearchText, setBrandSearchText] = useState<string>("");
   const [textSearch, setTextSearch] = useState<string>(searchQuery || "");
   const [maxPrice, setMaxPrice] = useState<number>(0);
+  const [onlyImported, setOnlyImported] = useState(false);
   const [sortBy, setSortBy] = useState<"price-asc" | "price-desc" | "brand-asc">("price-asc");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
 
@@ -229,9 +230,27 @@ export function SunsetStoreView({
     return counts;
   }, [products]);
 
+  const importedCount = useMemo(
+    () =>
+      products.filter(
+        (p) =>
+          p.slug?.startsWith("importacion-") ||
+          String((p as any).vehicle_tag || "").toLowerCase().includes("importaci"),
+      ).length,
+    [products],
+  );
+
   // Filtered and sorted products logic
   const filteredProducts = useMemo(() => {
     const list = products.filter((p) => {
+      // 0. Solo Importación
+      if (onlyImported) {
+        const isImp =
+          p.slug?.startsWith("importacion-") ||
+          String((p as any).vehicle_tag || "").toLowerCase().includes("importaci");
+        if (!isImp) return false;
+      }
+
       // 1. Category
       if (selectedCategory && selectedCategory !== "todas") {
         const normSelected = NORMALIZE_CAT[selectedCategory.toLowerCase().trim()] || selectedCategory.toLowerCase().trim();
@@ -335,10 +354,10 @@ export function SunsetStoreView({
       // Por defecto: menor precio primero (price-asc)
       return priceA - priceB;
     });
-  }, [products, selectedCategory, filterWidth, filterAspect, filterRim, filterBrand, textSearch, maxPrice, sortBy]);
+  }, [products, onlyImported, selectedCategory, filterWidth, filterAspect, filterRim, filterBrand, textSearch, maxPrice, sortBy]);
 
   const hasActiveFilters = Boolean(
-    selectedCategory || filterWidth || filterAspect || filterRim || filterBrand || textSearch || maxPrice > 0
+    selectedCategory || onlyImported || filterWidth || filterAspect || filterRim || filterBrand || textSearch || maxPrice > 0
   );
 
   // Paginación eficiente para carga instantánea sin congelar el navegador
@@ -347,7 +366,7 @@ export function SunsetStoreView({
   // Reiniciar paginación al cambiar cualquier filtro
   useEffect(() => {
     setVisibleCount(24);
-  }, [selectedCategory, filterWidth, filterAspect, filterRim, filterBrand, textSearch, maxPrice, sortBy]);
+  }, [selectedCategory, onlyImported, filterWidth, filterAspect, filterRim, filterBrand, textSearch, maxPrice, sortBy]);
 
   const displayedProducts = useMemo(() => {
     return filteredProducts.slice(0, visibleCount);
@@ -365,6 +384,7 @@ export function SunsetStoreView({
     updateBrandFilter("");
     updateTextFilter("");
     setMaxPrice(0);
+    setOnlyImported(false);
     onSelectCategory(null);
     if (onClearMeasure) onClearMeasure();
   };
@@ -680,6 +700,20 @@ export function SunsetStoreView({
               </span>
 
               <div className="flex flex-wrap items-center gap-3">
+                {importedCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setOnlyImported((prev) => !prev)}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-black uppercase tracking-wider transition ${
+                      onlyImported
+                        ? "border-blue-700 bg-gradient-to-r from-[#0F2942] to-[#1D4ED8] text-white shadow-sm"
+                        : "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100"
+                    }`}
+                  >
+                    <Plane className={`h-3.5 w-3.5 ${onlyImported ? "text-amber-300" : "text-blue-600"}`} />
+                    Importación ({importedCount})
+                  </button>
+                )}
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-neutral-500 uppercase tracking-wider hidden sm:inline">
                     Ordenar:

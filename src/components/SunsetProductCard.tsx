@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Heart, ShoppingCart, CheckCircle, Package, Download, CreditCard } from "lucide-react";
+import { Heart, ShoppingCart, CheckCircle, Package, Download, CreditCard, Plane } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/settings.functions";
 import { useCart } from "@/lib/cart";
@@ -66,9 +66,13 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
 
   const tireImg = p.image_url || fallbackImg;
 
+  const isImportacion =
+    Boolean(p.slug?.startsWith("importacion-")) ||
+    String((p as any).vehicle_tag || "").toLowerCase().includes("importaci");
+
   // Secondary price conversions for multi-currency preview
   const priceArs = Number(p.price_ars) || 0;
-  const promoDiscount = priceArs > 0 ? getBrandPromoDiscount(p.brand) : null;
+  const promoDiscount = !isImportacion && priceArs > 0 ? getBrandPromoDiscount(p.brand) : null;
   const promoRefPrice = promoDiscount ? getBrandReferencePrice(priceArs, promoDiscount) : null;
   const priceUsd = Math.round(priceArs / (rates.rate_usd || 1450));
   const priceBrl = Math.round(priceArs / (rates.rate_brl || 279));
@@ -107,11 +111,15 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
         >
           {/* Cara frontal: Neumático */}
           <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-neutral-50/80 p-3 [backface-visibility:hidden] border border-neutral-200/70 shadow-sm">
-            {promoDiscount && (
+            {isImportacion ? (
+              <span className="absolute right-2 top-2 z-20 inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#0F2942] to-[#1D4ED8] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white shadow-md border border-sky-300/40">
+                <Plane className="h-3 w-3 text-amber-300" /> IMPORTACIÓN
+              </span>
+            ) : promoDiscount ? (
               <span className="absolute right-2 top-2 z-20 rounded-lg bg-[#E3151A] px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-white shadow-md border border-white/25">
                 {promoDiscount}% OFF
               </span>
-            )}
+            ) : null}
             {priceArs > 0 && (
               <div className="absolute bottom-2 left-2 z-10 rounded-md bg-black/80 backdrop-blur-xs px-2 py-0.5 text-white shadow-sm border border-white/20">
                 <span className="text-[8px] font-black uppercase text-emerald-400 block leading-none">15% OFF Transf.</span>
@@ -171,11 +179,17 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
           {p.size ? `${cleanTireSize(p.size)} ${p.model}` : `${p.brand} ${p.model}`}
         </p>
 
-        {/* Badge de stock */}
+        {/* Badge de stock / importación */}
         <div className="pt-1 flex items-center justify-center md:justify-start gap-2 flex-wrap">
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
-            <Package className="h-3.5 w-3.5" /> En stock
-          </span>
+          {isImportacion ? (
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-800 border border-blue-200">
+              <Plane className="h-3.5 w-3.5 text-blue-600" /> Importación · Entrega 2 semanas
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
+              <Package className="h-3.5 w-3.5" /> En stock
+            </span>
+          )}
           {p.is_featured && (
             <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-black uppercase text-white shadow-xs">
               Oferta
