@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Phone, ShoppingCart, User, Users, Search, Truck, AlertTriangle, MapPin, Plus, Instagram, Facebook, Star, ChevronDown, Camera, CreditCard, CheckCircle2, ShieldCheck, Lock, ExternalLink } from "lucide-react";
+import { Phone, ShoppingCart, User, Users, Search, Truck, AlertTriangle, MapPin, Plus, Instagram, Facebook, Star, ChevronDown, Camera, CreditCard, CheckCircle2, ShieldCheck, Lock, ExternalLink, Plane } from "lucide-react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import heroTire from "@/assets/hero-tire.jpg";
@@ -1245,8 +1245,11 @@ function Index() {
 function ProductCard({ p, eager = false }: { p: any; eager?: boolean }) {
   const cart = useCart();
   const { format } = useCurrency();
+  const isImportacion =
+    Boolean(p.slug?.startsWith("importacion-")) ||
+    String(p.vehicle_tag || "").toLowerCase().includes("importaci");
   const priceArs = Number(p.price_ars) || 0;
-  const promoDiscount = priceArs > 0 ? getBrandPromoDiscount(p.brand) : null;
+  const promoDiscount = !isImportacion && priceArs > 0 ? getBrandPromoDiscount(p.brand) : null;
   const promoRefPrice = promoDiscount ? getBrandReferencePrice(priceArs, promoDiscount) : null;
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl bg-card shadow-[var(--shadow-product)] transition hover:-translate-y-1">
@@ -1256,13 +1259,17 @@ function ProductCard({ p, eager = false }: { p: any; eager?: boolean }) {
             Oferta
           </span>
         )}
-        {(promoDiscount || p.free_shipping) && (
+        {(isImportacion || promoDiscount || p.free_shipping) && (
           <div className="absolute right-3 top-3 z-10 flex flex-col items-end gap-1">
-            {promoDiscount && (
+            {isImportacion ? (
+              <span className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#0F2942] to-[#1D4ED8] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white shadow-md border border-sky-300/40">
+                <Plane className="h-3 w-3 text-amber-300" /> IMPORTACIÓN
+              </span>
+            ) : promoDiscount ? (
               <span className="rounded-lg bg-[#E3151A] px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-white shadow-md border border-white/25">
                 {promoDiscount}% OFF
               </span>
-            )}
+            ) : null}
             {p.free_shipping && (
               <span className="flex items-center gap-1 rounded-full bg-green-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-md">
                 <Truck className="h-3 w-3" /> Envío gratis

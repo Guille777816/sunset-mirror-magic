@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ShoppingCart, Truck } from "lucide-react";
+import { ArrowRight, ShoppingCart, Truck, Plane } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getSettings } from "@/lib/settings.functions";
 import { useCurrency } from "@/lib/currency";
@@ -75,6 +75,7 @@ export function FeaturedWhiteSection({ products }: FeaturedWhiteSectionProps) {
     (p) =>
       Number(p.price_ars) > 0 &&
       !econIds.has(p.id) &&
+      !p.slug?.startsWith("importacion-") &&
       /^(CONTINENTAL|MICHELIN|PIRELLI|BRIDGESTONE|GOODYEAR|YOKOHAMA|FATE)$/i.test(String(p.brand || "").trim())
   );
   const displayList =
@@ -97,11 +98,14 @@ export function FeaturedWhiteSection({ products }: FeaturedWhiteSectionProps) {
     const customVehicleBg = (p as any).vehicle_image_url || settings?.category_images?.[`vehicle:${p.id}`] || (p.slug ? settings?.category_images?.[`vehicle:${p.slug}`] : null);
     const customVehicleLabel = (p as any).vehicle_tag || settings?.category_images?.[`vehicle_label:${p.id}`] || (p.slug ? settings?.category_images?.[`vehicle_label:${p.slug}`] : null);
 
+    const isImportacion =
+      Boolean(p.slug?.startsWith("importacion-")) ||
+      String((p as any).vehicle_tag || "").toLowerCase().includes("importaci");
     const autoBackdrop = resolveVehicleBackdrop(p);
     const vehicleBg = customVehicleBg || autoBackdrop.image;
     const vehicleLabel = customVehicleLabel || autoBackdrop.label;
     const priceArs = Number(p.price_ars) || 0;
-    const promoDiscount = priceArs > 0 ? getBrandPromoDiscount(p.brand) : null;
+    const promoDiscount = !isImportacion && priceArs > 0 ? getBrandPromoDiscount(p.brand) : null;
     const promoRefPrice = promoDiscount ? getBrandReferencePrice(priceArs, promoDiscount) : null;
 
     return (
@@ -148,11 +152,15 @@ export function FeaturedWhiteSection({ products }: FeaturedWhiteSectionProps) {
           params={{ slug: p.slug }}
           className="relative z-10 my-4 block aspect-square w-full select-none"
         >
-          {promoDiscount && (
+          {isImportacion ? (
+            <span className="absolute right-2 top-2 z-20 inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#0F2942] to-[#1D4ED8] px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-white shadow-md border border-sky-300/40">
+              <Plane className="h-3.5 w-3.5 text-amber-300" /> IMPORTACIÓN
+            </span>
+          ) : promoDiscount ? (
             <span className="absolute right-2 top-2 z-20 rounded-lg bg-[#E3151A] px-2.5 py-1 text-xs font-black uppercase tracking-wider text-white shadow-md border border-white/25">
               {promoDiscount}% OFF
             </span>
-          )}
+          ) : null}
           {Number(p.price_ars) > 0 && (
             <div className="absolute bottom-2 left-2 z-20 rounded-lg bg-black/85 backdrop-blur-md px-2.5 py-1 text-white shadow-md border border-white/10">
               <span className="text-[9px] font-black uppercase tracking-wider text-emerald-400 block leading-tight">
