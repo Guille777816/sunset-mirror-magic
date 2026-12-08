@@ -103,6 +103,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     name: "Chery",
     origin: "China",
     category: "emergentes",
+    coverImage: "/images/revista/chery.webp",
+    coverCaption: "Chery Tiggo 7 Pro en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#b91c1c",
     accentTo: "#1f2937",
     tagline: "Tiggo 2, Tiggo 4 Pro, Tiggo 7 Pro, Tiggo 8 Pro, Arrizo y QQ",
