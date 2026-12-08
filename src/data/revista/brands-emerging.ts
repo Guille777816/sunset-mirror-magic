@@ -1247,6 +1247,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     name: "Borgward",
     origin: "Alemania / Argentina",
     category: "emergentes",
+    coverImage: "/images/revista/borgward.webp",
+    coverCaption: "Borgward BX7 TS en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#7f1d1d",
     accentTo: "#18181b",
     tagline: "Isabella Clásico y modernos SUVs BX5 / BX7",
