@@ -509,6 +509,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     origin: "Italia",
     category: "uhp",
     featured: true,
+    coverImage: "/images/revista/lamborghini.webp",
+    coverCaption: "Lamborghini Temerario en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#ca8a04",
     accentTo: "#18181b",
     tagline: "Superdeportivos V10, V12 y Super SUV Urus — Medidas originales Ultra High Performance",
@@ -552,9 +554,18 @@ export const BRANDS_UHP: BrandGuide[] = [
         ],
       },
       {
-        name: "Lamborghini Urus, Revuelto, Aventador y Gallardo",
-        subtitle: "Super SUV 4.0 V8 Biturbo y buques insignia V12 / V10.",
+        name: "Lamborghini Temerario, Urus, Revuelto, Aventador y Gallardo",
+        subtitle: "Superdeportivos híbridos V8/V12, Super SUV 4.0 V8 Biturbo y clásicos V10.",
         rows: [
+          {
+            generation: "Temerario",
+            years: "2025–2026",
+            versions: "4.0 V8 Biturbo HPEV (920 CV)",
+            rim: '20" / 21"',
+            front: "255/35ZR20",
+            rear: "325/30ZR21",
+            recommended: "Pilot Sport 4 S / Pilot Sport Cup 2",
+          },
           {
             generation: "Urus / Urus S / Performante / SE",
             years: "2018–2026",
