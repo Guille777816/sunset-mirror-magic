@@ -1730,6 +1730,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     name: "Aston Martin",
     origin: "Reino Unido",
     category: "uhp",
+    coverImage: "/images/revista/aston-martin.webp",
+    coverCaption: "Aston Martin DB12 Volante en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#065f46",
     accentTo: "#0f172a",
     tagline: "DBX / DBX707, Vantage, DB11, DB12 y DBS — Alianza Oficial Pirelli (A8A / AML)",
