@@ -440,6 +440,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "pickups",
     accentFrom: "#1e3a8a",
     accentTo: "#111827",
+    coverImage: "/images/revista/foton.webp",
+    coverCaption: "Foton Auman 270 — Showroom Le Radial SRL",
     tagline: "Tunland G7, Tunland V9, TM1, Aumark y View",
     intro:
       "Pickups medianas y full-size junto con utilitarios y camiones livianos de alto rendimiento comercial.",
