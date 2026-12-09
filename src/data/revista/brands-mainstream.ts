@@ -25,6 +25,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '17"',
             front: "225/70R17 · 265/65R17",
             recommended: "Michelin LTX Force / LTX Trail",
+            continentalOE: "CrossContact ATR / CrossContact LX2",
           },
           {
             generation: "Hilux SRV / SRX / GR-Sport",
@@ -33,6 +34,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '17" / 18"',
             front: "265/65R17 · 265/60R18",
             recommended: "Michelin LTX Force / Primacy SUV+",
+            continentalOE: "CrossContact LX2 / CrossContact ATR",
           },
           {
             generation: "SW4 SRX / Diamond / GR-Sport",
@@ -41,6 +43,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '18"',
             front: "265/60R18",
             recommended: "Michelin LTX Force / Primacy SUV+",
+            continentalOE: "CrossContact LX2 / CrossContact RX",
           },
           {
             generation: "Hilux / SW4 (7ma Gen)",
@@ -62,6 +65,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17"',
             front: "205/55R16 · 225/45R17",
             recommended: "Primacy 4+ / Pilot Sport 5",
+            continentalOE: "EcoContact 6 / PremiumContact 7",
           },
           {
             generation: "Corolla (10ma / 11va Gen)",
@@ -70,6 +74,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17"',
             front: "205/55R16 · 215/50R17",
             recommended: "Michelin Primacy 4+",
+            continentalOE: "PowerContact 2 / UltraContact",
           },
           {
             generation: "Corolla Cross",
@@ -78,6 +83,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '17" / 18"',
             front: "215/60R17 · 225/50R18",
             recommended: "Primacy 4+ / Primacy SUV+",
+            continentalOE: "EcoContact 6 / CrossContact LX2",
           },
           {
             generation: "Yaris / Etios",
@@ -86,6 +92,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '14" / 15" / 16"',
             front: "175/65R14 · 185/60R15 · 195/50R16",
             recommended: "Michelin Energy XM2+ / Primacy 4+",
+            continentalOE: "EcoContact 6 / PowerContact 2",
           },
           {
             generation: "RAV4 / Land Cruiser Prado / Hiace",
@@ -94,6 +101,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16"–19"',
             front: "225/65R17 · 225/60R18 · 235/55R19 · 265/65R17 · 215/75R16C",
             recommended: "Primacy SUV+ / LTX Force / Agilis 3",
+            continentalOE: "EcoContact 6 / CrossContact RX / VanContact",
           },
           {
             generation: "GR Yaris / GR Corolla / GR86 / GR Supra",
@@ -132,6 +140,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17"',
             front: "245/70R16 · 245/65R17",
             recommended: "Michelin LTX Force / LTX Trail",
+            continentalOE: "CrossContact LX2 / CrossContact ATR",
           },
           {
             generation: "Amarok Highline / Extreme / Hero / Black Style",
@@ -162,6 +171,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '15" / 16" / 17" / 18"',
             front: "185/65R15 · 195/55R16 · 205/50R17 · 205/45R18",
             recommended: "Energy XM2+ / Primacy 4+ / Pilot Sport 5",
+            continentalOE: "EcoContact 6 / PowerContact 2 / PremiumContact 7",
           },
           {
             generation: "Golf VII / Golf GTI · Vento / Vento GLI",
@@ -170,6 +180,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17" / 18"',
             front: "205/55R16 · 225/45R17 · 225/40R18",
             recommended: "Primacy 4+ / Pilot Sport 5 / PS4 S",
+            continentalOE: "EcoContact 6 / SportContact 7",
           },
         ],
       },
@@ -276,6 +287,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '18" / 19"',
             front: "235/55R18 · 235/50R19 · 225/60R18",
             recommended: "Primacy SUV+ / Pilot Sport 4 SUV",
+            continentalOE: "EcoContact 6 / CrossContact LX Sport",
           },
           {
             generation: "Mustang GT / Mach 1 / Dark Horse",
@@ -285,6 +297,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             front: "255/40ZR19",
             rear: "275/40ZR19",
             recommended: "Michelin Pilot Sport 4 S",
+            continentalOE: "SportContact 7",
           },
           {
             generation: "EcoSport / Focus / Fiesta / Ka / Transit",
@@ -293,6 +306,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '15"–17"',
             front: "195/55R15 · 205/60R16 · 205/55R16 · 215/50R17 · 235/65R16C",
             recommended: "Energy XM2+ / Primacy 4+ / Agilis 3",
+            continentalOE: "EcoContact 6 / PowerContact 2 / VanContact Ultra",
           },
         ],
       },
@@ -396,6 +410,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '15" / 16" / 17"',
             front: "185/60R15 · 195/55R16 · 205/45R17",
             recommended: "Michelin Energy XM2+ / Primacy 4+",
+            continentalOE: "PowerContact 2 / EcoContact 6",
           },
           {
             generation: "Pulse / Fastback / Abarth",
@@ -404,6 +419,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17" / 18"',
             front: "195/60R16 · 205/50R17 · 215/45R18",
             recommended: "Primacy 4+ / Pilot Sport 5",
+            continentalOE: "EcoContact 6 / PremiumContact 7",
           },
           {
             generation: "Mobi / Palio / Siena / Punto / 500",
@@ -412,6 +428,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '14" / 15" / 16" / 17"',
             front: "175/65R14 · 185/65R15 · 195/45R16 · 205/40R17",
             recommended: "Energy XM2+ / Pilot Sport 4",
+            continentalOE: "EcoContact 6 / UltraContact",
           },
         ],
       },
@@ -425,6 +442,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17" / 18"',
             front: "215/65R16 · 225/65R17 · 225/60R18",
             recommended: "Michelin LTX Force / Primacy SUV+",
+            continentalOE: "CrossContact LX2 / CrossContact ATR",
           },
           {
             generation: "Strada / Fiorino / Ducato",
@@ -433,6 +451,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '14" / 15" / 16"',
             front: "175/70R14 · 195/65R15 · 205/60R15 · 205/55R16 · 215/75R16C",
             recommended: "Energy XM2+ / Agilis 3",
+            continentalOE: "PowerContact 2 / VanContact Ultra",
           },
         ],
       },
@@ -467,6 +486,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '15" / 16" / 17"',
             front: "185/65R15 · 205/55R16 · 205/60R16 · 205/55R17",
             recommended: "Energy XM2+ / Primacy 4+",
+            continentalOE: "EcoContact 6 / PowerContact 2",
           },
           {
             generation: "Duster / Oroch / Captur / Arkana / Koleos",
@@ -484,6 +504,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 18"',
             front: "255/70R16 · 255/60R18",
             recommended: "Michelin LTX Force / Primacy SUV+",
+            continentalOE: "CrossContact LX2 / CrossContact ATR",
           },
           {
             generation: "Kangoo / Master",
@@ -492,6 +513,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '14" / 15" / 16"',
             front: "175/65R14 · 185/65R15 · 225/65R16C",
             recommended: "Michelin Agilis 3 / Energy XM2+",
+            continentalOE: "VanContact Ultra / VanContact 200",
           },
           {
             generation: "Mégane III RS / Mégane IV RS",
@@ -526,6 +548,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '15" / 16" / 17"',
             front: "185/65R15 · 195/55R16 · 205/45R17",
             recommended: "Energy XM2+ / Primacy 4+ / Pilot Sport 5",
+            continentalOE: "EcoContact 6 / PowerContact 2",
           },
           {
             generation: "Nuevo Peugeot 2008",
@@ -534,6 +557,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '17"',
             front: "215/60R17",
             recommended: "Michelin Primacy 4+",
+            continentalOE: "EcoContact 6 / PremiumContact 7",
           },
           {
             generation: "Peugeot 308 / 408 / 2008 (1ra Gen)",
@@ -542,6 +566,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17" / 18"',
             front: "205/60R16 · 205/55R16 · 225/45R17 · 225/40R18",
             recommended: "Primacy 4+ / Pilot Sport 5",
+            continentalOE: "EcoContact 6 / SportContact 7",
           },
           {
             generation: "Peugeot 3008 / 5008",
@@ -559,6 +584,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '14" / 16"',
             front: "175/65R14 · 215/65R16C · 215/75R16C",
             recommended: "Michelin Agilis 3",
+            continentalOE: "VanContact Ultra / VanContact 200",
           },
         ],
       },
@@ -587,14 +613,16 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '15" / 16" / 17"',
             front: "195/65R15 · 205/60R16 · 215/60R17",
             recommended: "Energy XM2+ / Primacy 4+",
+            continentalOE: "EcoContact 6 / PowerContact 2",
           },
           {
-            generation: "C4 Cactus / C4 Lounge",
-            years: "2014–2025",
-            versions: "VTi, Feel, Shine THP",
-            rim: '16" / 17"',
-            front: "205/55R16 · 205/55R17 · 225/45R17",
-            recommended: "Michelin Primacy 4+",
+            generation: "C4 Cactus / C4 Híbrido / C4 Lounge",
+            years: "2014–2026",
+            versions: "VTi, Feel, Shine THP, C4 Híbrido",
+            rim: '16" / 17" / 18"',
+            front: "205/55R16 · 205/55R17 · 195/60R18",
+            recommended: "Michelin Primacy 4+ / e.Primacy",
+            continentalOE: "EcoContact 6 / EcoContact 6 Q",
           },
           {
             generation: "C5 Aircross",
@@ -603,6 +631,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '18"',
             front: "225/55R18",
             recommended: "Michelin Primacy 4+ / Pilot Sport 4 SUV",
+            continentalOE: "EcoContact 6 / PremiumContact 7",
           },
           {
             generation: "Berlingo / Jumpy / Jumper",
@@ -611,6 +640,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '14" / 16"',
             front: "175/65R14 · 215/65R16C · 215/75R16C",
             recommended: "Michelin Agilis 3",
+            continentalOE: "VanContact Ultra / VanContact 200",
           },
         ],
       },
@@ -637,6 +667,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '17"',
             front: "215/55R17",
             recommended: "Michelin Primacy 4+ / Primacy SUV+",
+            continentalOE: "EcoContact 6 / CrossContact LX2",
           },
           {
             generation: "ZR-V / CR-V (5ta y 6ta Gen)",
@@ -645,6 +676,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '17" / 18" / 19"',
             front: "215/60R17 · 235/60R18 · 235/55R19",
             recommended: "Primacy SUV+ / Pilot Sport 4 SUV",
+            continentalOE: "CrossContact LX Sport / EcoContact 6 Q",
           },
           {
             generation: "Civic / Civic e:HEV / Civic Type R",
@@ -653,6 +685,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17" / 18" / 19"',
             front: "205/55R16 · 215/50R17 · 235/40R18 · 265/30ZR19",
             recommended: "Primacy 4+ / Pilot Sport 5 / PS4 S",
+            continentalOE: "EcoContact 6 / SportContact 7",
           },
           {
             generation: "Fit / WR-V / City",
@@ -695,6 +728,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17" / 18"',
             front: "255/70R16 · 255/65R17 · 255/60R18",
             recommended: "Michelin LTX Force / LTX Trail",
+            continentalOE: "CrossContact LX2 / CrossContact ATR",
           },
           {
             generation: "Kicks / Kicks Play",
@@ -703,6 +737,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17"',
             front: "205/60R16 · 205/55R17",
             recommended: "Michelin Primacy 4+",
+            continentalOE: "PowerContact 2 / EcoContact 6",
           },
           {
             generation: "Versa / Sentra / March / Note",
@@ -711,6 +746,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '15" / 16" / 17"',
             front: "185/65R15 · 205/55R16 · 215/50R17",
             recommended: "Energy XM2+ / Primacy 4+",
+            continentalOE: "EcoContact 6 / PowerContact 2",
           },
           {
             generation: "X-Trail / X-Trail e-POWER / Murano",
@@ -719,6 +755,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '18" / 19" / 20"',
             front: "225/60R18 · 235/55R19 · 235/55R20",
             recommended: "Primacy SUV+ / Pilot Sport 4 SUV",
+            continentalOE: "EcoContact 6 Q / CrossContact RX",
           },
           {
             generation: "Nissan GT-R (R35) / 370Z",
@@ -754,6 +791,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '17" / 18"',
             front: "215/60R17 · 225/55R18",
             recommended: "Primacy SUV+ / LTX Force",
+            continentalOE: "CrossContact LX2 / EcoContact 6",
           },
           {
             generation: "Compass / Commander",
@@ -762,6 +800,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '17" / 18" / 19"',
             front: "225/60R17 · 225/55R18 · 235/45R19 · 235/50R19",
             recommended: "Primacy SUV+ / Pilot Sport 4 SUV",
+            continentalOE: "CrossContact RX / EcoContact 6 Q",
           },
           {
             generation: "Wrangler / Gladiator",
@@ -770,6 +809,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '17" / 18"',
             front: "255/70R18 · 255/75R17 · 285/70R17",
             recommended: "LTX Force / BFGoodrich All-Terrain",
+            continentalOE: "CrossContact ATR / TerrainContact A/T",
           },
           {
             generation: "Grand Cherokee / SRT",
@@ -778,6 +818,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '20" / 21"',
             front: "265/50R20 · 275/45R21 · 295/45ZR20",
             recommended: "Pilot Sport 4 SUV / Latitude Sport 3",
+            continentalOE: "CrossContact LX Sport / SportContact 6",
           },
         ],
       },
@@ -848,6 +889,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '14" / 15" / 16"',
             front: "165/60R14 · 185/60R15 · 195/55R16 · 205/55R16",
             recommended: "Michelin Energy XM2+ / Primacy 4+",
+            continentalOE: "EcoContact 6 / PowerContact 2",
           },
           {
             generation: "Creta / Kona / Kona Hybrid",
@@ -856,6 +898,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17" / 18"',
             front: "205/65R16 · 215/60R17 · 215/55R18",
             recommended: "Michelin Primacy 4+ / Primacy SUV+",
+            continentalOE: "EcoContact 6 / PremiumContact 7",
           },
           {
             generation: "Tucson / Santa Fe",
@@ -864,6 +907,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '17" / 18" / 19" / 20"',
             front: "225/60R17 · 235/60R18 · 235/55R19 · 255/45R20",
             recommended: "Primacy SUV+ / Pilot Sport 4 SUV",
+            continentalOE: "CrossContact LX Sport / EcoContact 6 Q",
           },
           {
             generation: "Staria / H1 / Veloster",
@@ -898,6 +942,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '14" / 16" / 17"',
             front: "175/65R14 · 205/55R16 · 205/50R17 · 225/45R17",
             recommended: "Energy XM2+ / Primacy 4+ / Pilot Sport 5",
+            continentalOE: "EcoContact 6 / PremiumContact 7",
           },
           {
             generation: "Seltos / Soul / Niro",
@@ -906,6 +951,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '17" / 18"',
             front: "215/60R17 · 215/55R17 · 235/45R18",
             recommended: "Michelin Primacy 4+ / Primacy SUV+",
+            continentalOE: "EcoContact 6 / CrossContact LX2",
           },
           {
             generation: "Sportage / Sorento / Carnival",
@@ -914,6 +960,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '18" / 19"',
             front: "235/60R18 · 235/55R19 · 235/55R18",
             recommended: "Primacy SUV+ / Pilot Sport 4 SUV",
+            continentalOE: "CrossContact LX Sport / EcoContact 6 Q",
           },
           {
             generation: "K2500 Chasis / Utilitario",
@@ -1040,6 +1087,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17" / 18" / 19"',
             front: "205/60R16 · 215/55R18 · 225/65R17 · 225/55R19",
             recommended: "Primacy 4+ / Primacy SUV+",
+            continentalOE: "EcoContact 6 / PremiumContact 7",
           },
           {
             generation: "BT-50 Pickup",
@@ -1162,6 +1210,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17" / 18" / 19"',
             front: "205/55R16 · 225/45R17 · 225/40R18 · 235/35ZR19",
             recommended: "Primacy 4+ / Pilot Sport 5 / PS4 S",
+            continentalOE: "EcoContact 6 / SportContact 7",
           },
           {
             generation: "Ibiza / Arona / Ateca",
@@ -1170,6 +1219,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '15" / 16" / 17" / 18"',
             front: "185/60R15 · 205/60R16 · 215/55R17 · 215/50R18",
             recommended: "Energy XM2+ / Primacy 4+",
+            continentalOE: "EcoContact 6 / UltraContact",
           },
         ],
       },

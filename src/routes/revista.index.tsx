@@ -11,7 +11,7 @@ export const Route = createFileRoute("/revista/")({
       {
         name: "description",
         content:
-          "Pasá hoja por hoja la Revista de Marcas de Le Radial SRL: medidas originales de neumáticos Michelin para las 82 marcas de autos, SUVs, pickups y superdeportivos en Argentina.",
+          "Pasá hoja por hoja la Revista de Marcas de Le Radial SRL: medidas originales de neumáticos Michelin y Continental OE para las 85 marcas de autos, SUVs, pickups y superdeportivos en Argentina.",
       },
       {
         property: "og:title",

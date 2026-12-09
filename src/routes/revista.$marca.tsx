@@ -64,7 +64,7 @@ function BrandRevistaPage() {
           </h1>
           <p className="mt-2 text-sm text-stone-600">
             Esa marca no figura en esta edición. Podés volver a la tapa y elegir cualquiera de las
-            82 hojas en el índice.
+            85 hojas en el índice.
           </p>
           <Link
             to="/revista"

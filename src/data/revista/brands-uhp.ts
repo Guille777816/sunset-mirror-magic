@@ -637,6 +637,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/30ZR20 (90Y)",
             rear: "305/30ZR20 (103Y)",
             recommended: "Pilot Sport 4 S (AO) / Cup 2",
+            continentalOE: "SportContact 6 / SportContact 7 (RO1)",
           },
           {
             generation: "RS6 Avant / RS7 Sportback (C8)",
@@ -655,6 +656,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "265/30ZR19 · 255/30ZR19",
             rear: "245/35ZR19 · 235/35ZR19",
             recommended: "Pilot Sport 4 S / Cup 2 (AO)",
+            continentalOE: "SportContact 7 (RO1)",
           },
           {
             generation: "RS Q8 / SQ8",
@@ -663,6 +665,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '22" / 23"',
             front: "295/40R22 · 295/35ZR23",
             recommended: "Pilot Sport 4 SUV / PS4 S (AO)",
+            continentalOE: "SportContact 6 (AO) / SportContact 7",
           },
           {
             generation: "e-tron GT / RS e-tron GT",
@@ -672,6 +675,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/45R20 · 265/35ZR21",
             rear: "285/40R20 · 305/30ZR21",
             recommended: "Pilot Sport 4 / PS4 S (NF0/AO)",
+            continentalOE: "SportContact 7 / ProContact RX (AO)",
           },
         ],
       },
@@ -685,6 +689,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '16" / 17" / 18"',
             front: "195/55R16 · 215/45R17 · 215/40R18",
             recommended: "Primacy 4+ / Pilot Sport 5",
+            continentalOE: "EcoContact 6 (AO) / PremiumContact 7 (AO)",
           },
           {
             generation: "Audi A3 / S3",
@@ -693,6 +698,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '17" / 18" / 19"',
             front: "225/45R17 · 225/40R18 · 235/35R19",
             recommended: "Pilot Sport 5 / Pilot Sport 4 S (AO)",
+            continentalOE: "EcoContact 6 (AO) / SportContact 7 (AO)",
           },
           {
             generation: "Audi A4 / A5 / S4 / S5",
@@ -701,6 +707,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '17" / 18" / 19"',
             front: "225/50R17 · 245/40R18 · 255/35R19",
             recommended: "Primacy 4+ / Pilot Sport 5 / PS4 S (AO)",
+            continentalOE: "EcoContact 6 Q (AO) / SportContact 6 (AO)",
           },
           {
             generation: "Audi A6 / A7",
@@ -709,6 +716,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '18" / 19" / 20"',
             front: "225/55R18 · 245/45R19 · 255/40R20",
             recommended: "Primacy 4+ / Pilot Sport 4 (AO)",
+            continentalOE: "EcoContact 6 Q (AO) / PremiumContact 7 (AO)",
           },
         ],
       },
@@ -784,6 +792,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "275/35ZR19",
             rear: "285/30ZR20",
             recommended: "Pilot Sport 4 S (*) / Cup 2 (*)",
+            continentalOE: "SportContact 7 (*)",
           },
           {
             generation: "M3 (F80) / M4 (F82) / M2 (F87)",
@@ -793,6 +802,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "255/35ZR19 · 245/35ZR19",
             rear: "275/35ZR19 · 265/35ZR19",
             recommended: "Pilot Super Sport (*) / Pilot Sport 4 S (*)",
+            continentalOE: "SportContact 7 / ContiSportContact 5P (*)",
           },
           {
             generation: "M5 (F90) / M8 Competition",
@@ -802,6 +812,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "275/35ZR20",
             rear: "285/35ZR20",
             recommended: "Pilot Sport 4 S (*)",
+            continentalOE: "SportContact 7 (*)",
           },
           {
             generation: "X5 M / X6 M Competition (F95/F96)",
@@ -811,6 +822,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "295/35ZR21",
             rear: "315/35ZR22",
             recommended: "Pilot Sport 4 S (*)",
+            continentalOE: "SportContact 6 / SportContact 7 (*)",
           },
         ],
       },
@@ -825,6 +837,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "225/45R17 · 225/40R18",
             rear: "225/45R17 · 245/35R18 · 255/35R18",
             recommended: "Pilot Sport 5 / Pilot Sport 4 ZP (*)",
+            continentalOE: "EcoContact 6 (*) / PremiumContact 7 (*)",
           },
           {
             generation: "Serie 3 / Serie 4 (F30 / G20 / G22)",
@@ -1392,6 +1405,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "255/45R19 · 265/35ZR21",
             rear: "285/40R19 · 295/30ZR21",
             recommended: "Pilot Sport 4 S (T0 Acoustic)",
+            continentalOE: "SportContact 7 / ProContact RX ContiSilent (T0)",
           },
           {
             generation: "Model X / Model X Plaid",
@@ -1401,6 +1415,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "265/45R20 · 265/35ZR22",
             rear: "275/45R20 · 285/35ZR22",
             recommended: "Pilot Sport 4 SUV / Pilot Sport EV",
+            continentalOE: "CrossContact LX Sport / SportContact 6 ContiSilent",
           },
         ],
       },
@@ -1528,6 +1543,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '17" / 18"',
             front: "225/45R17 · 225/50R17 · 235/45R18",
             recommended: "Primacy 4+ / Pilot Sport 5",
+            continentalOE: "EcoContact 6 (VOL) / PremiumContact 7",
           },
         ],
       },
@@ -1639,6 +1655,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '18" / 19"',
             front: "245/40ZR18 · 245/35ZR19",
             recommended: "Michelin Pilot Sport 5 / PS4 S",
+            continentalOE: "SportContact 7",
           },
           {
             generation: "BRZ",
@@ -1647,6 +1664,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '17" / 18"',
             front: "215/45R17 · 215/40R18",
             recommended: "Michelin Pilot Sport 4 / PS5",
+            continentalOE: "PremiumContact 7 / SportContact 7",
           },
           {
             generation: "XV / Crosstrek / Impreza",
@@ -1655,6 +1673,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '17" / 18"',
             front: "225/60R17 · 225/55R18 · 205/55R16",
             recommended: "Primacy 4+ / Primacy SUV+",
+            continentalOE: "CrossContact LX2 / EcoContact 6",
           },
           {
             generation: "Forester",
@@ -1663,6 +1682,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '17" / 18"',
             front: "225/60R17 · 225/55R18",
             recommended: "Primacy SUV+ / LTX Force",
+            continentalOE: "CrossContact LX2 / CrossContact ATR",
           },
           {
             generation: "Outback / Evoltis",
@@ -1671,6 +1691,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '18" / 20"',
             front: "225/60R18 · 245/50R20",
             recommended: "Primacy SUV+ / Pilot Sport 4 SUV",
+            continentalOE: "CrossContact RX / EcoContact 6",
           },
         ],
       },
