@@ -1000,6 +1000,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "pickups",
     accentFrom: "#991b1b",
     accentTo: "#111827",
+    coverImage: "/images/revista/gmc.webp",
+    coverCaption: "GMC Sierra 1500 AT4 — Showroom Le Radial SRL",
     tagline: "Sierra 1500/2500, Yukon, Acadia y Hummer EV",
     intro:
       "Pickups full-size y SUVs americanos de gran porte con neumáticos reforzados de alto índice de carga.",
