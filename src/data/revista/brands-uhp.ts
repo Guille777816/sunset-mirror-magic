@@ -1783,6 +1783,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     name: "Bentley",
     origin: "Reino Unido",
     category: "uhp",
+    coverImage: "/images/revista/bentley.webp",
+    coverCaption: "Bentley Continental GT en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#14532d",
     accentTo: "#09090b",
     tagline: "Continental GT, Flying Spur y Bentayga — Equipo Original Pirelli (B / B1)",
