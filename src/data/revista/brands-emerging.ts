@@ -184,6 +184,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "emergentes",
     accentFrom: "#18181b",
     accentTo: "#334155",
+    coverImage: "/images/revista/gwm.webp",
+    coverCaption: "GWM Haval Jolion — Showroom Le Radial SRL",
     tagline: "Poer, Tank 300, Ora 03 Eléctrico y gama Haval",
     intro:
       "Great Wall Motors (GWM) integra pickups medianas Poer, el todoterreno Tank 300 y el eléctrico Ora 03.",
