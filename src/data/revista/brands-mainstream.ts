@@ -209,6 +209,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     origin: "Estados Unidos",
     category: "pickups",
     featured: true,
+    coverImage: "/images/revista/ford.webp",
+    coverCaption: "Ford F-150 Raptor R en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#1e40af",
     accentTo: "#0f172a",
     tagline: "Ranger Nueva Gen, Ranger Raptor, F-150, Maverick, Bronco, Territory y Mustang",
