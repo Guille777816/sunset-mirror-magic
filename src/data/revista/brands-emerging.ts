@@ -636,15 +636,25 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     name: "FAW",
     origin: "China",
     category: "pickups",
+    coverImage: "/images/revista/faw.webp",
+    coverCaption: "FAW Bestune B70 en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#1e3a8a",
     accentTo: "#111827",
-    tagline: "Actis V80, X40 y utilitarios livianos",
+    tagline: "Bestune B70, X40, T77 y utilitarios Actis V80",
     intro:
-      "Vehículos utilitarios y SUVs compactos del gigante chino FAW.",
+      "Sedanes ejecutivos Bestune, SUVs compactos y utilitarios del gigante chino FAW.",
     models: [
       {
-        name: "FAW Actis V80 y Bestune X40",
+        name: "FAW Bestune B70, X40 / T77 y Actis V80",
         rows: [
+          {
+            generation: "Bestune B70",
+            years: "2021–2026",
+            versions: "1.5T / 2.0T Fastback Sedán",
+            rim: '18" / 19"',
+            front: "225/50R18 · 225/45R19",
+            recommended: "Michelin Primacy 4+ / Pilot Sport 5",
+          },
           {
             generation: "Actis V80 / T80",
             years: "2018–2025",
