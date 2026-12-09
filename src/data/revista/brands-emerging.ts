@@ -686,6 +686,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "emergentes",
     accentFrom: "#334155",
     accentTo: "#0f172a",
+    coverImage: "/images/revista/gac.webp",
+    coverCaption: "GAC Emkoo — Showroom Le Radial SRL",
     tagline: "GS3 Emzoom, Emkoo, GS8 y Aion Eléctricos",
     intro:
       "Diseño futurista y SUVs de alta tecnología con rodados de 18\" a 20\".",
