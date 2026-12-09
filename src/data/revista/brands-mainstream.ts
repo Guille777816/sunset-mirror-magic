@@ -395,6 +395,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     name: "Fiat",
     origin: "Italia",
     category: "populares",
+    coverImage: "/images/revista/fiat.webp",
+    coverCaption: "Fiat 600 Hybrid / 600e en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#991b1b",
     accentTo: "#18181b",
     tagline: "Cronos, Pulse, Fastback, Toro, Strada, Titano, Argo, Mobi, 500 Abarth y Ducato",
@@ -404,6 +406,15 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
       {
         name: "Cronos, Argo, Mobi, Pulse, Fastback y 500 / Abarth",
         rows: [
+          {
+            generation: "Nuevo Fiat 600 / 600e Hybrid",
+            years: "2024–2026",
+            versions: "Hybrid / 600e Eléctrico / La Prima",
+            rim: '17" / 18"',
+            front: "215/60R17 · 215/55R18",
+            recommended: "Michelin e.Primacy / Primacy 4+",
+            continentalOE: "EcoContact 6 Q",
+          },
           {
             generation: "Cronos / Argo",
             years: "2018–2026",
