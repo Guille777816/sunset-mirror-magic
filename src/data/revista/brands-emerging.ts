@@ -1310,6 +1310,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     name: "Dacia",
     origin: "Rumania / Europa",
     category: "populares",
+    coverImage: "/images/revista/dacia.webp",
+    coverCaption: "Dacia Sandero Stepway en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#3f6212",
     accentTo: "#18181b",
     tagline: "Duster, Sandero, Stepway, Jogger y Spring Electric — Equipo Original Continental",
