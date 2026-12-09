@@ -824,21 +824,23 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     name: "Arcfox",
     origin: "China",
     category: "electricos",
+    coverImage: "/images/revista/arcfox.webp",
+    coverCaption: "Arcfox Alpha S5 en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#0369a1",
     accentTo: "#0f172a",
-    tagline: "Alpha S, Alpha T y Kaola — Gama eléctrica premium del grupo BAIC",
+    tagline: "Alpha S5, Alpha S, Alpha T y Alpha T5 — Gama eléctrica premium del grupo BAIC",
     intro:
       "Vehículos 100% eléctricos de alto desempeño desarrollados junto a Magna, equipados con neumáticos de baja resistencia y silencio acústico.",
     models: [
       {
-        name: "Arcfox Alpha S, Alpha T y Alpha T5",
+        name: "Arcfox Alpha S5, Alpha S, Alpha T y Alpha T5",
         rows: [
           {
-            generation: "Alpha S / Alpha T / Alpha T5",
+            generation: "Alpha S5 / Alpha S / Alpha T / Alpha T5",
             years: "2022–2026",
             versions: "EV RWD y AWD",
             rim: '19" / 20"',
-            front: "235/50R19 · 245/45R20",
+            front: "235/50R19 · 245/45R19 · 245/45R20",
             recommended: "Michelin Pilot Sport EV / e.Primacy",
           },
         ],
