@@ -1246,15 +1246,25 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     name: "Autobianchi",
     origin: "Italia",
     category: "emergentes",
+    coverImage: "/images/revista/autobianchi.webp",
+    coverCaption: "Autobianchi Bianchina Trasformabile en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#991b1b",
     accentTo: "#18181b",
-    tagline: "A112, A112 Abarth y Y10 — Clásicos italianos de colección",
+    tagline: "Bianchina, A112, A112 Abarth y Y10 — Clásicos italianos de colección",
     intro:
       "Pequeños deportivos y clásicos urbanos italianos de colección.",
     models: [
       {
-        name: "Autobianchi A112 / Abarth y Y10",
+        name: "Autobianchi Bianchina, A112 / Abarth y Y10",
         rows: [
+          {
+            generation: "Bianchina Trasformabile / Cabriolet",
+            years: "1957–1969",
+            versions: "Clásico de colección",
+            rim: '12"',
+            front: "125R12 · 135/80R12",
+            recommended: "Michelin Classic / Colección",
+          },
           {
             generation: "A112 / Y10",
             years: "1975–1995",
