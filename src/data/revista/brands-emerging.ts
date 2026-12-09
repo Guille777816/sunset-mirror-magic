@@ -330,6 +330,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "emergentes",
     accentFrom: "#1e40af",
     accentTo: "#0f172a",
+    coverImage: "/images/revista/geely.webp",
+    coverCaption: "Geely Starray — Showroom Le Radial SRL",
     tagline: "Coolray, Emgrand, Emgrand X7 Sport, EX5 Eléctrico y Geometry",
     intro:
       "Ingeniería moderna compartida con el grupo Volvo/Geely en sedanes, SUVs y eléctricos.",
