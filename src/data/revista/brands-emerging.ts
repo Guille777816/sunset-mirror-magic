@@ -1210,15 +1210,25 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     name: "Asia Motors",
     origin: "Corea del Sur",
     category: "pickups",
+    coverImage: "/images/revista/asia.webp",
+    coverCaption: "Asia Rocsta 4x4 en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#334155",
     accentTo: "#0f172a",
-    tagline: "Towner, Topic y Rocsta — Utilitarios y 4x4 clásicos",
+    tagline: "Rocsta 4x4, Towner y Topic — Clásico todoterreno y utilitarios",
     intro:
-      "Minivans urbanas y utilitarios livianos de reparto con neumáticos reforzados de carga.",
+      "El clásico 4x4 Asia Rocsta junto con las minivans urbanas y utilitarios de reparto Towner y Topic.",
     models: [
       {
-        name: "Asia Towner, Topic y Rocsta",
+        name: "Asia Rocsta 4x4, Towner y Topic",
         rows: [
+          {
+            generation: "Rocsta 4x4",
+            years: "1992–1999",
+            versions: "1.8 Nafta / 2.2 Diésel 4x4",
+            rim: '15"',
+            front: "205/75R15 · 215/75R15 · 235/75R15",
+            recommended: "Michelin LTX Force / BFGoodrich All-Terrain",
+          },
           {
             generation: "Towner / Topic",
             years: "1993–2002",
