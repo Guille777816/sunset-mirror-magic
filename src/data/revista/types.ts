@@ -20,6 +20,8 @@ export interface FitmentRow {
   rear?: string;
   /** Línea Michelin y homologación recomendada */
   recommended: string;
+  /** Equipo Original Continental de fábrica (cuando aplica) */
+  continentalOE?: string;
 }
 
 export interface ModelSection {

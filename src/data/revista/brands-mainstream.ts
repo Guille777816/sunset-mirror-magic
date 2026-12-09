@@ -140,6 +140,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '18" / 19" / 20"',
             front: "255/60R18 · 255/55R19 · 255/50R20",
             recommended: "Pilot Sport 4 SUV / LTX Force / Latitude Sport 3",
+            continentalOE: "CrossContact LX Sport / CrossContact ATR",
           },
         ],
       },
@@ -182,6 +183,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17"',
             front: "205/60R16 · 205/55R17",
             recommended: "Michelin Primacy 4+",
+            continentalOE: "PowerContact 2 / EcoContact 6",
           },
           {
             generation: "Taos / Tiguan Allspace",
@@ -190,6 +192,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '18" / 19"',
             front: "215/55R18 · 235/55R18 · 235/50R19",
             recommended: "Primacy 4+ / Pilot Sport 4 SUV",
+            continentalOE: "EcoContact 6 Q / PremiumContact 7",
           },
           {
             generation: "Touareg",
@@ -227,6 +230,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17" / 18" / 20"',
             front: "255/70R16 · 255/70R17 · 255/65R18 · 255/55R20",
             recommended: "Michelin LTX Force / LTX Trail / Primacy SUV+",
+            continentalOE: "CrossContact LX2 / CrossContact ATR",
           },
           {
             generation: "Ranger Raptor",
@@ -318,6 +322,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '14" / 15" / 16"',
             front: "185/70R14 · 185/65R15 · 195/55R16",
             recommended: "Michelin Energy XM2+ / Primacy 4+",
+            continentalOE: "PowerContact 2 / UltraContact",
           },
           {
             generation: "Tracker / Montana / Spin",
@@ -326,6 +331,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17"',
             front: "205/60R16 · 215/60R16 · 215/55R17",
             recommended: "Michelin Primacy 4+ / Energy XM2+",
+            continentalOE: "PowerContact 2 / EcoContact 6",
           },
           {
             generation: "Cruze / Equinox",
@@ -469,6 +475,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16" / 17" / 18"',
             front: "215/65R16 · 215/60R17 · 225/60R18",
             recommended: "LTX Force / Primacy SUV+",
+            continentalOE: "CrossContact LX2 / EcoContact 6",
           },
           {
             generation: "Alaskan",
@@ -543,6 +550,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '18" / 19"',
             front: "225/55R18 · 205/55R19 · 235/50R19",
             recommended: "Primacy 4+ / e.Primacy / Pilot Sport 4 SUV",
+            continentalOE: "EcoContact 6 / CrossContact LX2",
           },
           {
             generation: "Partner / Expert / Boxer",
@@ -1257,6 +1265,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rim: '16"',
             front: "225/65R16C · 235/65R16C",
             recommended: "Michelin Agilis 3",
+            continentalOE: "VanContact Ultra / VanContact 200",
           },
           {
             generation: "Daily Dual / Chasis Pesado",

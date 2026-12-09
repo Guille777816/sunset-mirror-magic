@@ -226,6 +226,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/35ZR20",
             rear: "305/30ZR21",
             recommended: "Pilot Sport 4 S (NA0 / NA1)",
+            continentalOE: "SportContact 7 (N)",
           },
           {
             generation: "992 Turbo / Turbo S",
@@ -397,6 +398,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "285/40R21",
             rear: "315/35R21",
             recommended: "Pilot Sport 4 SUV (NC0)",
+            continentalOE: "SportContact 6 / CrossContact LX Sport (NC0)",
           },
           {
             generation: "E3 / 9YA (20\")",
@@ -406,6 +408,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "275/45R20",
             rear: "305/40R20",
             recommended: "Pilot Sport 4 SUV / Latitude Sport 3 (NC0)",
+            continentalOE: "CrossContact LX Sport (NC0)",
           },
           {
             generation: "958 / 957 / 955",
@@ -642,6 +645,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '21" / 22"',
             front: "275/35ZR21 · 285/30ZR22",
             recommended: "Pilot Sport 4 S (AO)",
+            continentalOE: "SportContact 7 / SportContact 6 (RO1)",
           },
           {
             generation: "RS3 Sedan / Sportback",
@@ -719,6 +723,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "235/55R19 · 235/50R20 · 235/45R21",
             rear: "255/50R19 · 255/45R20 · 255/40R21",
             recommended: "Pilot Sport EV / e.Primacy / PS4 SUV (AO)",
+            continentalOE: "EcoContact 6 Q (AO)",
           },
           {
             generation: "Audi Q2 / Q3 / Q3 Sportback",
@@ -727,6 +732,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '17" / 18" / 19"',
             front: "215/55R17 · 235/55R18 · 255/45R19",
             recommended: "Primacy 4+ / Pilot Sport 4 SUV (AO)",
+            continentalOE: "EcoContact 6 (AO) / PremiumContact 7 (AO)",
           },
           {
             generation: "Audi Q5 / SQ5",
@@ -735,6 +741,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '18" / 19" / 20"',
             front: "235/60R18 · 235/55R19 · 255/45R20",
             recommended: "Pilot Sport 4 SUV / Latitude Sport 3 (AO)",
+            continentalOE: "EcoContact 6 Q (AO) / CrossContact LX Sport (AO)",
           },
           {
             generation: "Audi Q7 / Q8",
@@ -743,6 +750,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '20" / 21" / 22"',
             front: "285/45R20 · 285/45R21 · 285/40R22",
             recommended: "Pilot Sport 4 SUV (AO)",
+            continentalOE: "SportContact 6 (AO) / EcoContact 6 Q (AO)",
           },
         ],
       },
@@ -826,6 +834,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "225/45R18 · 225/40R19",
             rear: "255/40R18 · 255/35R19",
             recommended: "Pilot Sport 4 / PS4 S (*) ZP",
+            continentalOE: "EcoContact 6 Q (*) / SportContact 7 (*)",
           },
           {
             generation: "Serie 5 (G30 / G60)",
@@ -835,6 +844,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/45R18 · 245/40R19 · 245/35R20",
             rear: "275/40R18 · 275/35R19 · 275/30R20",
             recommended: "Primacy 4 ZP (*) / Pilot Sport 4 S (*)",
+            continentalOE: "EcoContact 6 Q (*) / PremiumContact 7 (*)",
           },
         ],
       },
@@ -848,6 +858,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '18" / 19"',
             front: "225/50R18 · 225/45R19 · 245/45R19",
             recommended: "Primacy 4+ / Pilot Sport 4 SUV (*)",
+            continentalOE: "EcoContact 6 Q (*) / PremiumContact 6 (*)",
           },
           {
             generation: "X3 / X4 (G01 / G02)",
@@ -857,6 +868,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/50R19 · 245/45R20 · 245/40R21",
             rear: "245/50R19 · 275/40R20 · 275/35R21",
             recommended: "Pilot Sport 4 SUV / Latitude Sport 3 ZP (*)",
+            continentalOE: "EcoContact 6 Q (*) / SportContact 6 (*)",
           },
           {
             generation: "X5 / X6 (G05 / G06)",
@@ -866,6 +878,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "275/45R20 · 275/40R21 · 275/35R22",
             rear: "305/40R20 · 315/35R21 · 315/30R22",
             recommended: "Pilot Sport 4 SUV (*)",
+            continentalOE: "PremiumContact 6 (*) / SportContact 6 (*)",
           },
         ],
       },
@@ -883,10 +896,10 @@ export const BRANDS_UHP: BrandGuide[] = [
     accentTo: "#09090b",
     tagline: "Clase A, C, E, S, SUVs GLC/GLE y toda la familia Mercedes-AMG (MO / MO1)",
     intro:
-      "Desde un Clase A 200 o una GLC 300 hasta un AMG GT 63 S, C 63 AMG o Clase G 63: consultá las medidas originales con homologación Mercedes (MO) y AMG (MO1) disponibles en Le Radial SRL.",
+      "Desde un Clase A 200 o una GLC / GLE equipados de fábrica con Continental EcoContact 6 Q (MO) hasta un AMG GT 63 S, C 63 AMG o Clase G 63: consultá las medidas originales homologadas Mercedes (MO / MO1) disponibles en Le Radial SRL.",
     homologationCode: "MO / MO1 / MOE",
     homologationNote:
-      "MO (Mercedes Original), MO1 (específico Mercedes-AMG) y MOE (Extended / RunFlat).",
+      "MO (Mercedes Original), MO1 (específico Mercedes-AMG) y MOE (Extended / RunFlat), disponibles tanto en Michelin como en Continental de equipo original.",
     models: [
       {
         name: "Mercedes-AMG — GT, C 63, E 63, A 45 S, G 63 y GLE 63",
@@ -899,6 +912,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "265/35ZR19 · 275/35ZR20 · 275/35ZR21",
             rear: "295/30ZR20 · 305/30ZR20 · 315/30ZR21",
             recommended: "Pilot Sport 4 S (MO1) / Cup 2 (MO1)",
+            continentalOE: "SportContact 7 (MO1) / SportContact 6 (MO1)",
           },
           {
             generation: "AMG A 35 / A 45 S / CLA 45 S",
@@ -907,6 +921,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '18" / 19"',
             front: "235/40ZR18 · 245/35ZR19",
             recommended: "Pilot Sport 4 S (MO1)",
+            continentalOE: "SportContact 7 (MO1) / SportContact 6 (MO1)",
           },
           {
             generation: "AMG C 43 / C 63 / C 63 S",
@@ -916,6 +931,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/35ZR19 · 265/35ZR20",
             rear: "265/35ZR19 · 275/35ZR20",
             recommended: "Pilot Sport 4 S (MO1)",
+            continentalOE: "SportContact 7 (MO1) / ContiSportContact 5P (MO)",
           },
           {
             generation: "AMG G 63 (W463A)",
@@ -924,15 +940,62 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '21" / 22"',
             front: "285/45R21 · 295/40R22",
             recommended: "Pilot Sport 4 SUV (MO1)",
+            continentalOE: "SportContact 6 (MO1)",
           },
           {
             generation: "AMG GLE 53 / GLE 63 S",
             years: "2020–2026",
-            versions: "SUV y Coupé",
+            versions: "SUV y Coupé (21\" y 22\")",
             rim: '21" / 22"',
             front: "275/45R21 · 285/40R22",
             rear: "315/40R21 · 325/35R22",
             recommended: "Pilot Sport 4 SUV (MO1)",
+            continentalOE: "SportContact 6 (MO1) / EcoContact 6 Q (MO)",
+          },
+        ],
+      },
+      {
+        name: "SUVs GLC, GLE, GLS y Utilitario Sprinter",
+        subtitle: "Gran parte de la gama GLC y GLE sale de fábrica equipada con Continental EcoContact 6 Q (MO).",
+        rows: [
+          {
+            generation: "GLC / GLC Coupé (X253 / X254)",
+            years: "2016–2026",
+            versions: "GLC 300 4MATIC / Hybrid (19\" y 20\")",
+            rim: '19" / 20"',
+            front: "235/55R19 · 255/45R20",
+            rear: "255/50R19 · 285/40R20",
+            recommended: "Pilot Sport 4 SUV / Latitude Sport 3 (MO)",
+            continentalOE: "EcoContact 6 Q (MO) / SportContact 6 (MO)",
+          },
+          {
+            generation: "GLE / GLE Coupé (W167 / C167)",
+            years: "2019–2026",
+            versions: "GLE 450 / 400d / AMG Line (20\" y 21\")",
+            rim: '20" / 21"',
+            front: "275/50R20 · 275/45R21",
+            rear: "275/50R20 · 315/40R21",
+            recommended: "Pilot Sport 4 SUV (MO)",
+            continentalOE: "EcoContact 6 Q (MO) / CrossContact RX (MO)",
+          },
+          {
+            generation: "GLE / GLS (22\" y 23\")",
+            years: "2020–2026",
+            versions: "GLE Coupé / GLS 450 & 580 4MATIC",
+            rim: '22" / 23"',
+            front: "285/40R22 · 285/40R23",
+            rear: "325/35R22 · 325/35R23",
+            recommended: "Pilot Sport 4 SUV (MO)",
+            continentalOE: "EcoContact 6 Q (MO) / SportContact 6 (MO)",
+          },
+          {
+            generation: "Sprinter / Vito",
+            years: "2012–2026",
+            versions: "Furgón / Combi / Chasis",
+            rim: '16"',
+            front: "225/75R16C · 235/65R16C · 205/65R16C",
+            recommended: "Michelin Agilis 3",
+            continentalOE: "VanContact Ultra / VanContact 200 (MO)",
           },
         ],
       },
@@ -946,6 +1009,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '17" / 18" / 19"',
             front: "205/55R17 · 225/45R18 · 235/50R19",
             recommended: "Primacy 4+ / Pilot Sport 5 (MO)",
+            continentalOE: "EcoContact 6 Q (MO) / PremiumContact 7 (MO)",
           },
           {
             generation: "Clase C (W205 / W206)",
@@ -955,6 +1019,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "225/50R17 · 225/45R18 · 225/40R19",
             rear: "225/50R17 · 245/40R18 · 255/35R19",
             recommended: "Primacy 4 / Pilot Sport 4 (MO / MOE)",
+            continentalOE: "EcoContact 6 Q (MO) / ContiSportContact 5 (MO)",
           },
           {
             generation: "Clase E (W213 / W214)",
@@ -964,37 +1029,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/45R18 · 245/40R19",
             rear: "245/45R18 · 275/35R19",
             recommended: "Primacy 4 / Pilot Sport 4 S (MO)",
-          },
-        ],
-      },
-      {
-        name: "SUVs GLC, GLE, GLS y Utilitario Sprinter",
-        rows: [
-          {
-            generation: "GLC / GLC Coupé",
-            years: "2016–2026",
-            versions: "GLC 300 4MATIC",
-            rim: '19" / 20"',
-            front: "235/55R19 · 255/45R20",
-            rear: "235/55R19 · 285/40R20",
-            recommended: "Pilot Sport 4 SUV / Latitude Sport 3 (MO)",
-          },
-          {
-            generation: "GLE / GLE Coupé (W167)",
-            years: "2019–2026",
-            versions: "GLE 450 / GLE 400d 4MATIC",
-            rim: '20" / 21"',
-            front: "275/50R20 · 275/45R21",
-            rear: "275/50R20 · 315/40R21",
-            recommended: "Pilot Sport 4 SUV (MO)",
-          },
-          {
-            generation: "Sprinter / Vito",
-            years: "2012–2026",
-            versions: "Furgón / Combi / Chasis",
-            rim: '16"',
-            front: "225/75R16C · 235/65R16C · 205/65R16C",
-            recommended: "Michelin Agilis 3",
+            continentalOE: "EcoContact 6 Q (MO) / PremiumContact 7 (MO)",
           },
         ],
       },
@@ -1231,6 +1266,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '21" / 22" / 23"',
             front: "275/45R21 · 275/40R22 · 285/45R22 · 285/40R23",
             recommended: "Pilot Sport 4 SUV / Latitude Sport 3 (LR)",
+            continentalOE: "CrossContact RX (LR) / SportContact 6 (LR)",
           },
           {
             generation: "Range Rover Velar",
@@ -1239,6 +1275,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '19" / 20" / 21"',
             front: "255/55R19 · 255/50R20 · 265/45R21",
             recommended: "Latitude Tour HP / Pilot Sport 4 SUV (LR)",
+            continentalOE: "CrossContact LX Sport (LR)",
           },
           {
             generation: "Range Rover Evoque / Discovery Sport",
@@ -1335,6 +1372,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "235/45R18 · 235/40R19 · 235/35ZR20",
             rear: "235/45R18 · 235/40R19 · 275/30ZR20",
             recommended: "Pilot Sport 4 / Pilot Sport EV (T0/T1/T2)",
+            continentalOE: "ProContact RX / EcoContact 6 Q ContiSilent (T0)",
           },
           {
             generation: "Model Y (RWD / Long Range / Performance)",
@@ -1344,6 +1382,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "255/45R19 · 255/40R20 · 255/35ZR21",
             rear: "255/45R19 · 255/40R20 · 275/35ZR21",
             recommended: "Pilot Sport EV / Pilot Sport 4 SUV (T0)",
+            continentalOE: "ProContact RX / SportContact 7 ContiSilent (T0)",
           },
           {
             generation: "Model S / Model S Plaid",
@@ -1453,6 +1492,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '18" / 19" / 20"',
             front: "225/55R18 · 245/45R19 · 245/40R20",
             recommended: "e.Primacy / Pilot Sport EV (VOL)",
+            continentalOE: "EcoContact 6 Q (VOL)",
           },
           {
             generation: "XC40 / C40 Recharge",
@@ -1461,6 +1501,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '18" / 19" / 20"',
             front: "235/55R18 · 235/50R19 · 245/45R20",
             recommended: "Primacy 4+ / Pilot Sport 4 SUV (VOL)",
+            continentalOE: "EcoContact 6 (VOL) / PremiumContact 6 (VOL)",
           },
           {
             generation: "XC60",
@@ -1469,6 +1510,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '18" / 19" / 20" / 21"',
             front: "235/60R18 · 235/55R19 · 255/45R20 · 255/40R21",
             recommended: "Pilot Sport 4 SUV / Latitude Sport 3 (VOL)",
+            continentalOE: "EcoContact 6 Q (VOL) / CrossContact LX Sport (VOL)",
           },
           {
             generation: "XC90",
@@ -1477,6 +1519,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rim: '20" / 21" / 22"',
             front: "275/45R20 · 275/40R21 · 275/35R22",
             recommended: "Pilot Sport 4 SUV (VOL)",
+            continentalOE: "PremiumContact 6 (VOL) / ContiSportContact 5 (VOL)",
           },
           {
             generation: "S60 / V40",

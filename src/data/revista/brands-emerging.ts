@@ -85,6 +85,7 @@ export const BRANDS_EMERGING: BrandGuide[] = [
             rim: '19" / 20" / 21"',
             front: "235/45R19 · 245/45R19 · 265/45R21",
             recommended: "Michelin Pilot Sport EV / PS4",
+            continentalOE: "EcoContact 6 Q / SportContact 7",
           },
           {
             generation: "BYD Shark (Pickup Híbrida)",

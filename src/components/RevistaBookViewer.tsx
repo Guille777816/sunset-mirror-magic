@@ -318,7 +318,7 @@ export function RevistaBookViewer({ brand }: RevistaBookViewerProps) {
                   LE RADIAL
                 </h1>
                 <p className="mt-3 text-xs sm:text-sm font-semibold uppercase tracking-[0.25em] text-stone-500">
-                  Ultra High Performance · Guía Oficial Michelin
+                  Ultra High Performance · Michelin &amp; Continental Equipo Original (OE)
                 </p>
               </div>
 
@@ -537,7 +537,7 @@ export function RevistaBookViewer({ brand }: RevistaBookViewerProps) {
                             <th className="px-3 py-3.5 text-center">Rodado</th>
                             <th className="px-3 py-3.5">Delantero</th>
                             <th className="px-3 py-3.5">Trasero</th>
-                            <th className="py-3.5 pl-3">Michelin</th>
+                            <th className="py-3.5 pl-3">Equipo Original (OE)</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-stone-200 text-sm">
@@ -548,7 +548,7 @@ export function RevistaBookViewer({ brand }: RevistaBookViewerProps) {
                             >
                               <td className="py-4 pr-4 align-top">
                                 <div className="font-bold text-stone-900">{row.generation}</div>
-                                <div className="mt-0.5 text-xs text-stone-500 max-w-[240px]">
+                                <div className="mt-0.5 text-xs text-stone-500 max-w-[230px]">
                                   {row.versions}
                                 </div>
                               </td>
@@ -566,8 +566,21 @@ export function RevistaBookViewer({ brand }: RevistaBookViewerProps) {
                               <td className="px-3 py-4 align-top">
                                 <EditorialMeasurePills raw={row.rear} />
                               </td>
-                              <td className="py-4 pl-3 align-top text-xs font-semibold text-stone-700">
-                                {row.recommended}
+                              <td className="py-4 pl-3 align-top space-y-1.5">
+                                <div className="text-xs font-semibold text-stone-800 leading-snug">
+                                  <span className="mr-1.5 inline-block rounded bg-blue-950 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-300">
+                                    Michelin
+                                  </span>
+                                  {row.recommended.replace(/^Michelin\s+/i, "")}
+                                </div>
+                                {row.continentalOE && (
+                                  <div className="text-xs font-semibold text-stone-800 leading-snug">
+                                    <span className="mr-1.5 inline-block rounded bg-amber-400 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-stone-950">
+                                      Continental OE
+                                    </span>
+                                    {row.continentalOE}
+                                  </div>
+                                )}
                               </td>
                             </tr>
                           ))}
@@ -610,8 +623,21 @@ export function RevistaBookViewer({ brand }: RevistaBookViewerProps) {
                             )}
                           </div>
 
-                          <div className="text-xs text-stone-600">
-                            <strong className="text-stone-900">Recomendado:</strong> {row.recommended}
+                          <div className="space-y-1.5 text-xs text-stone-700">
+                            <div>
+                              <span className="mr-1.5 inline-block rounded bg-blue-950 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-300">
+                                Michelin
+                              </span>
+                              <span className="font-semibold">{row.recommended.replace(/^Michelin\s+/i, "")}</span>
+                            </div>
+                            {row.continentalOE && (
+                              <div>
+                                <span className="mr-1.5 inline-block rounded bg-amber-400 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-stone-950">
+                                  Continental OE
+                                </span>
+                                <span className="font-semibold">{row.continentalOE}</span>
+                              </div>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -652,7 +678,14 @@ export function RevistaBookViewer({ brand }: RevistaBookViewerProps) {
                       search={{ marca: "MICHELIN" }}
                       className="inline-flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-4 py-2.5 text-xs font-bold text-stone-800 transition hover:border-stone-900"
                     >
-                      Ver Michelin en tienda
+                      Ver Michelin
+                    </Link>
+                    <Link
+                      to="/"
+                      search={{ marca: "CONTINENTAL" }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/60 bg-amber-50 px-4 py-2.5 text-xs font-bold text-stone-900 transition hover:bg-amber-400"
+                    >
+                      Ver Continental
                     </Link>
                   </div>
 
