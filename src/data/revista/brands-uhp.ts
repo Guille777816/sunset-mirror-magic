@@ -1631,6 +1631,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     name: "DS Automobiles",
     origin: "Francia",
     category: "uhp",
+    coverImage: "/images/revista/ds.webp",
+    coverCaption: "DS 7 E-Tense en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#312e81",
     accentTo: "#0f172a",
     tagline: "DS 3 Crossback, DS 4, DS 7 Crossback y DS 9 — Refinamiento francés",
