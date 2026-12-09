@@ -1124,6 +1124,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     name: "Maserati",
     origin: "Italia",
     category: "uhp",
+    coverImage: "/images/revista/maserati.webp",
+    coverCaption: "Maserati MC20 en el showroom de Le Radial SRL — Ultra High Performance.",
     accentFrom: "#1e3a8a",
     accentTo: "#0f172a",
     tagline: "MC20, GranTurismo, Quattroporte, Ghibli, Grecale y Levante",
@@ -1142,6 +1144,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/35ZR20",
             rear: "305/30ZR20",
             recommended: "Pilot Sport 4 S / Cup 2",
+            pirelliOE: "P Zero (MGT) / P Zero Corsa",
           },
           {
             generation: "GranTurismo / GranCabrio",
@@ -1151,6 +1154,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/35ZR20 · 265/30ZR20",
             rear: "285/35ZR20 · 295/30ZR21",
             recommended: "Pilot Sport 4 S (MGT)",
+            pirelliOE: "P Zero (MGT)",
           },
           {
             generation: "Ghibli / Quattroporte",
@@ -1160,6 +1164,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/45R19 · 245/40R20 · 245/35R21",
             rear: "275/40R19 · 285/35R20 · 285/30R21",
             recommended: "Pilot Sport 4 S (MGT)",
+            pirelliOE: "P Zero (MGT)",
           },
           {
             generation: "Levante / Grecale",
@@ -1169,6 +1174,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "265/45R20 · 265/40R21 · 255/45R20",
             rear: "295/40R20 · 295/35R21 · 295/40R20",
             recommended: "Pilot Sport 4 SUV (MGT)",
+            pirelliOE: "P Zero (MGT) / Scorpion Verde (MGT)",
           },
         ],
       },
