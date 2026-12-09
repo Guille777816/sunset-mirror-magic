@@ -54,6 +54,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "275/35ZR20",
             rear: "315/35ZR20",
             recommended: "Pilot Sport 4 S / Cup 2 R (K1/K2)",
+            pirelliOE: "P Zero (F) / P Zero Corsa (F)",
           },
           {
             generation: "F12berlinetta / F12tdf",
@@ -63,6 +64,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "255/35ZR20 (97Y)",
             rear: "315/35ZR20 (106Y)",
             recommended: "Pilot Super Sport / PS4 S (K1/K2)",
+            pirelliOE: "P Zero (F)",
           },
           {
             generation: "F12tdf",
@@ -96,6 +98,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "255/35ZR20",
             rear: "315/30ZR20",
             recommended: "Pilot Sport 4 S / Cup 2 (K1)",
+            pirelliOE: "P Zero (F) / P Zero Corsa (F)",
           },
           {
             generation: "296 GTB / 296 GTS",
@@ -105,6 +108,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/35ZR20",
             rear: "305/35ZR20",
             recommended: "Pilot Sport 4 S (K1) / Cup 2 R (K2)",
+            pirelliOE: "P Zero (F) / P Zero Corsa (F)",
           },
           {
             generation: "F8 Tributo / Spider · 488 GTB / Pista",
@@ -114,6 +118,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/35ZR20 (95Y)",
             rear: "305/30ZR20 (103Y)",
             recommended: "Pilot Sport 4 S / Cup 2 (K2) / PSS (K3)",
+            pirelliOE: "P Zero (F / F02) / P Zero Corsa (F)",
           },
           {
             generation: "458 Italia / 458 Spider",
@@ -123,6 +128,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "235/35ZR20 (92Y)",
             rear: "295/35ZR20 (105Y)",
             recommended: "Pilot Super Sport / PS4 S (K1)",
+            pirelliOE: "P Zero (F)",
           },
           {
             generation: "F430 / F430 Scuderia / 16M",
@@ -156,6 +162,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/35ZR20",
             rear: "285/35ZR20",
             recommended: "Michelin Pilot Sport 4 S (K2)",
+            pirelliOE: "P Zero (F0)",
           },
           {
             generation: "GTC4Lusso / GTC4Lusso T / FF",
@@ -165,6 +172,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/35ZR20 (95Y)",
             rear: "295/35ZR20 (105Y)",
             recommended: "Michelin Pilot Sport 4 S (K1)",
+            pirelliOE: "P Zero (F)",
           },
           {
             generation: "California / California T",
@@ -174,6 +182,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/40ZR19 · 245/35ZR20",
             rear: "285/40ZR19 · 285/35ZR20",
             recommended: "Pilot Sport 4 S / Pilot Super Sport",
+            pirelliOE: "P Zero (F)",
           },
           {
             generation: "LaFerrari / Aperta",
@@ -227,6 +236,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rear: "305/30ZR21",
             recommended: "Pilot Sport 4 S (NA0 / NA1)",
             continentalOE: "SportContact 7 (N)",
+            pirelliOE: "P Zero (NA0 / NA1)",
           },
           {
             generation: "992 Turbo / Turbo S",
@@ -236,6 +246,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "255/35ZR20",
             rear: "315/30ZR21",
             recommended: "Pilot Sport 4 S (NA0)",
+            pirelliOE: "P Zero (NA1)",
           },
           {
             generation: "992 GT3 / Touring / S/T",
@@ -245,6 +256,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "255/35ZR20",
             rear: "315/30ZR21",
             recommended: "Pilot Sport Cup 2 / Cup 2 R (NA0/NA1)",
+            pirelliOE: "P Zero Corsa (NA0)",
           },
           {
             generation: "992 GT3 RS",
@@ -254,6 +266,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "275/35ZR20",
             rear: "335/30ZR21",
             recommended: "Pilot Sport Cup 2 / Cup 2 R / PS S 5 (N)",
+            pirelliOE: "P Zero Trofeo RS (N0)",
           },
           {
             generation: "992 Dakar",
@@ -263,6 +276,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/45R19",
             rear: "295/40R20",
             recommended: "Configuración All-Terrain dedicada",
+            pirelliOE: "Scorpion All-Terrain Plus (N0)",
           },
           {
             generation: "991.1 / 991.2",
@@ -380,6 +394,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "285/40ZR22",
             rear: "315/35ZR22",
             recommended: "Pilot Sport 4 SUV / Cup 2 (NC0)",
+            pirelliOE: "P Zero Corsa (NC0)",
           },
           {
             generation: "E3 / 9YA (22\")",
@@ -389,6 +404,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "285/35ZR22",
             rear: "315/30ZR22",
             recommended: "Pilot Sport 4 SUV (NC0)",
+            pirelliOE: "P Zero (NC0) / Scorpion Verde (NC0)",
           },
           {
             generation: "E3 / 9YA (21\")",
@@ -535,6 +551,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/30ZR20 (90Y)",
             rear: "305/30ZR20 (103Y)",
             recommended: "Pilot Sport 4 S / Pilot Sport Cup 2",
+            pirelliOE: "P Zero (L) / P Zero Corsa (L)",
           },
           {
             generation: "Huracán 19\" (RWD)",
@@ -544,6 +561,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/35ZR19 (93Y)",
             rear: "305/35ZR19 (102Y)",
             recommended: "Pilot Sport 4 S",
+            pirelliOE: "P Zero (L)",
           },
           {
             generation: "Huracán Sterrato",
@@ -577,6 +595,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "285/45R21 · 285/40R22",
             rear: "315/40R21 · 325/35R22",
             recommended: "Michelin Pilot Sport 4 SUV / PS4 S",
+            pirelliOE: "P Zero (L) / P Zero Corsa (L) / Scorpion Zero (L)",
           },
           {
             generation: "Urus (23\")",
@@ -586,6 +605,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "285/35ZR23",
             rear: "325/30ZR23",
             recommended: "Michelin Pilot Sport 4 S / 4 SUV",
+            pirelliOE: "P Zero (L)",
           },
           {
             generation: "Revuelto / Aventador S / SVJ",
@@ -595,6 +615,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "255/30ZR20 · 265/35ZR20",
             rear: "355/25ZR21 · 345/30ZR21",
             recommended: "Pilot Sport 4 S / Cup 2",
+            pirelliOE: "P Zero Corsa (L) / P Zero Trofeo R (L)",
           },
           {
             generation: "Gallardo",
@@ -892,6 +913,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             rear: "305/40R20 · 315/35R21 · 315/30R22",
             recommended: "Pilot Sport 4 SUV (*)",
             continentalOE: "PremiumContact 6 (*) / SportContact 6 (*)",
+            pirelliOE: "P Zero (*) / Scorpion Zero (*)",
           },
         ],
       },
@@ -1071,6 +1093,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/35ZR19 (93Y)",
             rear: "305/30ZR20 (103Y)",
             recommended: "Pilot Sport 4 S / Cup 2 (MC)",
+            pirelliOE: "P Zero (MC) / P Zero Corsa (MC)",
           },
           {
             generation: "Artura / GT / GTS",
@@ -1080,6 +1103,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "235/35ZR19 · 225/35ZR20",
             rear: "295/35ZR20 · 295/30ZR21",
             recommended: "Pilot Sport 4 S / Cup 2",
+            pirelliOE: "P Zero (MC) / P Zero Corsa (MC)",
           },
           {
             generation: "570S / 570GT / 600LT / 650S",
@@ -1089,6 +1113,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "225/35ZR19 · 235/35ZR19",
             rear: "285/35ZR20 · 305/30ZR20",
             recommended: "Pilot Sport 4 S / Cup 2",
+            pirelliOE: "P Zero (MC) / P Zero Trofeo R (MC)",
           },
         ],
       },
@@ -1446,6 +1471,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "245/35ZR19",
             rear: "285/30ZR19",
             recommended: "Pilot Sport 4 S / Cup 2",
+            pirelliOE: "P Zero Corsa (AR) / P Zero (AR)",
           },
           {
             generation: "Giulia 2.0T / Veloce",
@@ -1455,6 +1481,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "225/45R18 · 225/40R19",
             rear: "255/40R18 · 255/35R19",
             recommended: "Pilot Sport 5 / Pilot Sport 4",
+            pirelliOE: "P Zero (AR) / Cinturato P7 (AR)",
           },
           {
             generation: "Stelvio / Stelvio Quadrifoglio",
@@ -1464,6 +1491,7 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "235/55R19 · 255/45R20",
             rear: "235/55R19 · 285/40R20",
             recommended: "Pilot Sport 4 SUV / Latitude Sport 3 (AR)",
+            pirelliOE: "P Zero (AR) / Scorpion Verde (AR)",
           },
           {
             generation: "Tonale",
@@ -1692,6 +1720,97 @@ export const BRANDS_UHP: BrandGuide[] = [
             front: "225/60R18 · 245/50R20",
             recommended: "Primacy SUV+ / Pilot Sport 4 SUV",
             continentalOE: "CrossContact RX / EcoContact 6",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "aston-martin",
+    name: "Aston Martin",
+    origin: "Reino Unido",
+    category: "uhp",
+    accentFrom: "#065f46",
+    accentTo: "#0f172a",
+    tagline: "DBX / DBX707, Vantage, DB11, DB12 y DBS — Alianza Oficial Pirelli (A8A / AML)",
+    intro:
+      "Socio histórico de Pirelli durante más de dos décadas: casi toda la gama actual de Gaydon sale de fábrica con Pirelli P Zero y Scorpion Zero homologados específicamente para Aston Martin.",
+    homologationCode: "A8A / AM4 / AML",
+    homologationNote:
+      "Los códigos A8A, AM4 y AML identifican neumáticos Pirelli y Michelin desarrollados en conjunto con los ingenieros de Aston Martin.",
+    models: [
+      {
+        name: "Aston Martin DBX, Vantage, DB11, DB12 y DBS",
+        rows: [
+          {
+            generation: "DBX / DBX707",
+            years: "2020–2026",
+            versions: "4.0 V8 Biturbo (22\" y 23\")",
+            rim: '22" / 23"',
+            front: "285/40ZR22 · 285/35ZR23",
+            rear: "325/35ZR22 · 325/30ZR23",
+            recommended: "Pilot Sport 4 SUV / PS4 S",
+            pirelliOE: "P Zero (A8A) / Scorpion Zero All-Season (A8A)",
+          },
+          {
+            generation: "Vantage / DB11 / DB12",
+            years: "2017–2026",
+            versions: "4.0 V8 Biturbo / 5.2 V12",
+            rim: '20" / 21"',
+            front: "255/40ZR20 · 275/35ZR21",
+            rear: "295/35ZR20 · 315/30ZR21 · 325/30ZR21",
+            recommended: "Pilot Sport S 5 (AML) / Pilot Sport 4 S",
+            pirelliOE: "P Zero (A8A / AM4)",
+          },
+          {
+            generation: "DBS Superleggera / DBS 770 Ultimate",
+            years: "2019–2025",
+            versions: "5.2 V12 Biturbo",
+            rim: '21"',
+            front: "265/35ZR21",
+            rear: "305/30ZR21",
+            recommended: "Pilot Sport 4 S",
+            pirelliOE: "P Zero (A8A)",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "bentley",
+    name: "Bentley",
+    origin: "Reino Unido",
+    category: "uhp",
+    accentFrom: "#14532d",
+    accentTo: "#09090b",
+    tagline: "Continental GT, Flying Spur y Bentayga — Equipo Original Pirelli (B / B1)",
+    intro:
+      "Gran Turismo y SUVs de ultra-lujo británicos con neumáticos homologados B / B1 de alto índice de carga y tecnología PNCS de cancelación de ruido.",
+    homologationCode: "B / B1",
+    homologationNote:
+      "Las marcaciones B y B1 certifican neumáticos calibrados para el peso, el confort acústico y la velocidad máxima superior a 300 km/h de Bentley.",
+    models: [
+      {
+        name: "Bentley Continental GT, Flying Spur y Bentayga",
+        rows: [
+          {
+            generation: "Continental GT / GTC / Flying Spur",
+            years: "2018–2026",
+            versions: "V8 / W12 / Speed Hybrid",
+            rim: '21" / 22"',
+            front: "265/40ZR21 · 275/35ZR22",
+            rear: "305/35ZR21 · 315/30ZR22",
+            recommended: "Pilot Sport 4 S",
+            pirelliOE: "P Zero (B / B1) PNCS",
+          },
+          {
+            generation: "Bentayga / Bentayga S & Speed",
+            years: "2016–2026",
+            versions: "V8 / Hybrid / W12",
+            rim: '21" / 22"',
+            front: "285/45R21 · 285/40ZR22",
+            recommended: "Pilot Sport 4 SUV",
+            pirelliOE: "P Zero (B) / Scorpion Verde All-Season (B)",
           },
         ],
       },

@@ -298,6 +298,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             rear: "275/40ZR19",
             recommended: "Michelin Pilot Sport 4 S",
             continentalOE: "SportContact 7",
+            pirelliOE: "P Zero (OE Ford Mustang)",
           },
           {
             generation: "EcoSport / Focus / Fiesta / Ka / Transit",
@@ -443,6 +444,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             front: "215/65R16 · 225/65R17 · 225/60R18",
             recommended: "Michelin LTX Force / Primacy SUV+",
             continentalOE: "CrossContact LX2 / CrossContact ATR",
+            pirelliOE: "Scorpion ATR / Scorpion HT",
           },
           {
             generation: "Strada / Fiorino / Ducato",
@@ -801,6 +803,7 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
             front: "225/60R17 · 225/55R18 · 235/45R19 · 235/50R19",
             recommended: "Primacy SUV+ / Pilot Sport 4 SUV",
             continentalOE: "CrossContact RX / EcoContact 6 Q",
+            pirelliOE: "Scorpion Verde / Scorpion (OE Jeep)",
           },
           {
             generation: "Wrangler / Gladiator",

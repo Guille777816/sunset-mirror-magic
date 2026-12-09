@@ -22,6 +22,8 @@ export interface FitmentRow {
   recommended: string;
   /** Equipo Original Continental de fábrica (cuando aplica) */
   continentalOE?: string;
+  /** Equipo Original Pirelli de fábrica (cuando aplica) */
+  pirelliOE?: string;
 }
 
 export interface ModelSection {

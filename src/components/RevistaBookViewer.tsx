@@ -318,7 +318,7 @@ export function RevistaBookViewer({ brand }: RevistaBookViewerProps) {
                   LE RADIAL
                 </h1>
                 <p className="mt-3 text-xs sm:text-sm font-semibold uppercase tracking-[0.25em] text-stone-500">
-                  Ultra High Performance · Michelin &amp; Continental Equipo Original (OE)
+                  Ultra High Performance · Michelin · Continental · Pirelli (OE)
                 </p>
               </div>
 
@@ -581,6 +581,14 @@ export function RevistaBookViewer({ brand }: RevistaBookViewerProps) {
                                     {row.continentalOE}
                                   </div>
                                 )}
+                                {row.pirelliOE && (
+                                  <div className="text-xs font-semibold text-stone-800 leading-snug">
+                                    <span className="mr-1.5 inline-block rounded bg-red-700 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-yellow-300">
+                                      Pirelli OE
+                                    </span>
+                                    {row.pirelliOE}
+                                  </div>
+                                )}
                               </td>
                             </tr>
                           ))}
@@ -638,6 +646,14 @@ export function RevistaBookViewer({ brand }: RevistaBookViewerProps) {
                                 <span className="font-semibold">{row.continentalOE}</span>
                               </div>
                             )}
+                            {row.pirelliOE && (
+                              <div>
+                                <span className="mr-1.5 inline-block rounded bg-red-700 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-yellow-300">
+                                  Pirelli OE
+                                </span>
+                                <span className="font-semibold">{row.pirelliOE}</span>
+                              </div>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -686,6 +702,13 @@ export function RevistaBookViewer({ brand }: RevistaBookViewerProps) {
                       className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/60 bg-amber-50 px-4 py-2.5 text-xs font-bold text-stone-900 transition hover:bg-amber-400"
                     >
                       Ver Continental
+                    </Link>
+                    <Link
+                      to="/"
+                      search={{ marca: "PIRELLI" }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-red-700/40 bg-red-50 px-4 py-2.5 text-xs font-bold text-red-950 transition hover:bg-red-700 hover:text-yellow-300"
+                    >
+                      Ver Pirelli
                     </Link>
                   </div>
 
