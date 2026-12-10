@@ -32,6 +32,7 @@ import { Route as ApiPublicCatalogoRouteImport } from './routes/api/public/catal
 import { Route as ApiPublicDirectorioCronRouteImport } from './routes/api/public/directorio-cron'
 import { Route as ApiPublicMpWebhookRouteImport } from './routes/api/public/mp-webhook'
 import { Route as ApiPublicTelegramDirectorioRouteImport } from './routes/api/public/telegram-directorio'
+import { Route as ApiPublicProductImgIdRouteImport } from './routes/api/public/product-img.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -149,6 +150,11 @@ const ApiPublicTelegramDirectorioRoute =
     path: '/api/public/telegram-directorio',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicProductImgIdRoute = ApiPublicProductImgIdRouteImport.update({
+  id: '/api/public/product-img/$id',
+  path: '/api/public/product-img/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -174,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/api/public/directorio-cron': typeof ApiPublicDirectorioCronRoute
   '/api/public/mp-webhook': typeof ApiPublicMpWebhookRoute
   '/api/public/telegram-directorio': typeof ApiPublicTelegramDirectorioRoute
+  '/api/public/product-img/$id': typeof ApiPublicProductImgIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -199,6 +206,7 @@ export interface FileRoutesByTo {
   '/api/public/directorio-cron': typeof ApiPublicDirectorioCronRoute
   '/api/public/mp-webhook': typeof ApiPublicMpWebhookRoute
   '/api/public/telegram-directorio': typeof ApiPublicTelegramDirectorioRoute
+  '/api/public/product-img/$id': typeof ApiPublicProductImgIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -225,6 +233,7 @@ export interface FileRoutesById {
   '/api/public/directorio-cron': typeof ApiPublicDirectorioCronRoute
   '/api/public/mp-webhook': typeof ApiPublicMpWebhookRoute
   '/api/public/telegram-directorio': typeof ApiPublicTelegramDirectorioRoute
+  '/api/public/product-img/$id': typeof ApiPublicProductImgIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -252,6 +261,7 @@ export interface FileRouteTypes {
     | '/api/public/directorio-cron'
     | '/api/public/mp-webhook'
     | '/api/public/telegram-directorio'
+    | '/api/public/product-img/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -277,6 +287,7 @@ export interface FileRouteTypes {
     | '/api/public/directorio-cron'
     | '/api/public/mp-webhook'
     | '/api/public/telegram-directorio'
+    | '/api/public/product-img/$id'
   id:
     | '__root__'
     | '/'
@@ -302,6 +313,7 @@ export interface FileRouteTypes {
     | '/api/public/directorio-cron'
     | '/api/public/mp-webhook'
     | '/api/public/telegram-directorio'
+    | '/api/public/product-img/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -328,6 +340,7 @@ export interface RootRouteChildren {
   ApiPublicDirectorioCronRoute: typeof ApiPublicDirectorioCronRoute
   ApiPublicMpWebhookRoute: typeof ApiPublicMpWebhookRoute
   ApiPublicTelegramDirectorioRoute: typeof ApiPublicTelegramDirectorioRoute
+  ApiPublicProductImgIdRoute: typeof ApiPublicProductImgIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -493,6 +506,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTelegramDirectorioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/product-img/$id': {
+      id: '/api/public/product-img/$id'
+      path: '/api/public/product-img/$id'
+      fullPath: '/api/public/product-img/$id'
+      preLoaderRoute: typeof ApiPublicProductImgIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -520,6 +540,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDirectorioCronRoute: ApiPublicDirectorioCronRoute,
   ApiPublicMpWebhookRoute: ApiPublicMpWebhookRoute,
   ApiPublicTelegramDirectorioRoute: ApiPublicTelegramDirectorioRoute,
+  ApiPublicProductImgIdRoute: ApiPublicProductImgIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

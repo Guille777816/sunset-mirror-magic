@@ -193,9 +193,14 @@ export async function fetchFullPublicProductsDirect(): Promise<any[]> {
         nextFrom += PAGE_SIZE;
       }
 
+      const inlineMapped = (inlineRes.data ?? []).map((row: any) => ({
+        ...row,
+        image_url: `/api/public/product-img/${row.id}`,
+      }));
+
       const { products } = normalizePublicProductRows([
         ...allNormal,
-        ...(inlineRes.data ?? []),
+        ...inlineMapped,
       ]);
 
       clientCatalogCache = products;
@@ -258,9 +263,14 @@ export async function fetchAdminProductsDirect(): Promise<any[]> {
     nextFrom += PAGE_SIZE;
   }
 
+  const inlineMapped = (inlineRes.data ?? []).map((row: any) => ({
+    ...row,
+    image_url: `/api/public/product-img/${row.id}`,
+  }));
+
   const seen = new Set<string>();
   const combined: any[] = [];
-  for (const row of [...allNormal, ...(inlineRes.data ?? [])]) {
+  for (const row of [...allNormal, ...inlineMapped]) {
     if (!row?.id || seen.has(row.id)) continue;
     if (isBlockedProduct(row)) continue;
     seen.add(row.id);

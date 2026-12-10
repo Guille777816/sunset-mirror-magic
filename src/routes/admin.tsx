@@ -1685,7 +1685,10 @@ function ProductForm({
         setP((prev) => ({
           ...prev,
           description: prev.description ?? (data as any).description ?? null,
-          image_url: prev.image_url ?? (data as any).image_url ?? null,
+          image_url:
+            !prev.image_url || prev.image_url.startsWith("/api/public/product-img/")
+              ? ((data as any).image_url ?? prev.image_url ?? null)
+              : prev.image_url,
         }));
         if ((data as any).vehicle_image_url) {
           setVehicleImg((prev) => prev || (data as any).vehicle_image_url);

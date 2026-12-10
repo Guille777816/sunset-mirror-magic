@@ -233,7 +233,12 @@ export const upsertProduct = createServerFn({ method: "POST" })
       throw new Error("La línea XBRI / Sunset fue retirada definitivamente del catálogo.");
     }
     if (id) {
-      const { error } = await supabaseAuthed.from("products").update(rest).eq("id", id);
+      const updatePayload: Record<string, any> = { ...rest };
+      // Nunca sobrescribir un data:image real con la URL proxy interna del listado
+      if (typeof updatePayload.image_url === "string" && updatePayload.image_url.startsWith("/api/public/product-img/")) {
+        delete updatePayload.image_url;
+      }
+      const { error } = await supabaseAuthed.from("products").update(updatePayload).eq("id", id);
       if (error) throw new Error(error.message);
       invalidatePublicProductsCache();
       return { id };
