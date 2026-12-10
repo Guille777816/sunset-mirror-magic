@@ -121,7 +121,11 @@ export function isBrokenOrPlaceholderImageUrl(url?: string | null): boolean {
   const trimmed = url.trim();
   if (!trimmed) return true;
   if (trimmed.startsWith("data:") && trimmed.length > 350000) return true;
-  if (trimmed.toLowerCase().includes("no-img")) return true;
+  const low = trimmed.toLowerCase();
+  if (low.includes("no-img")) return true;
+  // Dominios de proveedores caídos o que devuelven HTML en vez de imagen
+  if (low.includes("gyscubiertas.com.py")) return true;
+  if (low.includes("dac.com.py")) return true;
   if (BROKEN_EXTERNAL_IMAGE_URLS.has(trimmed)) return true;
   return false;
 }
@@ -241,7 +245,7 @@ export function getCategoryFallbackImage(p: ProductImageInput): string {
   const cat = normalizeImageCategory(p);
 
   if (modelLow.includes("cámara") || modelLow.includes("camara")) {
-    return "https://www.gyscubiertas.com.py/userfiles/images/agregados/600/camara-marathon.jpg";
+    return "/images/tire-agro.jpg";
   }
   if (cat === "motos" || modelLow.includes("tourance") || modelLow.includes("metzeler")) {
     return "/images/products/posadas-mt60-delantera-1-5c2876.webp";
@@ -252,10 +256,10 @@ export function getCategoryFallbackImage(p: ProductImageInput): string {
     modelLow.includes("trator") ||
     modelLow.includes("implemento")
   ) {
-    return "https://www.gyscubiertas.com.py/userfiles/images/productos/600/bkt-tr-273-r.jpg";
+    return "/images/tire-agro.jpg";
   }
   if (cat === "industriales" || modelLow.includes("otr") || modelLow.includes("industrial")) {
-    return "https://www.gyscubiertas.com.py/userfiles/images/productos/600/bkt-fl-252-r.jpg";
+    return "/images/tire-truck.jpg";
   }
   if (cat === "camiones") {
     return "/images/continental-vancontact-ultra.webp";
@@ -307,7 +311,7 @@ export function resolveDirectProductImage(p: ProductImageInput): string | null {
     if (/mtr|mud/i.test(model)) return "/images/products/posadas-scorpion-mtr-img-1-c3e7db.webp";
   }
   if (model.toLowerCase().includes("cámara") || model.toLowerCase().includes("camara")) {
-    return "https://www.gyscubiertas.com.py/userfiles/images/agregados/600/camara-marathon.jpg";
+    return "/images/tire-agro.jpg";
   }
 
   return null;

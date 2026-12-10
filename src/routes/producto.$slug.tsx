@@ -187,18 +187,12 @@ export const getProductBySlug = createServerFn({ method: "GET" })
     return null;
   });
 
-function optimizeImg(url: string | undefined | null, width = 900, quality = 80): string {
+function optimizeImg(url: string | undefined | null, _width = 900, _quality = 80): string {
   if (!url) return "";
-  if (url.startsWith("data:") || url.startsWith("blob:") || url.startsWith("/")) return url;
-  if (url.includes("/storage/v1/object/public/")) {
-    const rewritten = url.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
-    const sep = rewritten.includes("?") ? "&" : "?";
-    return `${rewritten}${sep}width=${width}&quality=${quality}&resize=contain`;
-  }
-  if (url.startsWith("http://") || url.startsWith("https://")) {
-    return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${width}&output=webp&q=${quality}&fit=contain`;
-  }
-  return url;
+  const trimmed = url.trim();
+  if (!trimmed) return "";
+  // Cargar directamente sin proxy wsrv.nl ni render/image para evitar timeouts, 403 y fotos que desaparecen
+  return trimmed;
 }
 
 function formatDescription(desc: string | null | undefined): string {
@@ -725,6 +719,16 @@ function ProductDetail() {
                   src={tireDisplaySrc}
                   alt="Diseño de banda"
                   referrerPolicy="no-referrer"
+                  onError={(e) => {
+                    const el = e.currentTarget;
+                    const placeholder =
+                      categoryImg[
+                        (Array.isArray((p as any).categories) && (p as any).categories.length
+                          ? (p as any).categories[0]
+                          : p.category) as string
+                      ] || tireCar;
+                    if (el.src !== placeholder) el.src = placeholder;
+                  }}
                   className="h-12 w-12 rounded-lg object-contain bg-neutral-50 p-1 shrink-0"
                 />
                 <div className="min-w-0">

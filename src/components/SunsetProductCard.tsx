@@ -52,9 +52,9 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
     : isTruck
     ? "/images/continental-vancontact-ultra.webp"
     : isIndustrial
-    ? "https://www.gyscubiertas.com.py/userfiles/images/productos/600/bkt-fl-252-r.jpg"
+    ? "/images/tire-truck.jpg"
     : isAgro
-    ? "https://www.gyscubiertas.com.py/userfiles/images/productos/600/bkt-tr-273-r.jpg"
+    ? "/images/tire-agro.jpg"
     : "/images/continental-premiumcontact-7.webp";
 
   const customVehicleImg = (p as any).vehicle_image_url || settings?.category_images?.[`vehicle:${p.id}`] || (p.slug ? settings?.category_images?.[`vehicle:${p.slug}`] : null);

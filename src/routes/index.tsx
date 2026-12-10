@@ -37,18 +37,12 @@ import { getBrandPromoDiscount, getBrandReferencePrice } from "@/lib/brand-promo
 const HEADER_LOGO_URL = "/images/logo-leradial.png";
 const CIRCLE_LOGO_URL = "/images/logo-leradial.png";
 
-function optimizeImg(url: string | undefined | null, width: number, quality = 70): string {
+function optimizeImg(url: string | undefined | null, _width: number, _quality = 70): string {
   if (!url) return "";
-  if (url.startsWith("data:") || url.startsWith("blob:") || url.startsWith("/")) return url;
-  if (url.includes("/storage/v1/object/public/")) {
-    const rewritten = url.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
-    const sep = rewritten.includes("?") ? "&" : "?";
-    return `${rewritten}${sep}width=${width}&quality=${quality}&resize=contain`;
-  }
-  if (url.startsWith("http://") || url.startsWith("https://")) {
-    return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${width}&output=webp&q=${quality}&fit=contain`;
-  }
-  return url;
+  const trimmed = url.trim();
+  if (!trimmed) return "";
+  // Cargar directamente sin proxy wsrv.nl ni render/image para evitar timeouts, 403 y fotos que desaparecen
+  return trimmed;
 }
 
 export const Route = createFileRoute("/")({
