@@ -12,7 +12,7 @@ import {
 } from "@/lib/products.functions";
 import { fetchAdminProductsDirect } from "@/lib/products.catalog";
 import { getSettings, getAdminSettings, updateSettings, parseBranches, type Branch } from "@/lib/settings.functions";
-import { listOrders, updateOrderStatus, deleteOrder } from "@/lib/orders.functions";
+import { listOrders, updateOrderStatus, deleteOrder, syncOrdersWithMercadoPago, type MpOrderPaymentMatch } from "@/lib/orders.functions";
 import { emitArcaInvoiceForOrder, getArcaStatus, resendInvoiceEmailForOrder } from "@/lib/arca.functions";
 import { formatArcaDate, formatCbteNumber, parseOrderMetadata } from "@/lib/invoicing";
 import { openPrintableInvoice } from "@/lib/invoice-pdf";
@@ -3128,6 +3128,7 @@ function parseOrderDni(notes?: string | null) {
 function OrdersPanel() {
   const qc = useQueryClient();
   const fetchOrders = useServerFn(listOrders);
+  const syncMpOrders = useServerFn(syncOrdersWithMercadoPago);
   const fetchArcaStatus = useServerFn(getArcaStatus);
   const emitArca = useServerFn(emitArcaInvoiceForOrder);
   const resendEmail = useServerFn(resendInvoiceEmailForOrder);
@@ -3145,6 +3146,48 @@ function OrdersPanel() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [arcaBusyId, setArcaBusyId] = useState<string | null>(null);
   const [arcaFeedback, setArcaFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
+  const [mpSyncing, setMpSyncing] = useState(false);
+  const [mpPaymentsMap, setMpPaymentsMap] = useState<Record<string, MpOrderPaymentMatch>>({});
+  const [mpSyncedAt, setMpSyncedAt] = useState<string | null>(null);
+  const didAutoSyncMp = useRef(false);
+
+  async function handleSyncMp(silent = false) {
+    setMpSyncing(true);
+    try {
+      const res = await syncMpOrders();
+      setMpPaymentsMap(res.paymentsByOrderId || {});
+      setMpSyncedAt(new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }));
+      if (res.updatedToPaid > 0) {
+        await qc.invalidateQueries({ queryKey: ["admin-orders"] });
+        setArcaFeedback({
+          type: "ok",
+          msg: `Mercado Pago verificado: ${res.updatedToPaid} pedido${res.updatedToPaid === 1 ? "" : "s"} cobrado${res.updatedToPaid === 1 ? "" : "s"} marcado${res.updatedToPaid === 1 ? "" : "s"} automáticamente como PAGADO ✓`,
+        });
+      } else if (!silent) {
+        const matchedCount = Object.keys(res.paymentsByOrderId || {}).length;
+        setArcaFeedback({
+          type: "ok",
+          msg: `Mercado Pago sincronizado (${matchedCount} cobro${matchedCount === 1 ? "" : "s"} detectado${matchedCount === 1 ? "" : "s"} entre los últimos pedidos).`,
+        });
+      }
+    } catch (e: any) {
+      if (!silent) {
+        setArcaFeedback({
+          type: "err",
+          msg: e?.message || "No se pudo consultar Mercado Pago.",
+        });
+      }
+    } finally {
+      setMpSyncing(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!didAutoSyncMp.current && !isLoading) {
+      didAutoSyncMp.current = true;
+      void handleSyncMp(true);
+    }
+  }, [isLoading]);
 
   const statusMut = useMutation({
     mutationFn: (v: { id: string; status: OrderStatus }) => setStatus({ data: v }),
@@ -3242,18 +3285,30 @@ function OrdersPanel() {
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        {(["todos", ...STATUS_OPTIONS] as const).map((s) => (
-          <button
-            key={s}
-            onClick={() => setFilter(s as any)}
-            className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${
-              filter === s ? "bg-primary text-primary-foreground" : "bg-card text-secondary hover:bg-muted"
-            }`}
-          >
-            {s} ({counts[s] ?? 0})
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-2">
+          {(["todos", ...STATUS_OPTIONS] as const).map((s) => (
+            <button
+              key={s}
+              onClick={() => setFilter(s as any)}
+              className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition ${
+                filter === s ? "bg-primary text-primary-foreground" : "bg-card text-secondary hover:bg-muted"
+              }`}
+            >
+              {s} ({counts[s] ?? 0})
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          disabled={mpSyncing}
+          onClick={() => void handleSyncMp(false)}
+          className="inline-flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white shadow-xs transition cursor-pointer"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${mpSyncing ? "animate-spin" : ""}`} />
+          {mpSyncing ? "Verificando en MP…" : "Verificar pagos en Mercado Pago"}
+          {mpSyncedAt && !mpSyncing && <span className="opacity-80 font-semibold">({mpSyncedAt})</span>}
+        </button>
       </div>
 
       {isLoading ? (
@@ -3286,9 +3341,29 @@ function OrdersPanel() {
                 const fiscal = meta.fiscal;
                 const arca = meta.arca;
                 const requestedType = fiscal?.invoice_type || "B";
+                const mpMatch = mpPaymentsMap[o.id];
+                const ageHours = (Date.now() - new Date(o.created_at).getTime()) / (1000 * 60 * 60);
+                const isConfirmedPaid =
+                  mpMatch?.status === "approved" ||
+                  o.mp_status === "approved" ||
+                  o.mp_status === "approved_cvu" ||
+                  o.status === "pagado" ||
+                  o.status === "enviado" ||
+                  o.status === "entregado";
+                const isRejectedMp = mpMatch?.status === "rejected" || o.mp_status === "rejected";
+                const isInProcessMp = mpMatch?.status === "in_process" || mpMatch?.status === "pending";
+                const methodLabel = mpMatch
+                  ? mpMatch.matchType === "cvu_transfer"
+                    ? "Transferencia CVU"
+                    : `${String(mpMatch.method || "MP").toUpperCase()}${mpMatch.installments > 1 ? ` ${mpMatch.installments}c` : ""}`
+                  : o.mp_status === "approved_cvu"
+                    ? "Transferencia CVU"
+                    : o.mp_status === "approved"
+                      ? "Mercado Pago"
+                      : null;
                 return (
                   <Fragment key={o.id}>
-                    <tr key={o.id} className="border-t">
+                    <tr key={o.id} className={`border-t ${isConfirmedPaid ? "bg-emerald-50/35" : ""}`}>
                       <td className="px-4 py-3">
                         <button onClick={() => setOpenId(isOpen ? null : o.id)} className="text-left">
                           <p className="font-bold text-secondary">#{o.id.slice(0, 8).toUpperCase()}</p>
@@ -3319,6 +3394,24 @@ function OrdersPanel() {
                               {fiscal?.doc_type || "DNI"}: {dni}
                             </span>
                           )}
+                          {isConfirmedPaid ? (
+                            <span className="rounded bg-emerald-600 px-2 py-0.5 text-[10px] font-black uppercase text-white">
+                              ✓ COBRADO{methodLabel ? ` · ${methodLabel}` : ""}
+                              {mpMatch?.amount ? ` ($ ${Math.round(mpMatch.amount).toLocaleString("es-AR")})` : ""}
+                            </span>
+                          ) : isRejectedMp ? (
+                            <span className="rounded bg-red-100 border border-red-300 px-2 py-0.5 text-[10px] font-black uppercase text-red-800">
+                              ✕ PAGO RECHAZADO MP
+                            </span>
+                          ) : isInProcessMp ? (
+                            <span className="rounded bg-amber-100 border border-amber-300 px-2 py-0.5 text-[10px] font-black uppercase text-amber-900">
+                              ⏳ EN REVISIÓN MP
+                            </span>
+                          ) : o.status === "pendiente" && mpSyncedAt ? (
+                            <span className="rounded bg-rose-50 border border-rose-200 px-2 py-0.5 text-[10px] font-bold uppercase text-rose-700">
+                              {ageHours >= 2 ? "Sin pago / No concretó" : "Sin pago todavía"}
+                            </span>
+                          ) : null}
                         </div>
                       </td>
                       <td className="px-4 py-3">
@@ -3398,6 +3491,19 @@ function OrdersPanel() {
                               {o.customer_email && <p><strong>Email:</strong> {o.customer_email}</p>}
                               {o.customer_address && <p><strong>Dirección:</strong> {o.customer_address}</p>}
                               {cleanNotes && <p><strong>Notas:</strong> {cleanNotes}</p>}
+                              {mpMatch && (
+                                <div className="mt-2 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-950 space-y-1">
+                                  <p className="font-black uppercase">
+                                    Pago verificado en Mercado Pago (ID #{mpMatch.paymentId})
+                                  </p>
+                                  <p>
+                                    <strong>Estado:</strong> {mpMatch.status} ({mpMatch.statusDetail}) ·{" "}
+                                    <strong>Medio:</strong> {methodLabel} ·{" "}
+                                    <strong>Monto acreditado:</strong> $ {Math.round(mpMatch.amount).toLocaleString("es-AR")}
+                                  </p>
+                                  {mpMatch.payerEmail && <p><strong>Email pagador MP:</strong> {mpMatch.payerEmail}</p>}
+                                </div>
+                              )}
 
                               {/* Bloque de Facturación Electrónica ARCA */}
                               <div className="mt-3 rounded-xl border bg-background p-3 space-y-2">

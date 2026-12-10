@@ -272,3 +272,166 @@ export const deleteOrder = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export type MpOrderPaymentMatch = {
+  paymentId: string;
+  status: string;
+  statusDetail: string;
+  method: string;
+  installments: number;
+  amount: number;
+  dateCreated: string;
+  payerEmail?: string;
+  matchType: "mp_checkout" | "cvu_transfer";
+};
+
+function getLeRadialMpToken(): string {
+  return process.env.MP_ACCESS_TOKEN &&
+    process.env.MP_ACCESS_TOKEN !== "CONFIGURAR_EN_CLOUDFLARE_COMO_SECRET"
+    ? process.env.MP_ACCESS_TOKEN
+    : "APP_USR-6019246233127130-102812-247332aec0379521ac48b01770a7b6e4-2418423393";
+}
+
+/**
+ * Consulta los pagos reales en la API de Mercado Pago (Checkout + Transferencias CVU),
+ * identifica qué pedidos fueron cobrados vs. cuáles quedaron abandonados sin pago,
+ * y actualiza automáticamente a `pagado` en Supabase usando la sesión admin autenticada.
+ */
+export const syncOrdersWithMercadoPago = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+
+    const token = getLeRadialMpToken();
+    if (!token) throw new Error("Token de Mercado Pago no configurado.");
+
+    const { data: orders, error: ordErr } = await context.supabase
+      .from("orders")
+      .select("id, created_at, total_ars, status, mp_payment_id, mp_status, notes")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (ordErr) throw new Error(ordErr.message);
+
+    // Traemos los últimos 100 pagos de Mercado Pago (cubre tarjetas, cuenta MP y transferencias CVU)
+    const mpRes = await fetch(
+      "https://api.mercadopago.com/v1/payments/search?sort=date_created&criteria=desc&limit=100",
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (!mpRes.ok) {
+      throw new Error(`Mercado Pago no respondió (${mpRes.status}). Intentá nuevamente.`);
+    }
+    const mpJson = (await mpRes.json()) as { results?: any[] };
+    const payments = Array.isArray(mpJson.results) ? mpJson.results : [];
+
+    // 1. Índice exacto por external_reference (Checkout Pro)
+    const byExternalRef = new Map<string, any[]>();
+    const cvuTransfers: any[] = [];
+
+    for (const p of payments) {
+      const ext = p?.external_reference ? String(p.external_reference).trim().toLowerCase() : "";
+      if (ext) {
+        const arr = byExternalRef.get(ext) ?? [];
+        arr.push(p);
+        byExternalRef.set(ext, arr);
+      } else if (
+        p?.status === "approved" &&
+        (p?.payment_method_id === "cvu" || p?.payment_type_id === "bank_transfer")
+      ) {
+        cvuTransfers.push(p);
+      }
+    }
+
+    const usedCvuIds = new Set<string>();
+    const paymentsByOrderId: Record<string, MpOrderPaymentMatch> = {};
+    let updatedToPaid = 0;
+
+    for (const order of orders ?? []) {
+      const oidLower = String(order.id).toLowerCase();
+      let matched: { pay: any; matchType: "mp_checkout" | "cvu_transfer" } | null = null;
+
+      // Prioridad 1: coincidencia exacta de external_reference (Checkout MP)
+      const directList = byExternalRef.get(oidLower);
+      if (directList && directList.length > 0) {
+        const best =
+          directList.find((p) => p.status === "approved") ||
+          directList.find((p) => p.status === "in_process" || p.status === "pending") ||
+          directList[0];
+        if (best) matched = { pay: best, matchType: "mp_checkout" };
+      }
+
+      // Prioridad 2: si ya tenía mp_payment_id guardado y aparece en los pagos
+      if (!matched && order.mp_payment_id) {
+        const byId = payments.find((p) => String(p.id) === String(order.mp_payment_id));
+        if (byId) {
+          matched = {
+            pay: byId,
+            matchType: byId.payment_method_id === "cvu" ? "cvu_transfer" : "mp_checkout",
+          };
+          if (matched.matchType === "cvu_transfer") usedCvuIds.add(String(byId.id));
+        }
+      }
+
+      // Prioridad 3: coincidencia de transferencia CVU por monto exacto y ventana de fecha
+      if (!matched && Number(order.total_ars) > 0) {
+        const ordTs = new Date(order.created_at).getTime();
+        const ordTotal = Math.round(Number(order.total_ars));
+        const cvuHit = cvuTransfers.find((p) => {
+          const pid = String(p.id);
+          if (usedCvuIds.has(pid)) return false;
+          const amt = Math.round(Number(p.transaction_amount) || 0);
+          if (Math.abs(amt - ordTotal) > 2) return false;
+          const payTs = new Date(p.date_created).getTime();
+          // Transferencia recibida desde 10 min antes hasta 7 días después de crear el pedido
+          return payTs >= ordTs - 10 * 60 * 1000 && payTs <= ordTs + 7 * 24 * 60 * 60 * 1000;
+        });
+        if (cvuHit) {
+          usedCvuIds.add(String(cvuHit.id));
+          matched = { pay: cvuHit, matchType: "cvu_transfer" };
+        }
+      }
+
+      if (matched) {
+        const { pay, matchType } = matched;
+        paymentsByOrderId[order.id] = {
+          paymentId: String(pay.id),
+          status: String(pay.status || "unknown"),
+          statusDetail: String(pay.status_detail || ""),
+          method: String(pay.payment_method_id || ""),
+          installments: Number(pay.installments) || 1,
+          amount: Number(pay.transaction_amount) || 0,
+          dateCreated: String(pay.date_created || ""),
+          payerEmail: pay?.payer?.email ? String(pay.payer.email) : undefined,
+          matchType,
+        };
+
+        const nextMpStatus =
+          pay.status === "approved" && matchType === "cvu_transfer"
+            ? "approved_cvu"
+            : String(pay.status || "");
+
+        const shouldMarkPaid = pay.status === "approved" && order.status === "pendiente";
+        const needsMpMetadataUpdate =
+          String(order.mp_payment_id || "") !== String(pay.id) ||
+          String(order.mp_status || "") !== nextMpStatus;
+
+        if (shouldMarkPaid || needsMpMetadataUpdate) {
+          const patch: Record<string, any> = {
+            mp_payment_id: String(pay.id),
+            mp_status: nextMpStatus,
+            updated_at: new Date().toISOString(),
+          };
+          if (shouldMarkPaid) {
+            patch.status = "pagado";
+            updatedToPaid++;
+          }
+          await context.supabase.from("orders").update(patch as any).eq("id", order.id);
+        }
+      }
+    }
+
+    return {
+      checkedOrders: (orders ?? []).length,
+      updatedToPaid,
+      paymentsByOrderId,
+    };
+  });
