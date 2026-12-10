@@ -41,7 +41,7 @@ HEADERS = {
 }
 
 DEFAULT_NEUPAR_ARS_PER_USD = 1630.0
-FIXED_SURCHARGE_ARS = 75000
+FIXED_SURCHARGE_ARS = 100000
 
 BLOCKED_RE = re.compile(r"\b(xbri|sunset)\b", re.I)
 EXCLUDED_NON_TIRE_WHEEL_RE = re.compile(
@@ -401,11 +401,7 @@ def fetch_all_neupar() -> tuple[list[dict], float]:
             cat = "camiones"
             cats = ["camiones"]
             kind = "llanta"
-            desc = (
-                f"{model} marca {brand.title()} medida {size} para camión y transporte pesado. "
-                f"Alta resistencia y terminación de primera calidad. "
-                f"Disponible en Le Radial SRL con envíos a todo el país."
-            )
+            desc = f"{model} {brand.title()} {size}."
         else:
             # Neumático (acepta XL pegado al rodado ej: 225/50R18XL)
             m_sz = re.search(
@@ -433,19 +429,7 @@ def fetch_all_neupar() -> tuple[list[dict], float]:
                 model = "Touring"
             cat, cats = classify_tire_category(name, model, size, cats_raw)
             kind = "neumatico"
-            cat_label = {
-                "autos": "auto",
-                "camionetas": "camioneta y utilitario",
-                "suv": "SUV y camioneta",
-                "camiones": "camión y transporte pesado",
-                "agricolas": "maquinaria agrícola",
-                "industriales": "maquinaria industrial",
-            }.get(cat, "vehículo")
-            desc = (
-                f"Neumático {brand.title()} {model} medida {size}, ideal para {cat_label}. "
-                f"Excelente relación precio-calidad, gran agarre en seco y mojado y larga vida útil. "
-                f"Disponible en Le Radial SRL con envíos a todo el país."
-            )
+            desc = f"Neumático {brand.title()} {model} {size}."
 
         parsed.append({
             "kind": kind,
@@ -547,7 +531,7 @@ def build_outputs(items: list[dict], lr_rows: list[dict], ars_rate: float):
             "Stock",
             "Precio Neupar USD",
             f"Precio Neupar ARS (x{int(ars_rate)})",
-            "Precio Final (+75.000 ARS)",
+            f"Precio Final (+{FIXED_SURCHARGE_ARS:,} ARS)",
             "Foto URL",
             "URL Neupar",
         ])
@@ -665,16 +649,19 @@ def build_outputs(items: list[dict], lr_rows: list[dict], ars_rate: float):
 
     print("\n      === LLANTAS DESCARGADAS ===")
     for it in [x for x in deduped if x["kind"] == "llanta"]:
-        print(f"        {it['brand']} | {it['size']} | {it['model']} -> Neupar ARS ${it['neupar_ars']:,} + $75.000 = ${it['price_ars']:,}")
+        print(f"        {it['brand']} | {it['size']} | {it['model']} -> Neupar ARS ${it['neupar_ars']:,} + ${FIXED_SURCHARGE_ARS:,} = ${it['price_ars']:,} | foto={'OK' if it['image_url'] else 'FALTA'}")
+
+    no_img = [x for x in deduped if not x.get("image_url")]
+    print(f"      Verificación fotos: {len(deduped) - len(no_img)}/{len(deduped)} con foto oficial de Neupar")
 
     print("\n      === TOP 10 BAJADAS DE PRECIO ===")
     for u in updates[:10]:
         print(f"        {u['brand']} {u['model']} ({u['size']}): ${u['old_price_ars']:,} -> ${u['price_ars']:,} (Dif: ${u['diff_ars']:,})")
 
-    version = "neupar-full-" + time.strftime("%Y%m%d-%H%M")
+    version = "neupar-full-100k-" + time.strftime("%Y%m%d-%H%M")
     payload = {
         "version": version,
-        "source": "neupar.com.py (neumáticos + llantas, ARS Neupar + $75.000)",
+        "source": "neupar.com.py (neumáticos + llantas, ARS Neupar + $100.000)",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "rate_pyg": ars_rate,
         "summary": {
