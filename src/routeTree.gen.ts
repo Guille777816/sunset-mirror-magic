@@ -17,6 +17,7 @@ import { Route as CamionesRouteImport } from './routes/camiones'
 import { Route as CamionetasRouteImport } from './routes/camionetas'
 import { Route as DirectorioRouteImport } from './routes/directorio'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MayoristasRouteImport } from './routes/mayoristas'
 import { Route as MotosRouteImport } from './routes/motos'
 import { Route as PoliticaDevolucionesRouteImport } from './routes/politica-devoluciones'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -70,6 +71,11 @@ const DirectorioRoute = DirectorioRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MayoristasRoute = MayoristasRouteImport.update({
+  id: '/mayoristas',
+  path: '/mayoristas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MotosRoute = MotosRouteImport.update({
@@ -153,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/camionetas': typeof CamionetasRoute
   '/directorio': typeof DirectorioRoute
   '/login': typeof LoginRoute
+  '/mayoristas': typeof MayoristasRoute
   '/motos': typeof MotosRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -177,6 +184,7 @@ export interface FileRoutesByTo {
   '/camionetas': typeof CamionetasRoute
   '/directorio': typeof DirectorioRoute
   '/login': typeof LoginRoute
+  '/mayoristas': typeof MayoristasRoute
   '/motos': typeof MotosRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -202,6 +210,7 @@ export interface FileRoutesById {
   '/camionetas': typeof CamionetasRoute
   '/directorio': typeof DirectorioRoute
   '/login': typeof LoginRoute
+  '/mayoristas': typeof MayoristasRoute
   '/motos': typeof MotosRoute
   '/politica-devoluciones': typeof PoliticaDevolucionesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -228,6 +237,7 @@ export interface FileRouteTypes {
     | '/camionetas'
     | '/directorio'
     | '/login'
+    | '/mayoristas'
     | '/motos'
     | '/politica-devoluciones'
     | '/sitemap.xml'
@@ -252,6 +262,7 @@ export interface FileRouteTypes {
     | '/camionetas'
     | '/directorio'
     | '/login'
+    | '/mayoristas'
     | '/motos'
     | '/politica-devoluciones'
     | '/sitemap.xml'
@@ -276,6 +287,7 @@ export interface FileRouteTypes {
     | '/camionetas'
     | '/directorio'
     | '/login'
+    | '/mayoristas'
     | '/motos'
     | '/politica-devoluciones'
     | '/sitemap.xml'
@@ -301,6 +313,7 @@ export interface RootRouteChildren {
   CamionetasRoute: typeof CamionetasRoute
   DirectorioRoute: typeof DirectorioRoute
   LoginRoute: typeof LoginRoute
+  MayoristasRoute: typeof MayoristasRoute
   MotosRoute: typeof MotosRoute
   PoliticaDevolucionesRoute: typeof PoliticaDevolucionesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -373,6 +386,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mayoristas': {
+      id: '/mayoristas'
+      path: '/mayoristas'
+      fullPath: '/mayoristas'
+      preLoaderRoute: typeof MayoristasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/motos': {
@@ -485,6 +505,7 @@ const rootRouteChildren: RootRouteChildren = {
   CamionetasRoute: CamionetasRoute,
   DirectorioRoute: DirectorioRoute,
   LoginRoute: LoginRoute,
+  MayoristasRoute: MayoristasRoute,
   MotosRoute: MotosRoute,
   PoliticaDevolucionesRoute: PoliticaDevolucionesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

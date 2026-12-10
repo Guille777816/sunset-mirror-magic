@@ -78,6 +78,8 @@ function stripInlineBase64ForPublic(settings: PublicSettings): PublicSettings {
   if (next.category_images && typeof next.category_images === "object") {
     const lightImages: Record<string, any> = {};
     for (const [k, v] of Object.entries(next.category_images)) {
+      // Nunca exponer configuración privada del portal mayorista en settings públicos
+      if (k === "wholesale_config") continue;
       // Evitamos inyectar 600+ KB de logos base64 en SSR (ya existen como archivos estáticos en /images/brands/ y /images/sucursal-mitre.jpg)
       if (typeof v === "string" && v.startsWith("data:")) continue;
       lightImages[k] = v;

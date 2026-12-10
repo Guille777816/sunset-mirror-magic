@@ -18,9 +18,10 @@ import { formatArcaDate, formatCbteNumber, parseOrderMetadata } from "@/lib/invo
 import { openPrintableInvoice } from "@/lib/invoice-pdf";
 import { listAllBanners, upsertBanner, deleteBanner } from "@/lib/banners.functions";
 import { listAllTestimonials, setTestimonialApproved, deleteTestimonial } from "@/lib/testimonials.functions";
-import { Upload, Trash2, Pencil, Plus, X, ImageIcon, LayoutGrid, Settings2, Package, ClipboardList, Image as ImageLucide, MessageSquare, Star, Check, Tag, RotateCcw, FileText, Store, MapPin, Clock, Phone, Zap, Car, Sparkles, ExternalLink, DownloadCloud, Ticket, Trophy, Gift, Search, RefreshCw, Copy, Users, AlertTriangle } from "lucide-react";
+import { Upload, Trash2, Pencil, Plus, X, ImageIcon, LayoutGrid, Settings2, Package, ClipboardList, Image as ImageLucide, MessageSquare, Star, Check, Tag, RotateCcw, FileText, Store, MapPin, Clock, Phone, Zap, Car, Sparkles, ExternalLink, DownloadCloud, Ticket, Trophy, Gift, Search, RefreshCw, Copy, Users, AlertTriangle, KeyRound } from "lucide-react";
 import { BrandLogo, DEFAULT_BRAND_LOGO_MAP } from "@/components/BrandLogo";
 import { LeRadialDirectorioWorkspace } from "@/components/directorio/LeRadialDirectorioWorkspace";
+import { AdminWholesalePanel } from "@/components/AdminWholesalePanel";
 import { optimizeAndReadImage } from "@/lib/image-utils";
 import { cleanTireSize } from "@/lib/utils";
 import { isBlockedProduct } from "@/lib/blocked-brands";
@@ -157,7 +158,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
   ...OTHER_CATEGORIES,
 };
 
-type Tab = "productos" | "directorio" | "marcas" | "pedidos" | "sucursales" | "banners" | "testimonios" | "imagenes" | "ajustes";
+type Tab = "productos" | "mayoristas" | "directorio" | "marcas" | "pedidos" | "sucursales" | "banners" | "testimonios" | "imagenes" | "ajustes";
 
 function AdminPage() {
   const navigate = useNavigate();
@@ -554,6 +555,7 @@ function AdminPage() {
         <div className="container mx-auto flex gap-1 px-4 pb-0 overflow-x-auto">
           {([ 
             { id: "productos", label: "Productos", icon: Package },
+            { id: "mayoristas", label: "Mayoristas", icon: KeyRound },
             { id: "directorio", label: "Directorio IA", icon: Sparkles },
             { id: "marcas", label: "Marcas y Logos", icon: Tag },
             { id: "pedidos", label: "Pedidos", icon: ClipboardList },
@@ -1052,6 +1054,9 @@ function AdminPage() {
             }}
           />
         )}
+
+        {/* ── TAB: MAYORISTAS ── */}
+        {tab === "mayoristas" && <AdminWholesalePanel products={products as any[]} />}
 
         {/* ── TAB: AJUSTES ── */}
         {tab === "ajustes" && <SettingsPanel />}
