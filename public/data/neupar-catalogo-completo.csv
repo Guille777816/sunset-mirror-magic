@@ -1,0 +1,457 @@
+﻿Tipo;Marca;Medida;Modelo;Categoría;Stock;Precio Neupar USD;Precio Neupar ARS (x1630);Precio Final (+75.000 ARS);Foto URL;URL Neupar
+Llanta;NEUPAR;17.5X6.00;Llanta 06F DUPLO POLI;camiones;10;180.00;293400;368400;https://neupar.com.py/wp-content/uploads/neupar-6-furos-aluminio-1.jpg;https://neupar.com.py/producto/llanta-neupar-6-00x17-50-6-agujeros-aleacion-aluminio
+Llanta;NEUPAR;6.00X17.50;LLANTA 6 AGUJEROS;camiones;10;54.00;88020;163020;https://neupar.com.py/wp-content/uploads/llanta-neumar-17.5-x-6.00-6-furo-2.jpg;https://neupar.com.py/producto/llanta-neupar-6-00x17-50-6-agujeros
+Llanta;NEUPAR;7.50X22.50;LLANTA 10 AGUJEROS;camiones;10;84.00;136920;211920;https://neupar.com.py/wp-content/uploads/NEUPAR-10-FUROS-2.jpg;https://neupar.com.py/producto/llanta-neupar-7-50x22-50-10-agujeros
+Llanta;NEUPAR;8.25X22.5;LLANTA 10 AGUJEROS ALEACION ALUMINIO DOBLE PULIDA;camiones;10;230.00;374900;449900;https://neupar.com.py/wp-content/uploads/LLANTA-DE-ALUMINIO-DOBLE-PULIDA.jpg;https://neupar.com.py/producto/llanta-neupar-8-25x22-5-10-agujeros-aleacion-aluminio-doble-pulida
+Llanta;THREE-A;11.75X22.50;LLANTA 10 AGUJEROS;camiones;10;84.00;136920;211920;https://neupar.com.py/wp-content/uploads/three-a-11.75x22-2.jpg;https://neupar.com.py/producto/llanta-three-a-11-75x22-50-10-agujeros
+Llanta;THREE-A;8.25X22.5;Llanta DISCO THREE A;camiones;10;91.00;148330;223330;https://neupar.com.py/wp-content/uploads/NEUPAR-10-FUROS-2.jpg;https://neupar.com.py/producto/llanta-neupar-8-25x22-50-10-agujeros
+Neumático;APTANY;195/65R16C;TRACFORCE RL108;camionetas;10;60.00;97800;172800;https://neupar.com.py/wp-content/uploads/aptany-tracforce.jpg;https://neupar.com.py/producto/195-65r16c-aptany-tracforce-rl108
+Neumático;APTANY;215/35R19;RA301 XL;camionetas;10;55.00;89650;164650;https://neupar.com.py/wp-content/uploads/aptany-ra301-1.jpg;https://neupar.com.py/producto/215-35r19-aptany-ra301-xl
+Neumático;APTANY;215/40ZR18;RA301;autos;10;66.00;107580;182580;https://neupar.com.py/wp-content/uploads/aptany-ra301.jpg;https://neupar.com.py/producto/215-40zr18-aptany-ra301
+Neumático;APTANY;215/45R17;RA301;autos;10;54.00;88020;163020;https://neupar.com.py/wp-content/uploads/aptany-ra301-1.jpg;https://neupar.com.py/producto/215-45r17-aptany-ra301
+Neumático;APTANY;225/70R15C;TRACFORCE RL108;camionetas;10;78.00;127140;202140;https://neupar.com.py/wp-content/uploads/APTANY-TRACFORCE-1.jpg;https://neupar.com.py/producto/225-70r15c-aptany-tracforce-rl108
+Neumático;APTANY;235/70R16;RU101;camionetas;10;94.00;153220;228220;https://neupar.com.py/wp-content/uploads/aptany-ru101.jpg;https://neupar.com.py/producto/235-70r16-aptany-ru101
+Neumático;APTANY;275/30R20;RA301;camionetas;10;80.00;130400;205400;https://neupar.com.py/wp-content/uploads/aptany-ra301-1.jpg;https://neupar.com.py/producto/275-30r20-aptany-ra301
+Neumático;AUSTONE;225/55R19;SP-303;camionetas;10;86.00;140180;215180;https://neupar.com.py/wp-content/uploads/austone-sp-303.webp;https://neupar.com.py/producto/225-55r19-austone-sp-303
+Neumático;AUSTONE;285/40R21;FSR-303 CH;camionetas;10;150.00;244500;319500;https://neupar.com.py/wp-content/uploads/fortune-fsr303.jpg;https://neupar.com.py/producto/cubierta-fortune-285-40r21-fsr-303
+Neumático;CHARMHOO;185/60R15;HP;camionetas;10;38.00;61940;136940;https://neupar.com.py/wp-content/uploads/charmhoo-ecoplus-hp.jpg;https://neupar.com.py/producto/185-60r15-charmhoo-hp
+Neumático;CHARMHOO;185/75R16;SUMTIRA VAN;camionetas;10;52.00;84760;159760;https://neupar.com.py/wp-content/uploads/charmhoo-suntira-van.webp;https://neupar.com.py/producto/185-75r16-charmhoo-sumtira-van
+Neumático;CHARMHOO;215/45R17;UHP;camionetas;10;66.00;107580;182580;https://neupar.com.py/wp-content/uploads/charmhoo-ecoplus-uhp.webp;https://neupar.com.py/producto/215-45r17-charmhoo-uhp
+Neumático;CHARMHOO;235/50R19;SPORTS T1;camionetas;10;72.00;117360;192360;https://neupar.com.py/wp-content/uploads/charmhoo-sports-t1.webp;https://neupar.com.py/producto/235-50r19-charmhoo-sports-t1
+Neumático;CHARMHOO;235/60R17;CH;camionetas;10;88.00;143440;218440;https://neupar.com.py/wp-content/uploads/charmhoo-ecoplus-hp.jpg;https://neupar.com.py/producto/235-60r17-charmhoo-ecoplus-ch
+Neumático;CHARMHOO;255/45R19;SPORT T1;camionetas;10;83.00;135290;210290;https://neupar.com.py/wp-content/uploads/charmhoo-sport-t1.jpg;https://neupar.com.py/producto/255-45r19-charmhoo-sport-t1
+Neumático;CHENGSHAN;175/60R16;SPORTCAT CSC-802;camionetas;10;45.00;73350;148350;https://neupar.com.py/wp-content/uploads/CHENGSHAN-CSC802.jpg;https://neupar.com.py/producto/175-60r16-chengshan-sportcat-csc-802
+Neumático;CHENGSHAN;215/50R18;CSC-303;autos;10;62.00;101060;176060;https://neupar.com.py/wp-content/uploads/CHENGSHAN-CSC-303.webp;https://neupar.com.py/producto/215-50r18-chengshan-csc-303
+Neumático;CHENGSHAN;225/55R16;SPORTCAT CSC-802;camionetas;10;66.00;107580;182580;https://neupar.com.py/wp-content/uploads/CHENGSHAN-CSC802.jpg;https://neupar.com.py/producto/225-55r16-chengshan-csc-802
+Neumático;CHENGSHAN;265/50R19;CSC-303;camionetas;10;72.00;117360;192360;https://neupar.com.py/wp-content/uploads/CHENGSHAN-CSC-303.webp;https://neupar.com.py/producto/265-50r19-chengshan-csc-303
+Neumático;CHEVRON;165/70R13;GED01;autos;10;23.00;37490;112490;https://neupar.com.py/wp-content/uploads/chevron-ged01.jpg;https://neupar.com.py/producto/165-70r13-chevron-ged01
+Neumático;CHEVRON;185/70R13;GED01;autos;10;33.00;53790;128790;https://neupar.com.py/wp-content/uploads/chevron-ged01.jpg;https://neupar.com.py/producto/185-70r13-chevron-ged01
+Neumático;CHEVRON;205/70R14;GED01;autos;10;46.00;74980;149980;https://neupar.com.py/wp-content/uploads/chevron-ged01.jpg;https://neupar.com.py/producto/205-70r14-chevron-ged01
+Neumático;CHUANSHI;185/60R15;TOURING CP2+;autos;10;34.00;55420;130420;https://neupar.com.py/wp-content/uploads/chuanshi-cp2.jpg;https://neupar.com.py/producto/185-60r15-chuanshi-touring-cp2
+Neumático;COTECHOO;12/50R17;35. WILDTRAC MTX9;camionetas;10;198.00;322740;397740;https://neupar.com.py/wp-content/uploads/COTECHOO-MTX9.jpg;https://neupar.com.py/producto/35-12-50r17-cotechoo-wildtrac-mtx9
+Neumático;COTECHOO;155R12C;CH03 touring;camionetas;10;35.00;57050;132050;https://neupar.com.py/wp-content/uploads/cotechoo-ch03.jpg;https://neupar.com.py/producto/155r12c-cotechoo-ch03-touring
+Neumático;COTECHOO;165/50R15;CH01 touring;autos;10;64.00;104320;179320;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/165-50r15-cotechoo-ch01-touring
+Neumático;COTECHOO;165/60R14;HP;autos;10;28.00;45640;120640;https://neupar.com.py/wp-content/uploads/COTECHOO-ECOPLUS-HP-1.jpg;https://neupar.com.py/producto/165-60r14-cotechoo-hp
+Neumático;COTECHOO;165/60R14;CH03 touring;autos;10;30.00;48900;123900;https://neupar.com.py/wp-content/uploads/cotechoo-ch03.jpg;https://neupar.com.py/producto/165-60r14-cotechoo-ch03-touring
+Neumático;COTECHOO;165/70R13;CH01;autos;10;25.00;40750;115750;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/165-70r13-cotechoo-ch01
+Neumático;COTECHOO;165/70R13;CH01 touring;autos;10;24.00;39120;114120;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/165-70r13-cotechoo-ch01-touring
+Neumático;COTECHOO;175/55R16;SPORT MAX3;camionetas;10;42.00;68460;143460;https://neupar.com.py/wp-content/uploads/SPORT-MAX3.jpg;https://neupar.com.py/producto/175-55r16-cotechoo-sport-max3
+Neumático;COTECHOO;175/60R15;CH01 touring;autos;10;42.00;68460;143460;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/175-60r15-cotechoo-ch01-touring
+Neumático;COTECHOO;175/65R15;CH01 touring;autos;10;34.00;55420;130420;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/175-65r15-cotechoo-ch01-touring
+Neumático;COTECHOO;175/70R13;CH01 touring;autos;10;27.00;44010;119010;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/175-70r13-cotechoo-ch01-touring
+Neumático;COTECHOO;175R14C;SUMTIRA VAN;camionetas;10;50.00;81500;156500;https://neupar.com.py/wp-content/uploads/cotechoo-suntira-van.jpg;https://neupar.com.py/producto/175r14c-cotechoo-sumtira-van
+Neumático;COTECHOO;185/60R14;HP;autos;10;31.00;50530;125530;https://neupar.com.py/wp-content/uploads/COTECHOO-ECOPLUS-HP-1.jpg;https://neupar.com.py/producto/185-60r14-cotechoo-ecoplus-hp
+Neumático;COTECHOO;185/60R14;CH03 touring;autos;10;31.00;50530;125530;https://neupar.com.py/wp-content/uploads/cotechoo-ch03.jpg;https://neupar.com.py/producto/185-60r14-cotechoo-ch03-touring
+Neumático;COTECHOO;185/60R15;CH01 touring;autos;10;38.00;61940;136940;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/185-60r15-cotechoo-ch01-touring
+Neumático;COTECHOO;185/65R14;ECOSYNC V7;autos;10;32.00;52160;127160;https://neupar.com.py/wp-content/uploads/COTECHOO-ecosync-v7.jpg;https://neupar.com.py/producto/185-65r14-cotechoo-ecosync-v7
+Neumático;COTECHOO;185/65R15;CH01 touring;autos;10;44.00;71720;146720;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/185-65r15-cotechoo-ch01-touring
+Neumático;COTECHOO;185/65R15;U7;autos;10;42.00;68460;143460;https://neupar.com.py/wp-content/uploads/cotechoo-ecoplus.jpg;https://neupar.com.py/producto/185-65r15-cotechoo-u7
+Neumático;COTECHOO;185/70R13;CH01 touring;autos;10;35.00;57050;132050;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/185-70r13-cotechoo-ch01-touring
+Neumático;COTECHOO;185/70R14;CH01 touring;autos;10;41.00;66830;141830;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/185-70r14-cotechoo-ch01-touring
+Neumático;COTECHOO;195/50R15;CH01 touring;autos;10;37.00;60310;135310;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/195-50r15-cotechoo-ch01-touring
+Neumático;COTECHOO;195/55R16;CH01 touring;camionetas;10;60.00;97800;172800;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/195-55r16-cotechoo-ch01-touring
+Neumático;COTECHOO;195/55R16;ECOSYNC V7;autos;10;60.00;97800;172800;https://neupar.com.py/wp-content/uploads/COTECHOO-ecosync-v7.jpg;https://neupar.com.py/producto/195-55r16-cotechoo-ecosync-v7
+Neumático;COTECHOO;195/60R15;CH01;autos;10;42.00;68460;143460;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/195-60r15-cotechoo-ch01
+Neumático;COTECHOO;195/70R14;CH01 touring;autos;10;47.00;76610;151610;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/195-70r14-cotechoo-ch01-touring
+Neumático;COTECHOO;205/45ZR17;CH01 touring;camionetas;10;47.00;76610;151610;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/205-45zr17-cotechoo-ch01-touring
+Neumático;COTECHOO;205/50ZR17;CH01 touring;camionetas;10;47.00;76610;151610;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/205-50zr17-cotechoo-ch01-touring
+Neumático;COTECHOO;205/65R15;NEO VISION;autos;10;64.00;104320;179320;https://neupar.com.py/wp-content/uploads/neo-vision.jpg;https://neupar.com.py/producto/205-65r15-cotechoo-neo-vision
+Neumático;COTECHOO;205/65R15;CH01 touring;camionetas;10;64.00;104320;179320;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/205-65r15-cotechoo-ch01-touring
+Neumático;COTECHOO;205/65R16C;SUMTIRA VAN 08PR;camionetas;10;84.00;136920;211920;https://neupar.com.py/wp-content/uploads/cotechoo-suntira-van.jpg;https://neupar.com.py/producto/205-65r16c-cotechoo-sumtira-van-08pr
+Neumático;COTECHOO;205/70R14;CH01 touring;autos;10;48.00;78240;153240;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/205-70r14-cotechoo-ch01-touring
+Neumático;COTECHOO;205/70R15C;CH03 touring;camionetas;10;80.00;130400;205400;https://neupar.com.py/wp-content/uploads/cotechoo-ch03.jpg;https://neupar.com.py/producto/205-70r15c-cotechoo-ch03-touring
+Neumático;COTECHOO;205R14C;CH03 touring;camionetas;10;70.00;114100;189100;https://neupar.com.py/wp-content/uploads/cotechoo-ch03.jpg;https://neupar.com.py/producto/205r14c-cotechoo-ch03-touring
+Neumático;COTECHOO;215/40ZR18;XL UHP;camionetas;10;64.00;104320;179320;https://neupar.com.py/wp-content/uploads/cotechoo-ecoplus-uhp.jpg;https://neupar.com.py/producto/215-40zr18-xl-cotechoo-uhp
+Neumático;COTECHOO;215/50ZR18;SPORT MAX3;camionetas;10;68.00;110840;185840;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/215-50zr18-cotechoo-sport-max3
+Neumático;COTECHOO;215/55R16;XL CH01 touring;autos;10;70.00;114100;189100;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/215-55r16-xl-cotechoo-ch01-touring
+Neumático;COTECHOO;215/60R16;ECOSYNC V7;autos;10;70.00;114100;189100;https://neupar.com.py/wp-content/uploads/COTECHOO-ecosync-v7.jpg;https://neupar.com.py/producto/215-60r16-cotechoo-ecosync-v7
+Neumático;COTECHOO;215/65R15;CH01 touring;autos;10;68.00;110840;185840;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/215-65r15-cotechoo-ch01-touring
+Neumático;COTECHOO;215/65R16C;SUMTIRA VAN;camionetas;10;65.00;105950;180950;https://neupar.com.py/wp-content/uploads/cotechoo-suntira-van.jpg;https://neupar.com.py/producto/215-65r16c-cotechoo-sumtira-van
+Neumático;COTECHOO;215/65R17;CH01 touring;autos;10;100.00;163000;238000;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/215-65r17-cotechoo-ch01-touring
+Neumático;COTECHOO;215/70R15;CH01 touring;autos;10;70.00;114100;189100;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/215-70r15-cotechoo-ch01-touring
+Neumático;COTECHOO;215/70R15C;SUMTIRA VAN;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/cotechoo-suntira-van.jpg;https://neupar.com.py/producto/215-70r15c-cotechoo-sumtira-van
+Neumático;COTECHOO;215/70R16;WILDTRAC HT;camionetas;10;80.00;130400;205400;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-ht.jpg;https://neupar.com.py/producto/215-70r16-cotechoo-wildtrac-ht
+Neumático;COTECHOO;215/75R15;WILDTRAC MTX9;camionetas;10;106.00;172780;247780;https://neupar.com.py/wp-content/uploads/COTECHOO-MTX9.jpg;https://neupar.com.py/producto/215-75r15-cotechoo-wildtrac-mtx9
+Neumático;COTECHOO;225/40R19;SPORTS T1;camionetas;10;54.00;88020;163020;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/225-40r19-cotechoo-sports-t1
+Neumático;COTECHOO;225/45R17;ECOSYNC V7;autos;10;66.00;107580;182580;https://neupar.com.py/wp-content/uploads/COTECHOO-ecosync-v7.jpg;https://neupar.com.py/producto/225-45r17-cotechoo-ecosync-v7
+Neumático;COTECHOO;225/45ZR18;XL UHP;camionetas;10;74.00;120620;195620;https://neupar.com.py/wp-content/uploads/cotechoo-ecoplus-uhp.jpg;https://neupar.com.py/producto/225-45zr18-xl-cotechoo-uhp
+Neumático;COTECHOO;225/50R18;XL SPORTS T1;camionetas;10;80.00;130400;205400;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/225-50r18-cotechoo-sports-t1
+Neumático;COTECHOO;225/55R18;CH01 touring;camionetas;10;84.00;136920;211920;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/225-55r18-cotechoo-ch01-touring
+Neumático;COTECHOO;225/55R19;SPORTS T1;camionetas;10;84.00;136920;211920;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/225-55r19-cotechoo-sports-t1
+Neumático;COTECHOO;225/60R17;CH01 touring;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/225-60r17-cotechoo-ch01-touring
+Neumático;COTECHOO;225/60R18;SPORT T1;camionetas;10;84.00;136920;211920;https://neupar.com.py/wp-content/uploads/neupar-sports-t1-1.jpg;https://neupar.com.py/producto/225-60r18-cotechoo-sport-t1
+Neumático;COTECHOO;225/65R17;CH01 touring;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/225-65r17-cotechoo-ch01-touring
+Neumático;COTECHOO;225/75R16C;SUMTIRA VAN 10PR;camionetas;10;86.00;140180;215180;https://neupar.com.py/wp-content/uploads/cotechoo-suntira-van.jpg;https://neupar.com.py/producto/225-75r16c-cotechoo-sumtira-van-10pr
+Neumático;COTECHOO;235/35R19;SPORTS T1;camionetas;10;86.00;140180;215180;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/235-35r19-cotechoo-sports-t1
+Neumático;COTECHOO;235/40R18;CH01 touring;camionetas;10;85.00;138550;213550;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/235-40r18-cotechoo-ch01-touring
+Neumático;COTECHOO;235/40R19;SPORTS T1;camionetas;10;85.00;138550;213550;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/235-40r19-cotechoo-sports-t1
+Neumático;COTECHOO;235/45R19;CH01 touring;camionetas;10;105.00;171150;246150;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/235-45r19-cotechoo-ch01-touring
+Neumático;COTECHOO;235/45R19;SPORTS T1;camionetas;9;106.00;172780;247780;https://neupar.com.py/wp-content/uploads/neupar-sports-t1.jpg;https://neupar.com.py/producto/235-45r19-cotechoo-sports-t1
+Neumático;COTECHOO;235/45ZR18;XL UHP;autos;10;86.00;140180;215180;https://neupar.com.py/wp-content/uploads/cotechoo-ecoplus-uhp.jpg;https://neupar.com.py/producto/235-45zr18-xl-cotechoo-uhp
+Neumático;COTECHOO;235/45ZR20;SPORT MAX3;camionetas;10;79.00;128770;203770;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/235-45zr19-cotechoo-sport-max3
+Neumático;COTECHOO;235/50R18;SPORTS T1;camionetas;10;78.00;127140;202140;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/235-50r18-cotechoo-sports-t1
+Neumático;COTECHOO;235/50ZR20;XL SPORT MAX3;camionetas;10;100.00;163000;238000;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/235-50zr20-cotechoo-sport-max3
+Neumático;COTECHOO;235/55R17;CH01 touring;camionetas;10;82.00;133660;208660;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/235-55r17-cotechoo-ch01-touring
+Neumático;COTECHOO;235/55R18;CH01 touring;camionetas;10;98.00;159740;234740;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/235-55r18-cotechoo-ch01-touring
+Neumático;COTECHOO;235/55R19;SPORTS T1;camionetas;10;122.00;198860;273860;https://neupar.com.py/wp-content/uploads/neupar-sports-t1.jpg;https://neupar.com.py/producto/235-55r19-cotechoo-sports-t1
+Neumático;COTECHOO;235/55ZR20;SPORT MAX3;camionetas;10;105.00;171150;246150;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/235-55zr20-cotechoo-sport-max3
+Neumático;COTECHOO;235/60R17;SUV;camionetas;10;85.00;138550;213550;https://neupar.com.py/wp-content/uploads/cotechoo-ecoplus-suv.jpg;https://neupar.com.py/producto/235-60r17-cotechoo-suv
+Neumático;COTECHOO;235/60R18;XL SPORTS T1;camionetas;10;100.00;163000;238000;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/235-60r18-xl-cotechoo-sport-t1
+Neumático;COTECHOO;235/65R16;CH01 touring;camionetas;10;59.00;96170;171170;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/235-65r16-cotechoo-ch01-touring
+Neumático;COTECHOO;235/65R17;XL SPORTS T1;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/235-65r17-xl-cotechoo-sport-t1
+Neumático;COTECHOO;235/65R18;SPORTS T1;camionetas;10;94.00;153220;228220;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/235-65r18-cotechoo-sports-t1
+Neumático;COTECHOO;235/70R16;WILDTRAC A/T;camionetas;10;94.00;153220;228220;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-at.jpg;https://neupar.com.py/producto/235-70r16-cotechoo-wildtrac-a-t
+Neumático;COTECHOO;235/75R15;LT WILDTRAC A/T;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-at.jpg;https://neupar.com.py/producto/235-75r15-lt-cotechoo-wildtrac-a-t
+Neumático;COTECHOO;235/75R15;CH01 touring XL;camionetas;10;82.00;133660;208660;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/235-75r15-cotechoo-ch01-touring
+Neumático;COTECHOO;245/35R19;SPORTS T1;camionetas;10;95.00;154850;229850;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/245-35r19-cotechoo-sports-t1
+Neumático;COTECHOO;245/40R18;SPORTS T1;camionetas;10;80.00;130400;205400;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/245-40r18-cotechoo-sports-t1
+Neumático;COTECHOO;245/40R19;SPORTS T1;camionetas;10;78.00;127140;202140;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/245-40r19-cotechoo-sports-t1
+Neumático;COTECHOO;245/45ZR19;XL SPORTS T1;camionetas;10;96.00;156480;231480;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/245-45zr19-xl-cotechoo-sport-t1
+Neumático;COTECHOO;245/45ZR20;XL SPORTS T1;camionetas;10;98.00;159740;234740;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/245-45zr20-xl-cotechoo-sport-t1
+Neumático;COTECHOO;245/50ZR19;SPORT MAX3;camionetas;10;86.00;140180;215180;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/245-50zr19-cotechoo-sport-max3
+Neumático;COTECHOO;245/50ZR20;SPORT MAX3;camionetas;10;108.00;176040;251040;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/245-50zr20-cotechoo-sport-max3
+Neumático;COTECHOO;245/60R18LT;WILDTRAC RTX8;camionetas;10;84.00;136920;211920;https://neupar.com.py/wp-content/uploads/wildtrac-atx8.jpg;https://neupar.com.py/producto/245-60r18-lt-cotechoo-wildtrac-rtx8
+Neumático;COTECHOO;245/70R16;LT WILDTRAC A/T;camionetas;10;92.00;149960;224960;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-at.jpg;https://neupar.com.py/producto/245-70r16-lt-cotechoo-wildtrac-a-t
+Neumático;COTECHOO;245/70R16;WILDTRAC HT;camionetas;10;92.00;149960;224960;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-ht.jpg;https://neupar.com.py/producto/245-70r16-cotechoo-wildtrac-ht
+Neumático;COTECHOO;245/75R16;WILDTRAC HT;camionetas;10;86.00;140180;215180;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-ht.jpg;https://neupar.com.py/producto/245-75r16-cotechoo-wildtrac-ht
+Neumático;COTECHOO;245/75R17LT;WILDTRAC RTX8 A/T;camionetas;10;125.00;203750;278750;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-at.jpg;https://neupar.com.py/producto/245-75r17-lt-cotechoo-wildtrac-a-t
+Neumático;COTECHOO;255/35R19;SPORTS T1;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/255-35r19-cotechoo-sports-t1
+Neumático;COTECHOO;255/40ZR20;SPORT MAX3;camionetas;10;125.00;203750;278750;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/255-40zr20-cotechoo-sport-max3
+Neumático;COTECHOO;255/40ZR21;XL SPORT MAX3;camionetas;10;160.00;260800;335800;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/255-40zr21-cotechoo-sport-max3
+Neumático;COTECHOO;255/45R17;SPORTS T1;camionetas;10;85.00;138550;213550;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/255-45r17-cotechoo-sports-t1
+Neumático;COTECHOO;255/45ZR20;XL SPORT MAX3;camionetas;10;80.00;130400;205400;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/255-45zr20-xl-cotechoo-sport-max3
+Neumático;COTECHOO;255/55R19;SPORTS T1;camionetas;10;92.00;149960;224960;https://neupar.com.py/wp-content/uploads/COTECHOO-SPORT-T1.jpg;https://neupar.com.py/producto/255-55r19-cotechoo-sport-t1
+Neumático;COTECHOO;255/55R19LT;WILDTRAC RTX8;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/wildtrac-atx8.jpg;https://neupar.com.py/producto/255-55r19-lt-cotechoo-wildtrac-rtx8
+Neumático;COTECHOO;255/55ZR20;SPORT MAX3;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/SPORT-MAX3.jpg;https://neupar.com.py/producto/255-55r20-cotechoo-sport-max3
+Neumático;COTECHOO;255/70R16;WILDTRAC HT;camionetas;10;115.00;187450;262450;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-ht.jpg;https://neupar.com.py/producto/255-70r16-cotechoo-wildtrac-ht
+Neumático;COTECHOO;255/70R16LT;WILDTRAC A/T;camionetas;10;140.00;228200;303200;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-at.jpg;https://neupar.com.py/producto/255-70r16-lt-cotechoo-wildtrac-a-t
+Neumático;COTECHOO;265/35ZR22;SPORT MAX3;camionetas;10;136.00;221680;296680;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/265-35zr22-cotechoo-sport-max3
+Neumático;COTECHOO;265/40ZR22;XL SPORT MAX3;camionetas;10;138.00;224940;299940;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/265-40zr22-cotechoo-sport-max3
+Neumático;COTECHOO;265/45ZR20;SPORT MAX3;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/265-45zr20-cotechoo-sport-max3
+Neumático;COTECHOO;265/45ZR21;XL SPORT MAX3;camionetas;10;190.00;309700;384700;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/265-45zr21-cotechoo-sport-max3
+Neumático;COTECHOO;265/50ZR20;ECOSYNC SUV;suv;10;100.00;163000;238000;https://neupar.com.py/wp-content/uploads/COTECHOO-ecosync-v7.jpg;https://neupar.com.py/producto/265-50zr20-cotechoo-ecosync-suv
+Neumático;COTECHOO;265/60R18;WILDTRAC A/T;camionetas;10;116.00;189080;264080;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-at.jpg;https://neupar.com.py/producto/265-60r18-cotechoo-wildtrac-a-t
+Neumático;COTECHOO;265/65R17;LT WILDTRAC A/T;camionetas;10;100.00;163000;238000;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-at.jpg;https://neupar.com.py/producto/265-65r17-lt-cotechoo-wildtrac-a-t
+Neumático;COTECHOO;265/65R17;WILDTRAC HT;camionetas;10;100.00;163000;238000;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-ht.jpg;https://neupar.com.py/producto/265-65r17-cotechoo-wildtrac-ht
+Neumático;COTECHOO;265/65R17;WILDTRAC MTX9;camionetas;10;128.00;208640;283640;https://neupar.com.py/wp-content/uploads/COTECHOO-MTX9.jpg;https://neupar.com.py/producto/265-65r17-cotechoo-wildtrac-mtx9
+Neumático;COTECHOO;265/70R16;WILDTRAC HT;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-ht.jpg;https://neupar.com.py/producto/265-70r16-cotechoo-wildtrac-ht
+Neumático;COTECHOO;265/70R16;WILDTRAC MTX9;camionetas;10;136.00;221680;296680;https://neupar.com.py/wp-content/uploads/COTECHOO-MTX9.jpg;https://neupar.com.py/producto/265-70r16-cotechoo-wildtrac-mtx9
+Neumático;COTECHOO;265/70R17;WILDTRAC HT;camionetas;10;88.00;143440;218440;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-ht.jpg;https://neupar.com.py/producto/265-70r17-cotechoo-wildtrac-ht
+Neumático;COTECHOO;265/70R18;WILDTRAC HT;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-ht.jpg;https://neupar.com.py/producto/265-70r18-cotechoo-wildtrac-ht
+Neumático;COTECHOO;265/75R16;WILDTRAC HT;camionetas;10;100.00;163000;238000;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-ht.jpg;https://neupar.com.py/producto/265-75r16-cotechoo-wildtrac-ht
+Neumático;COTECHOO;275/35ZR18;XL SPORT MAX3;camionetas;10;125.00;203750;278750;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/275-35zr18-cotechoo-sport-max3
+Neumático;COTECHOO;275/40ZR20;CH01 touring;camionetas;10;100.00;163000;238000;https://neupar.com.py/wp-content/uploads/cotechoo-ch01.jpg;https://neupar.com.py/producto/275-40zr20-cotechoo-ch01-touring
+Neumático;COTECHOO;275/45ZR20;xl SUV;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/cotechoo-ecoplus-suv.jpg;https://neupar.com.py/producto/275-45zr20-xl-cotechoo-ecoplus-suv
+Neumático;COTECHOO;275/50ZR20;XL SPORT MAX3;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/275-50zr20-cotechoo-sport-max3
+Neumático;COTECHOO;275/55R20;SUV;camionetas;10;92.00;149960;224960;https://neupar.com.py/wp-content/uploads/cotechoo-ecoplus-suv.jpg;https://neupar.com.py/producto/275-55r20-cotechoo-suv
+Neumático;COTECHOO;275/60R20;WILDTRAC HT;camionetas;10;150.00;244500;319500;https://neupar.com.py/wp-content/uploads/cotechoo-wildtrac-ht.jpg;https://neupar.com.py/producto/275-60r20-cotechoo-wildtrac-ht
+Neumático;COTECHOO;285/45R22;SPORT MAX3;camionetas;10;139.00;226570;301570;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/285-45r22-cotechoo-sport-max3
+Neumático;COTECHOO;285/45ZR22;GEPORMAX SPORT MAX3;camionetas;10;136.00;221680;296680;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/285-45zr22-gepormax-sport-max3
+Neumático;COTECHOO;315/35ZR20;SPORT MAX3;camionetas;10;185.00;301550;376550;https://neupar.com.py/wp-content/uploads/cotechoo-sport-max3-2.jpg;https://neupar.com.py/producto/315-35zr20-cotechoo-sport-max3
+Neumático;FARROAD;255/45R19;FRD866;camionetas;10;83.00;135290;210290;https://neupar.com.py/wp-content/uploads/frd866.jpg;https://neupar.com.py/producto/255-45r19-farroad-frd866
+Neumático;FAZTRAC;255/45R19;RC600;camionetas;10;83.00;135290;210290;https://neupar.com.py/wp-content/uploads/FRZTRAC-SPORT-RC600-2.jpg;https://neupar.com.py/producto/255-45r19-frztrac-rc600
+Neumático;FAZTRAC;275/40R21;SPORT RC600;camionetas;10;250.00;407500;482500;https://neupar.com.py/wp-content/uploads/FRZTRAC-SPORT-RC600-2.jpg;https://neupar.com.py/producto/275-40r21-frztrac-sport-rc600
+Neumático;FAZTRAC;275/40R22;RC600;camionetas;10;240.00;391200;466200;https://neupar.com.py/wp-content/uploads/FRZTRAC-SPORT-RC600-2.jpg;https://neupar.com.py/producto/frztrac-275-40r22-rc600
+Neumático;FAZTRAC;275/55R20;SPORT RC600;camionetas;10;80.00;130400;205400;https://neupar.com.py/wp-content/uploads/FRZTRAC-SPORT-RC600-2.jpg;https://neupar.com.py/producto/275-55r20-frztrac-sport-rc600
+Neumático;FAZTRAC;315/35R20;SPORT RC600;camionetas;10;180.00;293400;368400;https://neupar.com.py/wp-content/uploads/FRZTRAC-SPORT-RC600-2.jpg;https://neupar.com.py/producto/315-35r20-frztrac-sport-rc600
+Neumático;FAZTRAC;315/35R21;SPORT RC600;camionetas;10;300.00;489000;564000;https://neupar.com.py/wp-content/uploads/FRZTRAC-SPORT-RC600-2.jpg;https://neupar.com.py/producto/315-35r21-frztrac-sport-rc600
+Neumático;FIREMAX;175/60R16;FM601;autos;10;48.00;78240;153240;https://neupar.com.py/wp-content/uploads/firemax-fm-601-3.jpg;https://neupar.com.py/producto/175-60r16-firemax-fm601
+Neumático;FIREMAX;195/65R16C;VAN FM916 08PR;camionetas;8;60.00;97800;172800;https://neupar.com.py/wp-content/uploads/FIREMAX-FM916.jpg;https://neupar.com.py/producto/195-65r16c-firemax-fm916-08pr
+Neumático;FIREMAX;215/45R17;FM601;autos;10;56.00;91280;166280;https://neupar.com.py/wp-content/uploads/firemax-fm-601-2.jpg;https://neupar.com.py/producto/215-45r17-firemax-fm601
+Neumático;FIREMAX;225/55R16;FM601;camionetas;10;72.00;117360;192360;https://neupar.com.py/wp-content/uploads/firemax-fm-601-2.jpg;https://neupar.com.py/producto/225-55r16-firemax-fm601
+Neumático;FIREMAX;255/45ZR18;FM601;camionetas;10;60.00;97800;172800;https://neupar.com.py/wp-content/uploads/firemax-fm-601-2.jpg;https://neupar.com.py/producto/firemax-255-45zr18-fm601
+Neumático;FORTUNE;195/65R16C;FSR71 08PR;camionetas;10;60.00;97800;172800;https://neupar.com.py/wp-content/uploads/fortune-fsr71-1.jpg;https://neupar.com.py/producto/195-65r16c-fortune-fsr71-08pr
+Neumático;FORTUNE;265/40R21;FSR-303;camionetas;10;185.00;301550;376550;https://neupar.com.py/wp-content/uploads/fortune-fsr303.jpg;https://neupar.com.py/producto/265-40r21-fortune-fsr-303
+Neumático;FORTUNE;275/40R21;FSR-303 XL;camionetas;10;250.00;407500;482500;https://neupar.com.py/wp-content/uploads/fortune-fsr303.jpg;https://neupar.com.py/producto/275-40r21-fortune-fsr-303-xl
+Neumático;FORTUNE;275/45R21;FSR-303 XL;camionetas;10;240.00;391200;466200;https://neupar.com.py/wp-content/uploads/fortune-fsr303.jpg;https://neupar.com.py/producto/275-45r21-fortune-fsr-303-xl
+Neumático;FORTUNE;295/35R21;FSR-701;camionetas;10;140.00;228200;303200;https://neupar.com.py/wp-content/uploads/fortune-fsr701.jpg;https://neupar.com.py/producto/295-35r21-fortune-fsr-701
+Neumático;FORTUNE;315/35R20;FSR-303;camionetas;10;185.00;301550;376550;https://neupar.com.py/wp-content/uploads/fortune-fsr303.jpg;https://neupar.com.py/producto/fortune-315-35r20-fsr-303
+Neumático;GALLANT;275/80R22.5;GL356;camiones;8;206.00;335780;410780;https://neupar.com.py/wp-content/uploads/gl356.jpg;https://neupar.com.py/producto/275-80r22-5-gallant-gl356
+Neumático;GALLANT;295/80R22.5;GL605 tracción 18PR;camiones;10;228.00;371640;446640;https://neupar.com.py/wp-content/uploads/gallant-gl605.jpg;https://neupar.com.py/producto/295-80r22-5-gallant-gl605-pr18
+Neumático;GALLANT;315/80R22.5;GL608;camiones;10;240.00;391200;466200;https://neupar.com.py/wp-content/uploads/gallant-gl608.jpg;https://neupar.com.py/producto/315-80r22-5-gallant-gl608
+Neumático;GALLANT;315/80R22.5;GL605 PR20;camiones;10;240.00;391200;466200;https://neupar.com.py/wp-content/uploads/gallant-gl605-1.jpg;https://neupar.com.py/producto/315-80r22-5-gallant-gl605
+Neumático;GEPORMAX;185/60R14;ENTRO CS3;autos;10;31.00;50530;125530;https://neupar.com.py/wp-content/uploads/gepormax-entro-cs1-3.jpg;https://neupar.com.py/producto/185-60r14-gepormax-entro-cs3
+Neumático;GEPORMAX;185/65R14;ENTRO CS1;autos;10;34.00;55420;130420;https://neupar.com.py/wp-content/uploads/gepormax-entro-cs1.jpg;https://neupar.com.py/producto/185-65r14-gepormax-entro-cs1-2
+Neumático;GEPORMAX;185/65R15;ENTRO CS1;autos;10;42.00;68460;143460;https://neupar.com.py/wp-content/uploads/gepormax-entro-cs1.jpg;https://neupar.com.py/producto/185-65r15-gepormax-entro-cs1
+Neumático;GEPORMAX;185/70R14;ENTRO CS1;autos;10;41.00;66830;141830;https://neupar.com.py/wp-content/uploads/gepormax-entro-cs1-3.jpg;https://neupar.com.py/producto/185-70r14-gepormax-entro-cs1
+Neumático;GEPORMAX;195/55R16;ENTRO CS1;autos;10;60.00;97800;172800;https://neupar.com.py/wp-content/uploads/gepormax-entro-cs1.jpg;https://neupar.com.py/producto/195-55r16-gepormax-entro-cs1
+Neumático;GEPORMAX;195/60R15;CS1;autos;10;42.00;68460;143460;https://neupar.com.py/wp-content/uploads/gepormax-entro-cs1-3.jpg;https://neupar.com.py/producto/195-60r15-gepormax-cs1
+Neumático;GEPORMAX;205/65R15;ENTRO CS1;autos;10;60.00;97800;172800;https://neupar.com.py/wp-content/uploads/gepormax-entro-cs1.jpg;https://neupar.com.py/producto/205-65r15-gepormax-entro-cs1
+Neumático;GEPORMAX;225/65R17;ENTRO CS1;autos;10;70.00;114100;189100;https://neupar.com.py/wp-content/uploads/gepormax-entro-cs1.jpg;https://neupar.com.py/producto/225-65r17-gepormax-entro-cs1
+Neumático;GEPORMAX;235/55R17;ENTRO CS1;camionetas;10;82.00;133660;208660;https://neupar.com.py/wp-content/uploads/gepormax-entro-cs1.jpg;https://neupar.com.py/producto/235-55r17-gepormax-entro-cs1
+Neumático;GEPORMAX;275/65R18;ENTERRA HT;suv;10;122.00;198860;273860;https://neupar.com.py/wp-content/uploads/gepormax-enterra-ht.jpg;https://neupar.com.py/producto/275-65r18-gepormax-enterra-ht
+Neumático;GOPRO;255/45R19;SPORT T1;camionetas;10;83.00;135290;210290;https://neupar.com.py/wp-content/uploads/gopro-sport-t1.jpg;https://neupar.com.py/producto/255-45r19-gopro-sport-t1
+Neumático;GOPRO;265/50R19;SPORT T1;camionetas;10;72.00;117360;192360;https://neupar.com.py/wp-content/uploads/gopro-sport-t1.jpg;https://neupar.com.py/producto/265-50r19-gopro-sport-t1
+Neumático;GOPRO;285/70R17;ENTERRA HT;camionetas;10;95.00;154850;229850;https://neupar.com.py/wp-content/uploads/gopro-enterra-ht.jpg;https://neupar.com.py/producto/285-70r17-gopro-enterra-ht
+Neumático;HABILEAD;235/55R17;S2000;autos;10;84.00;136920;211920;;https://neupar.com.py/producto/235-55r17-habilead-s2000
+Neumático;HIFLY;195/65R16C;SUPER2000 8PR;camionetas;10;60.00;97800;172800;https://neupar.com.py/wp-content/uploads/hifly-super2000.jpg;https://neupar.com.py/producto/195-65r16-hifly-super2000-8pr
+Neumático;HIFLY;195/75R16C;SUPER5000 8PR;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/hifly-5000.jpg;https://neupar.com.py/producto/195-75r16c-hifly-super5000-8pr
+Neumático;HIFLY;205/80R16;VIGOROUS AT602;camionetas;10;60.00;97800;172800;https://neupar.com.py/wp-content/uploads/at602-2.jpg;https://neupar.com.py/producto/205-80r16-hifly-vigorous-at602
+Neumático;HIFLY;215/45R17;XL HF805;camionetas;10;64.00;104320;179320;https://neupar.com.py/wp-content/uploads/hifly-hf805.jpg;https://neupar.com.py/producto/215-45r17-hifly-hf805-xl
+Neumático;HIFLY;215/65R17;VIGOROUS HT601;camionetas;10;98.00;159740;234740;https://neupar.com.py/wp-content/uploads/hifly-vigorous-ht-1.webp;https://neupar.com.py/producto/215-65r17-hifly-vigorous-ht601
+Neumático;HIFLY;215/75R17.5;HH309 16PR;camiones;10;108.00;176040;251040;https://neupar.com.py/wp-content/uploads/hifly-hh309.jpg;https://neupar.com.py/producto/hifly-215-75r17-5-hh309-16pr
+Neumático;HIFLY;225/35R20;HF805;camionetas;10;66.00;107580;182580;https://neupar.com.py/wp-content/uploads/hifly-hf805-4.jpg;https://neupar.com.py/producto/225-35r20-hifly-hf805
+Neumático;HIFLY;225/55R16;HF805 CH;camionetas;9;68.00;110840;185840;https://neupar.com.py/wp-content/uploads/hifly-hf805.jpg;https://neupar.com.py/producto/225-55r16-hf805-hifly-ch
+Neumático;HIFLY;225/60R16;HF201;camionetas;10;72.00;117360;192360;https://neupar.com.py/wp-content/uploads/hifly-hf201.jpg;https://neupar.com.py/producto/225-60r16-hifly-hf201
+Neumático;HIFLY;225/65R17;HT601 VIGOROUS;camionetas;10;80.00;130400;205400;https://neupar.com.py/wp-content/uploads/hifly-vigorous-ht-1.jpg;https://neupar.com.py/producto/225-65r17-hifly-ht601-vigorous
+Neumático;HIFLY;235/55R18;VIGOROUS HP801;camionetas;9;108.00;176040;251040;https://neupar.com.py/wp-content/uploads/hifly-vigorous-hp801.jpg;https://neupar.com.py/producto/235-55r18-hifly-vigorous-hp801
+Neumático;HIFLY;235/70R16;VIGOROUS AT601;camionetas;10;84.00;136920;211920;https://neupar.com.py/wp-content/uploads/hifly-at601-1.jpg;https://neupar.com.py/producto/235-70r16-hifly-vigorous-at601
+Neumático;HIFLY;235/70R16;VIGOROUS HT601 H/T;camionetas;10;84.00;136920;211920;https://neupar.com.py/wp-content/uploads/hifly-vigorous-ht-1.jpg;https://neupar.com.py/producto/hifly-235-70r16-vigorous-ht601-h-t
+Neumático;HIFLY;235/85R16;VIGOROUS AT601;camionetas;10;98.00;159740;234740;https://neupar.com.py/wp-content/uploads/hifly-at601-1.jpg;https://neupar.com.py/producto/235-85r16-hifly-vigorous-at601
+Neumático;HIFLY;245/45R19;HF805;autos;10;92.00;149960;224960;https://neupar.com.py/wp-content/uploads/hifly-hf805.jpg;https://neupar.com.py/producto/245-45r19-hifly-hf805
+Neumático;HIFLY;245/45R20;VIGOROUS HP801;camionetas;10;97.00;158110;233110;https://neupar.com.py/wp-content/uploads/hifly-vigorous-hp801.jpg;https://neupar.com.py/producto/245-45r20-hifly-vigorous-hp801
+Neumático;HIFLY;245/65R17;VIGOROUS AT601;camionetas;10;92.00;149960;224960;https://neupar.com.py/wp-content/uploads/hifly-at601-1.jpg;https://neupar.com.py/producto/245-65r17-hifly-vigorous-at601
+Neumático;HIFLY;245/65R17;HT601 VIGOROUS;camionetas;10;92.00;149960;224960;https://neupar.com.py/wp-content/uploads/hifly-vigorous-ht-1.jpg;https://neupar.com.py/producto/245-65r17-hifly-ht601-vigorous
+Neumático;HIFLY;245/70R16;VIGOROUS AT601;camionetas;10;92.00;149960;224960;https://neupar.com.py/wp-content/uploads/hifly-at601-1.jpg;https://neupar.com.py/producto/245-70r16-hifly-vigorous-at601
+Neumático;HIFLY;245/70R17;VIGOROUS AT601;camionetas;10;108.00;176040;251040;https://neupar.com.py/wp-content/uploads/hifly-at601-1.jpg;https://neupar.com.py/producto/245-70r17-hifly-vigorous-at601
+Neumático;HIFLY;245/75R16;VIGOROUS AT601;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/hifly-at601-1.jpg;https://neupar.com.py/producto/245-75r16-hifly-vigorous-at601
+Neumático;HIFLY;245/75R16;HT601 VIGOROUS;camionetas;10;118.00;192340;267340;https://neupar.com.py/wp-content/uploads/hifly-vigorous-ht-1.jpg;https://neupar.com.py/producto/245-75r16-hifly-ht601-vigorous
+Neumático;HIFLY;255/35R20;HF805 CH;suv;10;72.00;117360;192360;https://neupar.com.py/wp-content/uploads/hifly-hf805.jpg;https://neupar.com.py/producto/255-35r20-hifly-hf805
+Neumático;HIFLY;255/70R15;VIGOROUS AT601;camionetas;10;97.00;158110;233110;https://neupar.com.py/wp-content/uploads/hifly-at601-1.jpg;https://neupar.com.py/producto/255-70r15-hifly-vigorous-at601
+Neumático;HIFLY;265/60R18;VIGOROUS AT606;camionetas;10;100.00;163000;238000;https://neupar.com.py/wp-content/uploads/hifly-at606.jpg;https://neupar.com.py/producto/265-60r18-hifly-vigorous-at606
+Neumático;HIFLY;265/65R17;VIGOROUS MT602 10pr;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/hifly-mt602.jpg;https://neupar.com.py/producto/265-65r17-hifly-vigorous-mt602
+Neumático;HIFLY;265/65R18;VIGOROUS AT606;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/hifly-at606.jpg;https://neupar.com.py/producto/265-65r18-hifly-vigorous-at606
+Neumático;HIFLY;265/70R15;VIGOROUS AT606;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/hifly-at606.jpg;https://neupar.com.py/producto/265-70r15-hifly-vigorous-at606
+Neumático;HIFLY;265/70R16;VIGOROUS AT601;camionetas;10;100.00;163000;238000;https://neupar.com.py/wp-content/uploads/hifly-at601-1.jpg;https://neupar.com.py/producto/265-70r16-hifly-vigorous-at601
+Neumático;HIFLY;265/70R17;VIGOROUS MT601;camionetas;10;130.00;211900;286900;https://neupar.com.py/wp-content/uploads/hifly-vigorous-mt-601.jpg;https://neupar.com.py/producto/265-70r17-hifly-vigorous-mt601
+Neumático;HIFLY;265/70R17;VIGOROUS AT601;camionetas;10;95.00;154850;229850;https://neupar.com.py/wp-content/uploads/hifly-at601-1.jpg;https://neupar.com.py/producto/265-70r17-hifly-vigorous-at601
+Neumático;HIFLY;265/70R18LT;VIGOROUS AT606 10PR;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/hifly-at606.jpg;https://neupar.com.py/producto/265-70r18-hifly-vigorous-at606
+Neumático;HIFLY;265/75R16;HT601 VIGOROUS 10pr;camionetas;10;100.00;163000;238000;https://neupar.com.py/wp-content/uploads/hifly-vigorous-ht-1.jpg;https://neupar.com.py/producto/265-75r16-hifly-ht601-vigorous-10pr
+Neumático;HIFLY;265/75R16;VIGOROUS AT601;camionetas;10;100.00;163000;238000;https://neupar.com.py/wp-content/uploads/hifly-at601-1.jpg;https://neupar.com.py/producto/265-75r16-hifly-vigorous-at601
+Neumático;HIFLY;265/75R16;VIGOROUS MT601;camionetas;10;126.00;205380;280380;https://neupar.com.py/wp-content/uploads/hifly-vigorous-mt-601.jpg;https://neupar.com.py/producto/265-75r16-hifly-vigorous-mt601
+Neumático;HIFLY;275/30R20;HF805;camionetas;10;80.00;130400;205400;https://neupar.com.py/wp-content/uploads/hifly-hf805.jpg;https://neupar.com.py/producto/275-30r20-hifly-hf805
+Neumático;HIFLY;275/55R20;VIGOROUS AT606;camionetas;10;118.00;192340;267340;https://neupar.com.py/wp-content/uploads/hifly-at606.jpg;https://neupar.com.py/producto/275-55r20-hifly-vigorous-at606
+Neumático;HIFLY;275/65R18;VIGOROUS AT606;camionetas;10;146.00;237980;312980;https://neupar.com.py/wp-content/uploads/hifly-at606.jpg;https://neupar.com.py/producto/275-65r18-hifly-vigorous-at606
+Neumático;HIFLY;275/70R18;lt VIGOROUS AT606 10PR;camionetas;10;138.00;224940;299940;https://neupar.com.py/wp-content/uploads/hifly-at606-1.jpg;https://neupar.com.py/producto/275-70r18-hifly-lt-vigorous-at606-10pt
+Neumático;HIFLY;275/80R22.5;HH356 18PR;camiones;10;206.00;335780;410780;https://neupar.com.py/wp-content/uploads/hifly-hh356.jpg;https://neupar.com.py/producto/hifly-275-80r22-5-hh356-18pr
+Neumático;HIFLY;285/70R17;VIGOROUS AT601;camionetas;10;126.00;205380;280380;https://neupar.com.py/wp-content/uploads/hifly-at601-1.jpg;https://neupar.com.py/producto/hifly-285-70r17-vigorous-at601
+Neumático;HIFLY;285/75R16;VIGOROUS AT601;camionetas;10;128.00;208640;283640;https://neupar.com.py/wp-content/uploads/hifly-at601-1.jpg;https://neupar.com.py/producto/cubierta-hifly-285-75r16-vigorous-at601
+Neumático;HIFLY;295/35R21;HF805 CH;suv;10;143.00;233090;308090;https://neupar.com.py/wp-content/uploads/hifly-hf805.jpg;https://neupar.com.py/producto/295-35r21-hifly-hf805
+Neumático;HIFLY;315/70R22.5;HH102;camiones;10;300.00;489000;564000;https://neupar.com.py/wp-content/uploads/hh102.webp;https://neupar.com.py/producto/315-70r22-5-hifly-hh102
+Neumático;HIFLY;31X10.50R15;MT601 VIGOROUS;camionetas;10;118.00;192340;267340;https://neupar.com.py/wp-content/uploads/hifly-vigorous-mt-601.jpg;https://neupar.com.py/producto/31x10-50r15-hifly-mt601-vigorous
+Neumático;HIFLY;35X12.50R20;MT601 VIGOROUS 10PR;camionetas;10;148.00;241240;316240;https://neupar.com.py/wp-content/uploads/hifly-vigorous-mt-601.jpg;https://neupar.com.py/producto/35x12-50r20-hifly-mt601-vigorous
+Neumático;HIFLY;700R16;HH901 14PR;autos;10;104.00;169520;244520;https://neupar.com.py/wp-content/uploads/hifly-hh901.webp;https://neupar.com.py/producto/700r16-hifly-hh901-14pr
+Neumático;HIFLY;9.50R17.5;HH121 18PR;camiones;10;165.00;268950;343950;https://neupar.com.py/wp-content/uploads/hifly-hh121.jpg;https://neupar.com.py/producto/9-50r17-5-hifly-hh121
+Neumático;KPATOS;175/60R16;FM601;autos;10;45.00;73350;148350;https://neupar.com.py/wp-content/uploads/kpatos-fm601.jpg;https://neupar.com.py/producto/175-60r16-kpatos-fm601
+Neumático;KPATOS;215/35ZR19;FM601;camionetas;10;60.00;97800;172800;https://neupar.com.py/wp-content/uploads/kpatos-fm601.jpg;https://neupar.com.py/producto/215-35zr19-kpatos-fm601
+Neumático;KPATOS;235/70R16;FM518 H/T;camionetas;10;92.00;149960;224960;https://neupar.com.py/wp-content/uploads/firemax-518.jpg;https://neupar.com.py/producto/235-70r16-kpatos-fm518-h-t
+Neumático;LANVIGATOR;12/50R18;35. CATCHFORS M/T;camionetas;10;225.00;366750;441750;https://neupar.com.py/wp-content/uploads/LANVIGATOR-CATCHFORS-MT-4.jpg;https://neupar.com.py/producto/35-12-50r18-lanvigator-catchfors-m-t
+Neumático;LANVIGATOR;215/35ZR19;CATCHPOWER XL;camionetas;10;60.00;97800;172800;https://neupar.com.py/wp-content/uploads/lanvigator-catchpower.jpg;https://neupar.com.py/producto/215-35zr19-lanvigator-catchpower
+Neumático;LANVIGATOR;215/45R17;CATCHPOWER;camionetas;10;56.00;91280;166280;https://neupar.com.py/wp-content/uploads/lanvigator-catchpower.jpg;https://neupar.com.py/producto/215-45r17-lanvigator-catchpower
+Neumático;LANVIGATOR;215/45ZR17;CATCHPOWER PLUS;camionetas;10;68.00;110840;185840;https://neupar.com.py/wp-content/uploads/lanvigator-cathpower-plus.jpg;https://neupar.com.py/producto/215-45zr17-lanvigator-catchpower-plus
+Neumático;LANVIGATOR;225/50R18;CATCHPOWER XL;camionetas;10;78.00;127140;202140;https://neupar.com.py/wp-content/uploads/lanvigator-catchpower.jpg;https://neupar.com.py/producto/225-50r18-lanvigator-catchpower
+Neumático;LANVIGATOR;235/45R19;CATCHPOWER;camionetas;10;106.00;172780;247780;https://neupar.com.py/wp-content/uploads/lanvigator-catchpower.jpg;https://neupar.com.py/producto/235-45r19-lanvigator-catchpower
+Neumático;LANVIGATOR;275/40R21;CATCHPOWER XL;camionetas;10;250.00;407500;482500;https://neupar.com.py/wp-content/uploads/lanvigator-catchpower.jpg;https://neupar.com.py/producto/275-40r21-lanvigator-catchpower-xl
+Neumático;LANVIGATOR;275/55R20;CATCHPOWER XL;camionetas;10;91.00;148330;223330;https://neupar.com.py/wp-content/uploads/lanvigator-catchpower.jpg;https://neupar.com.py/producto/275-55r20-lanvigator-catchpower-xl
+Neumático;LANVIGATOR;315/35R20;CATCHPOWER PLUS;camionetas;10;180.00;293400;368400;https://neupar.com.py/wp-content/uploads/lanvigator-cathpower-plus.jpg;https://neupar.com.py/producto/315-35r20-lanvigator-catchpower-plus
+Neumático;LANVIGATOR;315/35R21;CATCHPOWER PLUS;camionetas;10;300.00;489000;564000;https://neupar.com.py/wp-content/uploads/lanvigator-cathpower-plus.jpg;https://neupar.com.py/producto/315-35r21-lanvigator-catchpower-plus
+Neumático;MINNELL;215/45R17;SAFY M06;camionetas;10;66.00;107580;182580;https://neupar.com.py/wp-content/uploads/minnell-safy-m06.jpg;https://neupar.com.py/producto/215-45r17-minnell-safy-m06
+Neumático;MINNELL;225/45ZR19;SAFY M06;camionetas;10;76.00;123880;198880;https://neupar.com.py/wp-content/uploads/minnell-safy-m06.jpg;https://neupar.com.py/producto/225-45zr19-minnell-safy-m06
+Neumático;MINNELL;225/50R17;SAFY M06 runflat;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/minnell-safy-m06.jpg;https://neupar.com.py/producto/225-50r17-minnell-safy-m06
+Neumático;MINNELL;225/50R18;SAFY M06 runflat;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/minnell-safy-m06.jpg;https://neupar.com.py/producto/225-50r18-minnell-safy-m06
+Neumático;MINNELL;225/50ZR18;SAFY M06;camionetas;10;96.00;156480;231480;https://neupar.com.py/wp-content/uploads/minnell-safy-m06.jpg;https://neupar.com.py/producto/225-50zr18-minnell-safy-m06
+Neumático;MINNELL;225/55ZR17;SAFY M06;camionetas;10;72.00;117360;192360;https://neupar.com.py/wp-content/uploads/minnell-safy-m06.jpg;https://neupar.com.py/producto/225-55zr17-minnell-safy-m06
+Neumático;MINNELL;235/50ZR19;SAFY M06;camionetas;10;72.00;117360;192360;https://neupar.com.py/wp-content/uploads/minnell-safy-m06.jpg;https://neupar.com.py/producto/235-50zr19-minnell-safy-m06
+Neumático;MINNELL;235/70R16;SAFY M06;camionetas;10;92.00;149960;224960;https://neupar.com.py/wp-content/uploads/minnell-safy-m06.jpg;https://neupar.com.py/producto/235-70r16-minnell-safy-m06
+Neumático;NEUPAR;10.00-16;F-2 10pr;camionetas;10;195.00;317850;392850;https://neupar.com.py/wp-content/uploads/1000-16-f-2-neupar-.jpg;https://neupar.com.py/producto/10-00-16-neupar-f-2-10pr
+Neumático;NEUPAR;165/65R13;PROTECTOR HP;autos;10;30.00;48900;123900;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/165-65r13-neupar-protector-hp
+Neumático;NEUPAR;165/70R13;ECOSYNC V7;autos;10;24.00;39120;114120;https://neupar.com.py/wp-content/uploads/neupar-ecosync-v7.jpg;https://neupar.com.py/producto/165-70r13-neupar-ecosync-v7
+Neumático;NEUPAR;165/70R13;PROTECTOR HP;autos;10;25.00;40750;115750;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/165-70r13-neupar-protector-hp
+Neumático;NEUPAR;165/70R13;KINERGY ECO;autos;10;24.00;39120;114120;https://neupar.com.py/wp-content/uploads/neupar-kinergy-eco.jpg;https://neupar.com.py/producto/neupar-165-70r13-kinergy-eco
+Neumático;NEUPAR;175/65R14;PROTECTOR HP;autos;10;35.00;57050;132050;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/175-65r14-neupar-protector-hp
+Neumático;NEUPAR;175/65R14;ECOSYNC V7;autos;10;35.00;57050;132050;https://neupar.com.py/wp-content/uploads/neupar-ecosync-v7.jpg;https://neupar.com.py/producto/175-65r14-neupar-ecosync-v7
+Neumático;NEUPAR;175/65R14;KINERGY ECO;autos;10;34.00;55420;130420;https://neupar.com.py/wp-content/uploads/neupar-kinergy-eco.jpg;https://neupar.com.py/producto/neupar-175-65r14-kinergy-eco
+Neumático;NEUPAR;175/65R15;HP;autos;10;36.00;58680;133680;https://neupar.com.py/wp-content/uploads/neupar-ecoplus.jpg;https://neupar.com.py/producto/175-65r15-neupar-hp
+Neumático;NEUPAR;175/70R13;PROTECTOR HP;autos;10;27.00;44010;119010;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/175-70r13-neupar-protector-hp
+Neumático;NEUPAR;175/70R13;ECOSYNC V7;autos;10;26.00;42380;117380;https://neupar.com.py/wp-content/uploads/neupar-ecosync-v7.jpg;https://neupar.com.py/producto/175-70r13-neupar-ecosync-v7
+Neumático;NEUPAR;175/70R13;KINERGY ECO;autos;10;26.00;42380;117380;https://neupar.com.py/wp-content/uploads/neupar-kinergy-eco.jpg;https://neupar.com.py/producto/neupar-175-70r13-kinergy-eco
+Neumático;NEUPAR;175/70R14;ECOSYNC V7;autos;10;37.00;60310;135310;https://neupar.com.py/wp-content/uploads/neupar-ecosync-v7.jpg;https://neupar.com.py/producto/175-70r14-neupar-ecosync-v7
+Neumático;NEUPAR;175/70R14;TA 10PR;camionetas;10;58.00;94540;169540;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/175-70r14-neupar-ta-10pr
+Neumático;NEUPAR;175/80R14;TA 08PR;camionetas;10;55.00;89650;164650;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/175-80r14-neupar-ta-08pr
+Neumático;NEUPAR;185/60R14;PROTECTOR HP;autos;10;33.00;53790;128790;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/185-60r14-neupar-protector-hp
+Neumático;NEUPAR;185/60R15;PROTECTOR HP;autos;10;40.00;65200;140200;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/185-60r15-neupar-protector-hp
+Neumático;NEUPAR;185/60R15;KINERGY ECO;autos;10;38.00;61940;136940;https://neupar.com.py/wp-content/uploads/neupar-kinergy-eco.jpg;https://neupar.com.py/producto/neupar-185-60-r15
+Neumático;NEUPAR;185/65R14;KINERGY ECO;autos;10;34.00;55420;130420;https://neupar.com.py/wp-content/uploads/neupar-kinergy-eco.jpg;https://neupar.com.py/producto/cubierta-neupar-185-65r14-kinergy-eco
+Neumático;NEUPAR;185/65R15;PROTECTOR HP;autos;10;46.00;74980;149980;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/185-65r15-neupar-protector-hp
+Neumático;NEUPAR;185/65R15;ECOSYNC V7;autos;10;46.00;74980;149980;https://neupar.com.py/wp-content/uploads/neupar-ecosync-v7.jpg;https://neupar.com.py/producto/185-65r15-neupar-ecosync-v7
+Neumático;NEUPAR;185/70R13;PROTECTOR HP;autos;10;35.00;57050;132050;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/185-70r13-neupar-protector-hp
+Neumático;NEUPAR;185/70R13;KINERGY ECO;autos;10;34.00;55420;130420;https://neupar.com.py/wp-content/uploads/neupar-kinergy-eco.jpg;https://neupar.com.py/producto/185-70r13-neupar-kinergy-eco
+Neumático;NEUPAR;185/70R14;PROTECTOR HP;autos;10;42.00;68460;143460;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/185-70r14-neupar-protector-hp
+Neumático;NEUPAR;185/70R14;ECOSYNC V7;autos;10;41.00;66830;141830;https://neupar.com.py/wp-content/uploads/neupar-ecosync-v7.jpg;https://neupar.com.py/producto/185-70r14-neupar-ecosync-v7
+Neumático;NEUPAR;185/70R14;KINERGY ECO;autos;10;41.00;66830;141830;https://neupar.com.py/wp-content/uploads/neupar-kinergy-eco.jpg;https://neupar.com.py/producto/neupar-185-70r14-kinergy-eco
+Neumático;NEUPAR;195/50R15;HP;autos;10;38.00;61940;136940;https://neupar.com.py/wp-content/uploads/neupar-ecoplus.jpg;https://neupar.com.py/producto/195-50r15-neupar-hp
+Neumático;NEUPAR;195/50R16;ECOPLUS HP;autos;10;58.00;94540;169540;https://neupar.com.py/wp-content/uploads/neupar-ecoplus-hp.jpg;https://neupar.com.py/producto/195-50r16-neupar-ecoplus-hp
+Neumático;NEUPAR;195/55R16;XL ECOSYNC V7;autos;10;62.00;101060;176060;https://neupar.com.py/wp-content/uploads/neupar-ecosync-v7.jpg;https://neupar.com.py/producto/195-55r16-xl-neupar-ecosync-v7
+Neumático;NEUPAR;195/55R16;PROTECTOR HP;camionetas;10;62.00;101060;176060;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/195-55r16-neupar-protector-hp
+Neumático;NEUPAR;195/60R15;ECOSYNC V7;autos;10;42.00;68460;143460;https://neupar.com.py/wp-content/uploads/neupar-ecosync-v7.jpg;https://neupar.com.py/producto/195-60r15-neupar-ecosync-v7
+Neumático;NEUPAR;195/60R15;PROTECTOR HP;autos;10;42.00;68460;143460;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/195-60r15-neupar-protector-hp
+Neumático;NEUPAR;195/60R15;KINERGY ECO;autos;10;42.00;68460;143460;https://neupar.com.py/wp-content/uploads/neupar-kinergy-eco.jpg;https://neupar.com.py/producto/neupar-195-60r15-kinergy-eco
+Neumático;NEUPAR;195/60R16;PROTECTOR HP;autos;10;59.00;96170;171170;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/195-60r16-neupar-protector-hp
+Neumático;NEUPAR;195/70R14;PROTECTOR HP;autos;10;47.00;76610;151610;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/195-70r14-neupar-protector-hp
+Neumático;NEUPAR;205/40ZR17;PROTECTOR UHP;autos;10;49.00;79870;154870;https://neupar.com.py/wp-content/uploads/neupar-protetor-uhp.jpg;https://neupar.com.py/producto/205-40zr17-neupar-protector-uhp
+Neumático;NEUPAR;205/55R16;PROTECTOR UHP xl;camionetas;10;46.00;74980;149980;https://neupar.com.py/wp-content/uploads/neupar-protetor-uhp.jpg;https://neupar.com.py/producto/205-55r16-neupar-protector-uhp
+Neumático;NEUPAR;205/60R15;PROTECTOR HP;autos;10;40.00;65200;140200;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/205-60r15-neupar-protector-hp
+Neumático;NEUPAR;205/60R15;TA;camionetas;10;60.00;97800;172800;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/205-60r15-neupar-ta
+Neumático;NEUPAR;205/60R15;KINERGY ECO;autos;10;40.00;65200;140200;https://neupar.com.py/wp-content/uploads/neupar-kinergy-eco.jpg;https://neupar.com.py/producto/neupar-205-60r15-kinergy-eco
+Neumático;NEUPAR;205/60R16LT;TA;camionetas;10;67.00;109210;184210;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/205-60r16lt-neupar-ta
+Neumático;NEUPAR;205/65R15;PROTECTOR HP;autos;10;66.00;107580;182580;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/205-65r15-neupar-protector-hp
+Neumático;NEUPAR;205/65R15;ECOSYNC V7;autos;10;66.00;107580;182580;https://neupar.com.py/wp-content/uploads/neupar-ecosync-v7.jpg;https://neupar.com.py/producto/205-65r15-neupar-ecosync-v7
+Neumático;NEUPAR;205/65R15;KINERGY ECO;autos;10;66.00;107580;182580;https://neupar.com.py/wp-content/uploads/neupar-kinergy-eco.jpg;https://neupar.com.py/producto/neupar-205-65r15-kinergy-eco
+Neumático;NEUPAR;205/65R15LT;T/A;camionetas;10;67.00;109210;184210;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/205-65r15-neupar-t-a
+Neumático;NEUPAR;205/65R16;PROTECTOR HP;camionetas;10;68.00;110840;185840;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/205-65r16-neupar-protector-hp
+Neumático;NEUPAR;205/70R15LT;TA;camionetas;10;67.00;109210;184210;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/205-70r15-neupar-ta-lt
+Neumático;NEUPAR;215/45R17;XL PROTECTOR UHP;camionetas;10;68.00;110840;185840;https://neupar.com.py/wp-content/uploads/neupar-protetor-uhp.jpg;https://neupar.com.py/producto/215-45r17-neupar-protector-uhp-xl
+Neumático;NEUPAR;215/55R18;PROTECTOR UHP;camionetas;10;80.00;130400;205400;https://neupar.com.py/wp-content/uploads/neupar-protetor-uhp.jpg;https://neupar.com.py/producto/215-55r18-neupar-protector-uhp
+Neumático;NEUPAR;215/55ZR17;ECOSYNC V7;autos;10;80.00;130400;205400;https://neupar.com.py/wp-content/uploads/neupar-ecosync-v7.jpg;https://neupar.com.py/producto/215-55r17-neupar-ecosync-v7
+Neumático;NEUPAR;215/55ZR17;PROTECTOR UHP;camionetas;10;82.00;133660;208660;https://neupar.com.py/wp-content/uploads/neupar-protetor-uhp.jpg;https://neupar.com.py/producto/215-55zr17-neupar-protector-uhp
+Neumático;NEUPAR;215/65R16LT;T/A;camionetas;10;85.00;138550;213550;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/215-65r16-neupar-t-a
+Neumático;NEUPAR;215/75R17.5;NP128;camiones;10;112.00;182560;257560;https://neupar.com.py/wp-content/uploads/np128.jpg;https://neupar.com.py/producto/215-75r17-5-neupar-np128
+Neumático;NEUPAR;215/75R17.5;NP658;camiones;10;112.00;182560;257560;https://neupar.com.py/wp-content/uploads/np658-neupar.jpg;https://neupar.com.py/producto/215-75r17-5-neupar-np658
+Neumático;NEUPAR;225/40R18;XL ECOSYNC V7;autos;10;64.00;104320;179320;https://neupar.com.py/wp-content/uploads/neupar-ecosync-v7.jpg;https://neupar.com.py/producto/225-40r18-neupar-ecosync-v7
+Neumático;NEUPAR;225/45ZR18;PROTECTOR UHP;autos;10;76.00;123880;198880;https://neupar.com.py/wp-content/uploads/neupar-protetor-uhp.jpg;https://neupar.com.py/producto/225-45zr18-neupar-protector-uhp
+Neumático;NEUPAR;225/55ZR18;PROTECTOR UHP;camionetas;10;86.00;140180;215180;https://neupar.com.py/wp-content/uploads/neupar-protetor-uhp.jpg;https://neupar.com.py/producto/225-55zr18-neupar-protector-uhp
+Neumático;NEUPAR;225/65R17;ECOSYNC V7;autos;10;94.00;153220;228220;https://neupar.com.py/wp-content/uploads/neupar-ecosync-v7.jpg;https://neupar.com.py/producto/225-65r17-neupar-ecosync-v7
+Neumático;NEUPAR;235/45ZR18;PROTECTOR UHP;autos;10;100.00;163000;238000;https://neupar.com.py/wp-content/uploads/neupar-protetor-uhp.jpg;https://neupar.com.py/producto/235-45zr18-neupar-protector-uhp
+Neumático;NEUPAR;235/45ZR19;PROTECTOR UHP;autos;10;108.00;176040;251040;https://neupar.com.py/wp-content/uploads/neupar-protetor-uhp.jpg;https://neupar.com.py/producto/235-45zr19-neupar-protector-uhp
+Neumático;NEUPAR;235/50ZR18;XL PROTECTOR UHP;camionetas;10;80.00;130400;205400;https://neupar.com.py/wp-content/uploads/neupar-protetor-uhp.jpg;https://neupar.com.py/producto/235-50zr18-neupar-protector-uhp
+Neumático;NEUPAR;235/55ZR17;PROTECTOR XL;autos;10;86.00;140180;215180;https://neupar.com.py/wp-content/uploads/neupar-protetor-hp.jpg;https://neupar.com.py/producto/235-55zr17-neupar-protector-xl
+Neumático;NEUPAR;235/65R17;SPORTS T1 xl;camionetas;10;96.00;156480;231480;https://neupar.com.py/wp-content/uploads/neupar-sports-t1-1.jpg;https://neupar.com.py/producto/235-65r17-neupar-sports-t1
+Neumático;NEUPAR;235/70R16LT;T/A;camionetas;10;96.00;156480;231480;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/235-70r16-neupar-t-a
+Neumático;NEUPAR;235/75R15LT;T/A 08PR;camionetas;10;92.00;149960;224960;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/235-75r15-neupar-t-a
+Neumático;NEUPAR;235/75R17.5;NP658;camiones;10;168.00;273840;348840;https://neupar.com.py/wp-content/uploads/np658-neupar.jpg;https://neupar.com.py/producto/235-75r17-5-neupar-np658
+Neumático;NEUPAR;235/75R17.5;NP128;camiones;10;156.00;254280;329280;https://neupar.com.py/wp-content/uploads/np128.jpg;https://neupar.com.py/producto/235-75r17-5-neupar-np128
+Neumático;NEUPAR;245/45ZR19;SPORTS T1 XL;camionetas;10;96.00;156480;231480;https://neupar.com.py/wp-content/uploads/neupar-sports-t1-1.jpg;https://neupar.com.py/producto/245-45zr19-neupar-sports-t1-xl
+Neumático;NEUPAR;245/45ZR20;XL PROTECTOR UHP;camionetas;10;104.00;169520;244520;https://neupar.com.py/wp-content/uploads/neupar-protetor-uhp.jpg;https://neupar.com.py/producto/245-45zr20-neupar-protector-uhp-xl
+Neumático;NEUPAR;245/65R17;WILDTRAC HT;camionetas;10;96.00;156480;231480;https://neupar.com.py/wp-content/uploads/neupar-wildtrac-ht.jpg;https://neupar.com.py/producto/245-65r17-neupar-wildtrac-ht
+Neumático;NEUPAR;255/50ZR20;XL PROTECTOR UHP;camionetas;10;126.00;205380;280380;https://neupar.com.py/wp-content/uploads/neupar-protetor-uhp.jpg;https://neupar.com.py/producto/255-50zr20-neupar-protector-uhp-xl
+Neumático;NEUPAR;265/60R18;T/A 08PR;camionetas;10;148.00;241240;316240;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/265-60r18-neupar-t-a-08pr
+Neumático;NEUPAR;265/65R17LT;T/A;camionetas;10;148.00;241240;316240;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/265-65r17-neupar-t-a
+Neumático;NEUPAR;265/65R18;TA 10PR;camionetas;9;160.00;260800;335800;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/265-65r18-neupar-ta-10pr
+Neumático;NEUPAR;265/75R16;WILDTRAC HT;camionetas;10;100.00;163000;238000;https://neupar.com.py/wp-content/uploads/neupar-wildtrac-ht.jpg;https://neupar.com.py/producto/265-75r16-neupar-wildtrac-ht
+Neumático;NEUPAR;265/75R16LT;T/A 10PR;camionetas;10;150.00;244500;319500;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/265-75r16-lt-neupar-t-a
+Neumático;NEUPAR;275/60R20;T/A;camionetas;10;166.00;270580;345580;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/275-60r20-neupar-t-a-lt
+Neumático;NEUPAR;275/80R22.5;NP356 18pr;camiones;10;206.00;335780;410780;https://neupar.com.py/wp-content/uploads/neupar-NP356.jpg;https://neupar.com.py/producto/275-80r22-5-neupar-np356-18pr
+Neumático;NEUPAR;275/80R22.5;NP162+ 18pr;camiones;10;206.00;335780;410780;https://neupar.com.py/wp-content/uploads/NP162.jpg;https://neupar.com.py/producto/275-80r22-5-neupar-np162-18pr
+Neumático;NEUPAR;275/80R22.5;NP572;camiones;10;218.00;355340;430340;https://neupar.com.py/wp-content/uploads/neupar-np572.jpg;https://neupar.com.py/producto/275-80r22-5-neupar-np572
+Neumático;NEUPAR;27X8.50R14;ALL TERRAIN T/A;camionetas;10;70.00;114100;189100;https://neupar.com.py/wp-content/uploads/neupar-all-terrain.webp;https://neupar.com.py/producto/neupar-27x8-50r14-all-terrain-t-a
+Neumático;NEUPAR;295/80R22.5;NP658;camiones;10;228.00;371640;446640;https://neupar.com.py/wp-content/uploads/NP658-NEUPAR-1.jpg;https://neupar.com.py/producto/295-80r22-5-neupar-np658
+Neumático;NEUPAR;295/80R22.5;NP605;camiones;10;228.00;371640;446640;https://neupar.com.py/wp-content/uploads/neupar-np605.jpg;https://neupar.com.py/producto/295-80r22-5-neupar-np605
+Neumático;NEUPAR;295/80R22.5;NP902;camiones;8;228.00;371640;446640;https://neupar.com.py/wp-content/uploads/neupar-np902.jpg;https://neupar.com.py/producto/295-80r22-5-neupar-np902
+Neumático;NEUPAR;295/80R22.5;NP668;camiones;10;252.00;410760;485760;https://neupar.com.py/wp-content/uploads/neupar-np668-1.jpg;https://neupar.com.py/producto/295-80r22-5-neupar-np668
+Neumático;NEUPAR;295/80R22.5;NEUPARNP958;camiones;10;180.00;293400;368400;https://neupar.com.py/wp-content/uploads/neupar-np958.jpg;https://neupar.com.py/producto/neupar-295-80r22-5-np958
+Neumático;NEUPAR;315/80R22.5;NP605 20PR;camiones;10;240.00;391200;466200;https://neupar.com.py/wp-content/uploads/neupar-np605.jpg;https://neupar.com.py/producto/315-80r22-5-neupar-np605-20pr
+Neumático;NEUPAR;315/80R22.5;NP602 20pr;camiones;10;223.00;363490;438490;https://neupar.com.py/wp-content/uploads/np602.jpg;https://neupar.com.py/producto/315-80r22-5-neupar-np602-20pr
+Neumático;NEUPAR;31X10.50R15LT;T/A;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/neupar-ta.jpg;https://neupar.com.py/producto/31x10-50r15-lt-neupar-t-a
+Neumático;NEW POWER;295/80R22.5;NEWPOWER ND870;camiones;10;264.00;430320;505320;https://neupar.com.py/wp-content/uploads/newpower-nd870-1.jpg;https://neupar.com.py/producto/295-80r22-5-newpower-nd870
+Neumático;NOVAMAXX;245/65R17;WARRIOR TERRA T/A;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/novamaxx-warrior.jpg;https://neupar.com.py/producto/245-65r17-novamaxx-warrior-terra-t-a
+Neumático;PALLYKING;225/50R17;GRIPTECH PU01 XL runflat;camionetas;10;65.00;105950;180950;https://neupar.com.py/wp-content/uploads/pallyking-griptech-pu01.jpg;https://neupar.com.py/producto/225-50r17-pallyking-griptech-pu01-xl-runflat
+Neumático;PALLYKING;225/70R15;LTTTECH PL01;camionetas;10;78.00;127140;202140;https://neupar.com.py/wp-content/uploads/palliking-lttech-l01.jpg;https://neupar.com.py/producto/225-70r15-pallyking-ltttech-pl01
+Neumático;PALLYKING;235/70R16;HTTECH PS01;camionetas;10;92.00;149960;224960;https://neupar.com.py/wp-content/uploads/pallyking-thtech-s01.jpg;https://neupar.com.py/producto/235-70r16-pallyking-httech-ps01
+Neumático;PALLYKING;265/70R17;HTTECH PS01;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/pallyking-thtech-s01.jpg;https://neupar.com.py/producto/265-70r17-pallyking-httech-ps01
+Neumático;ROADCROSS;175/70R14;T/A 10PR;camionetas;10;55.00;89650;164650;https://neupar.com.py/wp-content/uploads/roadcross-ta.jpg;https://neupar.com.py/producto/175-70r14-roadcross-t-a-10pr
+Neumático;ROADCROSS;175/80R14;T/A 08PR;camionetas;10;55.00;89650;164650;https://neupar.com.py/wp-content/uploads/roadcross-ta.jpg;https://neupar.com.py/producto/175-80r14-roadcross-t-a-08pr
+Neumático;ROADCROSS;205/60R16;T/A 06PR;camionetas;10;67.00;109210;184210;https://neupar.com.py/wp-content/uploads/roadcross-ta.jpg;https://neupar.com.py/producto/205-60r16-roadcross-t-a-06pr
+Neumático;ROADCROSS;215/65R16;T/A 08PR;camionetas;10;79.00;128770;203770;https://neupar.com.py/wp-content/uploads/roadcross-ta.jpg;https://neupar.com.py/producto/215-65r16-roadcross-t-a-08pr
+Neumático;ROADCROSS;235/70R16;T/A;camionetas;10;96.00;156480;231480;https://neupar.com.py/wp-content/uploads/roadcross-ta.jpg;https://neupar.com.py/producto/235-70r16-roadcross-t-a
+Neumático;ROADCROSS;235/75R15;T/A 08PR;camionetas;10;92.00;149960;224960;https://neupar.com.py/wp-content/uploads/roadcross-ta.jpg;https://neupar.com.py/producto/235-75r15-roadcross-t-a-08pr
+Neumático;ROADCRUZA;12/50R17;35. RA1100;camionetas;10;230.00;374900;449900;https://neupar.com.py/wp-content/uploads/ra1100-roadcruza-1.jpg;https://neupar.com.py/producto/35-12-50r17-roadcruza-ra1100
+Neumático;ROADCRUZA;12/50R17LT;35. RA8000;camionetas;10;280.00;456400;531400;https://neupar.com.py/wp-content/uploads/RA8000.jpg;https://neupar.com.py/producto/35-12-50r17lt-roadcruza-ra8000
+Neumático;ROADCRUZA;165/40R16;SPORTS V1;autos;10;50.00;81500;156500;https://neupar.com.py/wp-content/uploads/ROADCRUZA-SPORTS-V1.jpg;https://neupar.com.py/producto/165-40r16-roadcruza-sports-v1
+Neumático;ROADCRUZA;165/45R16;SPORTS V1;autos;10;50.00;81500;156500;https://neupar.com.py/wp-content/uploads/ROADCRUZA-SPORTS-V1.jpg;https://neupar.com.py/producto/165-45r16-roadcruza-sports-v1
+Neumático;ROADCRUZA;175/70R14LT;RA1100 A/T;camionetas;10;65.00;105950;180950;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/175-70r14-roadcruza-ra1100
+Neumático;ROADCRUZA;205/60R15;RA1100;camionetas;10;72.00;117360;192360;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/205-60r15-roadcruza-ra1100
+Neumático;ROADCRUZA;205/65R15;RA1100;camionetas;10;78.00;127140;202140;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/205-65r15-roadcruza-ra1100
+Neumático;ROADCRUZA;205/70R15;RA1100;camionetas;10;84.00;136920;211920;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/roadcruza-205-70r15-ra1100
+Neumático;ROADCRUZA;225/60R18;XL RA1100 A/T;camionetas;10;96.00;156480;231480;https://neupar.com.py/wp-content/uploads/ra1100-roadcruza-1.jpg;https://neupar.com.py/producto/225-60r18-roadcruza-ra1100-xl
+Neumático;ROADCRUZA;235/75R15;RA1100 A/T;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/235-75r15-roadcruza-ra1100
+Neumático;ROADCRUZA;235/85R16LT;RA1100 A/T;camionetas;10;140.00;228200;303200;https://neupar.com.py/wp-content/uploads/ra1100-roadcruza-1.jpg;https://neupar.com.py/producto/235-85r16lt-roadcruza-ra1100-a-t
+Neumático;ROADCRUZA;245/65R17;RA1100;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/245-65r17-roadcruza-ra1100
+Neumático;ROADCRUZA;245/70R17LT;RA1100;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/ra1100-roadcruza-1.jpg;https://neupar.com.py/producto/245-70r17lt-roadcruza-ra1100
+Neumático;ROADCRUZA;255/55R19;RA1100;camionetas;10;142.00;231460;306460;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/255-55r19-roadcruza-ra1100
+Neumático;ROADCRUZA;255/60R18;RA1100 A/T;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/255-60r18-roadcruza-ra1100
+Neumático;ROADCRUZA;255/70R16;RA1100;camionetas;10;158.00;257540;332540;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/255-70r16-roadcruza-ra1100
+Neumático;ROADCRUZA;265/60R18;RA1100;camionetas;10;190.00;309700;384700;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/265-60r18-roadcruza-ra1100
+Neumático;ROADCRUZA;265/65R17;RA1100;camionetas;10;200.00;326000;401000;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/265-65r17-roadcruza-ra1100
+Neumático;ROADCRUZA;265/65R18LT;RA1100;camionetas;10;200.00;326000;401000;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/265-65r18-roadcruza-ra1100
+Neumático;ROADCRUZA;265/70R16;RA1100;camionetas;10;180.00;293400;368400;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/265-70r16-roadcruza-ra1100
+Neumático;ROADCRUZA;265/70R17;RA1100;camionetas;10;200.00;326000;401000;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/265-70r17-roadcruza-ra1100
+Neumático;ROADCRUZA;265/70R18;RA1100;camionetas;10;180.00;293400;368400;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/265-70r18-roadcruza-ra1100
+Neumático;ROADCRUZA;265/75R16;RA1100;camionetas;10;180.00;293400;368400;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/265-75r16-roadcruza-ra1100
+Neumático;ROADCRUZA;275/60R20;RA1100 A/T;camionetas;10;144.00;234720;309720;https://neupar.com.py/wp-content/uploads/ra1100-roadcruza-1.jpg;https://neupar.com.py/producto/275-60r20-roadcruza-ra1100
+Neumático;ROADCRUZA;305/70R17LT;RA1100 A/T;camionetas;10;180.00;293400;368400;https://neupar.com.py/wp-content/uploads/ra1100-roadcruza-1.jpg;https://neupar.com.py/producto/305-70r17lt-roadcruza-ra1100-a-t
+Neumático;ROADCRUZA;315/70R17;ROACRUZA RA1100;camionetas;10;200.00;326000;401000;https://neupar.com.py/wp-content/uploads/ROADCRUZA-RA1100.jpg;https://neupar.com.py/producto/cubierta-roadcruza-315-70r17-ra1100-10pr
+Neumático;ROADCRUZA;33X12.50R18LT;RA1100 A/T;camionetas;10;178.00;290140;365140;https://neupar.com.py/wp-content/uploads/ra1100-roadcruza-1.jpg;https://neupar.com.py/producto/33x12-50r18lt-roadcruza-ra1100-a-t
+Neumático;ROADCRUZA;35X12.50R15LT;RA1100 A/T 06PR;camionetas;10;175.00;285250;360250;https://neupar.com.py/wp-content/uploads/ra1100-roadcruza-1.jpg;https://neupar.com.py/producto/35x12-50r15lt-roadcruza-ra1100-a-t-06pr
+Neumático;ROADCRUZA;35X12.50R17;RA3200 MT;camionetas;10;220.00;358600;433600;https://neupar.com.py/wp-content/uploads/ra3200.jpg;https://neupar.com.py/producto/35x12-50r17-roadcruza-ra3200-mt
+Neumático;ROADCRUZA;35X12.50R20LT;RA8000;camionetas;10;208.00;339040;414040;https://neupar.com.py/wp-content/uploads/RA8000.jpg;https://neupar.com.py/producto/35x12-50r20lt-roadcruza-ra8000
+Neumático;ROADCRUZA;37X12.50R17;RA3200 MT;camionetas;10;420.00;684600;759600;https://neupar.com.py/wp-content/uploads/ra3200.jpg;https://neupar.com.py/producto/37x12-50r17-roadcruza-ra3200-mt
+Neumático;ROADCRUZA;37X12.50R20LT;RA8000;camionetas;10;300.00;489000;564000;https://neupar.com.py/wp-content/uploads/RA8000.jpg;https://neupar.com.py/producto/37x12-50r20-roadcruza-ra8000-lt
+Neumático;ROADGUIDER;80-18;10.5/ R4 12PR;autos;10;123.00;200490;275490;https://neupar.com.py/wp-content/uploads/R4-ROADGUIDER.jpg;https://neupar.com.py/producto/10-5-80-18-roadguider-r4-12pr
+Neumático;ROADGUIDER;80-18;10.5/ I1 10PR;camionetas;10;120.00;195600;270600;https://neupar.com.py/wp-content/uploads/roadguider-I1-.jpg;https://neupar.com.py/producto/10-5-80-18-roadguider-i1-10pr
+Neumático;ROADWING;165/60R14;RW-581;autos;10;28.00;45640;120640;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/165-60r14-roadwing-rw-581
+Neumático;ROADWING;165/65R13;RW-581;autos;10;29.00;47270;122270;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/165-65r13-roadwing-rw-581
+Neumático;ROADWING;165/70R13;RW 581;autos;10;23.00;37490;112490;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/165-70r13-roadwing-rw-581
+Neumático;ROADWING;165/70R14;RW-581;autos;10;38.00;61940;136940;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/165-70r14-roadwing-rw-581
+Neumático;ROADWING;175/65R14;RW-581;autos;10;33.00;53790;128790;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/175-65r14-roadwing-rw-581
+Neumático;ROADWING;175/70R13;RW-581;autos;10;26.00;42380;117380;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/roadwing-175-70r13-rw-581
+Neumático;ROADWING;175/70R14;RW 581;autos;10;37.00;60310;135310;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/roadwing-175-70r14-rw-581
+Neumático;ROADWING;185/55R15;RW-581;autos;10;36.00;58680;133680;https://neupar.com.py/wp-content/uploads/2022/11/Roadwing-rw-581-185-60r15.jpg;https://neupar.com.py/producto/185-55r15-roadwing-rw-581
+Neumático;ROADWING;185/60R14;RW-581;autos;10;32.00;52160;127160;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/185-60r14-roadwing-rw581
+Neumático;ROADWING;185/60R15;RW-581;autos;10;36.00;58680;133680;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/roadwing-185-60r15-rw-581
+Neumático;ROADWING;185/65R15;RW-581;autos;10;42.00;68460;143460;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/185-65r15-roadwing-rw-581
+Neumático;ROADWING;185/70R13;RW-581;autos;10;33.00;53790;128790;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/185-70r13-roadwing-rw581
+Neumático;ROADWING;185/70R14;RW-581;autos;10;41.00;66830;141830;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/185-70r14-roadwing-rw581
+Neumático;ROADWING;185R14C;RW-05 8PR;camionetas;10;53.00;86390;161390;https://neupar.com.py/wp-content/uploads/roadwing-rw-05-3.jpg;https://neupar.com.py/producto/roadwing-185r14c-rw-05
+Neumático;ROADWING;195/55R16;RW-581;autos;10;58.00;94540;169540;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/195-55r16-roadwing-rw581
+Neumático;ROADWING;195/65R15;RW-581;autos;10;44.00;71720;146720;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/roadwing-195-65r15-rw-581
+Neumático;ROADWING;195/70R14;RW-581;autos;10;42.00;68460;143460;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/195-70r14-roadwing-rw-581
+Neumático;ROADWING;195/75R16C;RW-05 8PR;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/roadwing-rw-05-3.jpg;https://neupar.com.py/producto/195-75r16-roadwing-rw-05-8pr
+Neumático;ROADWING;195R14C;RW-05 8PR;camionetas;10;70.00;114100;189100;https://neupar.com.py/wp-content/uploads/roadwing-rw-05-3.jpg;https://neupar.com.py/producto/195r14c-roadwing-rw-05-8pr
+Neumático;ROADWING;205/55R16;RW-581;autos;10;44.00;71720;146720;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/205-55r16-roadwing-rw581
+Neumático;ROADWING;205/60R15;RW-581;autos;10;38.00;61940;136940;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/205-60r15-roadwing-rw-581
+Neumático;ROADWING;205/65R15;RW-581;autos;10;64.00;104320;179320;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/205-65r15-roadwing-rw-581
+Neumático;ROADWING;205/65R16;RW-581;camionetas;10;65.00;105950;180950;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/205-65r16-roadwing-rw581
+Neumático;ROADWING;205/70R15C;RW-05 8PR;camionetas;10;82.00;133660;208660;https://neupar.com.py/wp-content/uploads/roadwing-rw-05-3.jpg;https://neupar.com.py/producto/205-70r15c-roadwing-rw-05-8pr
+Neumático;ROADWING;215/70R15;RW-581;autos;10;68.00;110840;185840;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/215-70r15-roadwing-rw-581
+Neumático;ROADWING;215/70R15C;RW-05 8PR;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/roadwing-rw-05-3.jpg;https://neupar.com.py/producto/215-70r15c-roadwing-rw-05-8pr
+Neumático;ROADWING;225/60R16;RW-581;camionetas;10;70.00;114100;189100;https://neupar.com.py/wp-content/uploads/roadwing-rw-581.jpg;https://neupar.com.py/producto/225-60r16-roadwing-rw-581
+Neumático;ROADWING;225/70R16;RW-772 HT;suv;10;98.00;159740;234740;https://neupar.com.py/wp-content/uploads/roadwind-rw-ht772.jpg;https://neupar.com.py/producto/225-70r16-roadwing-rw-772-ht
+Neumático;ROADWING;225/75R16C;RW-05 12PR;camionetas;10;84.00;136920;211920;https://neupar.com.py/wp-content/uploads/roadwing-rw-05-3.jpg;https://neupar.com.py/producto/225-75r16-roadwing-rw-05-12pr
+Neumático;ROADWING;385/65R22.5;DW-710tx 20PR;camiones;10;260.00;423800;498800;https://neupar.com.py/wp-content/uploads/dw710-roadwing.jpg;https://neupar.com.py/producto/385-65r22-5-roadwing-dw-710tx-20pr
+Neumático;ROADWING;385/65R22.5;DW-709xt 20pr;camiones;10;236.00;384680;459680;https://neupar.com.py/wp-content/uploads/dw709.jpg;https://neupar.com.py/producto/385-65r22-5-roadwing-dw-709xt-20pr
+Neumático;ROYALBLACK;165/70R14;R3;autos;10;40.00;65200;140200;https://neupar.com.py/wp-content/uploads/royal-black-r3-3.webp;https://neupar.com.py/producto/165-70r14-royal-black-r3__trashed
+Neumático;SUNFULL;245/35R20;SF-888 xl;camionetas;10;88.00;143440;218440;https://neupar.com.py/wp-content/uploads/SUNFULL-SF-888.jpg;https://neupar.com.py/producto/245-35r20-sunfull-sf-888-xl
+Neumático;TRACMAX;225/45ZR19;X-privilo TX3;camionetas;10;78.00;127140;202140;https://neupar.com.py/wp-content/uploads/tracmax-tr3.jpg;https://neupar.com.py/producto/225-45r17-tracmax-x-privilo-tx3
+Neumático;TRANSMATE;185/55R16;TOURING H7;autos;10;48.00;78240;153240;https://neupar.com.py/wp-content/uploads/transmate-touring-h7.jpg;https://neupar.com.py/producto/185-55r16-transmate-touring-h7
+Neumático;TRANSMATE;185/60R14;TOURING H7;autos;10;32.00;52160;127160;https://neupar.com.py/wp-content/uploads/transmate-touring-h7.jpg;https://neupar.com.py/producto/185-60r14-transmate-touring-h7
+Neumático;TRANSMATE;185/60R15;TRANSERENUS ECO;autos;10;38.00;61940;136940;https://neupar.com.py/wp-content/uploads/transmate-transerenus-eco.jpg;https://neupar.com.py/producto/185-60r15-transmate-trans-eco
+Neumático;TRANSMATE;185/65R15;TRANSERENUS ECO;autos;10;44.00;71720;146720;https://neupar.com.py/wp-content/uploads/transmate-transerenus-eco.jpg;https://neupar.com.py/producto/185-65r15-transmate-transerenus-eco
+Neumático;TRANSMATE;195/50R15;TRANSERENUS ECO;autos;10;37.00;60310;135310;https://neupar.com.py/wp-content/uploads/transmate-transerenus-eco.jpg;https://neupar.com.py/producto/195-50r15-transmate-transerenus-eco
+Neumático;TRANSMATE;195/50R16;TOURING H7;autos;10;58.00;94540;169540;https://neupar.com.py/wp-content/uploads/transmate-touring-h7.jpg;https://neupar.com.py/producto/195-50r16-transmate-touring-h7
+Neumático;TRANSMATE;195/60R16;TOURING H7;autos;10;56.00;91280;166280;https://neupar.com.py/wp-content/uploads/transmate-touring-h7.jpg;https://neupar.com.py/producto/195-60r16-transmate-touring-h7
+Neumático;TRANSMATE;195/65R16C;WZT705;camionetas;10;72.00;117360;192360;https://neupar.com.py/wp-content/uploads/transmate-wzt705.webp;https://neupar.com.py/producto/195-65r16c-transmate-wzt705
+Neumático;TRANSMATE;195/75R16C;WZT705;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/transmate-wzt705.webp;https://neupar.com.py/producto/195-75r16c-transmate-wzt705
+Neumático;TRANSMATE;195R15C;WZT705 08PR;camionetas;10;80.00;130400;205400;https://neupar.com.py/wp-content/uploads/transmate-wzt705.webp;https://neupar.com.py/producto/195r15c-transmate-wzt705-08pr
+Neumático;TRANSMATE;205/55R16;TRANSERENUS ECO;camionetas;9;46.00;74980;149980;https://neupar.com.py/wp-content/uploads/transmate-transerenus-eco.jpg;https://neupar.com.py/producto/205-55r16-transmate-transerenus-eco
+Neumático;TRANSMATE;205/65R15;TRANSERENUS ECO;autos;10;64.00;104320;179320;https://neupar.com.py/wp-content/uploads/transmate-transerenus-eco.jpg;https://neupar.com.py/producto/205-65r15-transmate-transerenus-eco
+Neumático;TRANSMATE;205/65R16;TOURING H7;autos;10;66.00;107580;182580;https://neupar.com.py/wp-content/uploads/transmate-touring-h7.jpg;https://neupar.com.py/producto/205-65r16-transmate-touring-h7
+Neumático;TRANSMATE;215/75R15LT;WZR505 AT;camionetas;10;67.00;109210;184210;https://neupar.com.py/wp-content/uploads/transmate-wzr505.jpg;https://neupar.com.py/producto/215-75r15-lt-transmate-wzr505-at
+Neumático;TRANSMATE;225/40R18;TRANSERENUS ECO;autos;10;66.00;107580;182580;https://neupar.com.py/wp-content/uploads/transmate-transerenus-eco.jpg;https://neupar.com.py/producto/225-40r18-transmate-transerenus-eco
+Neumático;TRANSMATE;225/45ZR18;TOURING H7;autos;10;76.00;123880;198880;https://neupar.com.py/wp-content/uploads/transmate-touring-h7.jpg;https://neupar.com.py/producto/225-45zr18-transmate-touring-h7
+Neumático;TRANSMATE;225/70R17;WZD105;camionetas;10;60.00;97800;172800;https://neupar.com.py/wp-content/uploads/transmate-wzd705.jpg;https://neupar.com.py/producto/225-70r17-transmate-wzd105
+Neumático;TRANSMATE;235/45R18;TOURING H7;autos;10;86.00;140180;215180;https://neupar.com.py/wp-content/uploads/transmate-touring-h7.jpg;https://neupar.com.py/producto/235-45r18-transmate-touring-h7
+Neumático;TRANSMATE;235/55ZR17;TOURING H7;autos;10;84.00;136920;211920;https://neupar.com.py/wp-content/uploads/transmate-touring-h7.jpg;https://neupar.com.py/producto/235-55zr17-transmate-touring-h7
+Neumático;TRANSMATE;245/45ZR20;SOLITUDE;camionetas;10;98.00;159740;234740;https://neupar.com.py/wp-content/uploads/transmate-solitude.jpg;https://neupar.com.py/producto/245-45zr20-transmate-solitude
+Neumático;TRANSMATE;245/50R20;SPORTS D1;camionetas;10;108.00;176040;251040;https://neupar.com.py/wp-content/uploads/transmate-sport-d1.jpg;https://neupar.com.py/producto/245-50r20-transmate-sport-d1
+Neumático;TRANSMATE;255/55R19;ECOSPORT;suv;10;106.00;172780;247780;https://neupar.com.py/wp-content/uploads/transmate-ecosport-1.jpg;https://neupar.com.py/producto/255-55r19-transmate-ecosport
+Neumático;TRANSMATE;255/70R15LT;WZR505 AT;camionetas;10;95.00;154850;229850;https://neupar.com.py/wp-content/uploads/transmate-wzr505.jpg;https://neupar.com.py/producto/255-70r15lt-transmate-wzr505-at
+Neumático;TRANSMATE;265/70R15;WZD105;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/wzd105-transmate.jpg;https://neupar.com.py/producto/265-70r15-transmate-wzd105
+Neumático;TRANSMATE;285/75R16LT;WZR505 AT;camionetas;10;130.00;211900;286900;https://neupar.com.py/wp-content/uploads/transmate-wzr505.jpg;https://neupar.com.py/producto/285-75r16lt-transmate-wzr505-at
+Neumático;TRUEFAST;215/75R17.5;TD658;camiones;10;125.00;203750;278750;https://neupar.com.py/wp-content/uploads/truefast-td658.jpg;https://neupar.com.py/producto/215-75r17-5-truefast-td658
+Neumático;VINMAX;195/75R16C;PLUS V03;camionetas;10;90.00;146700;221700;https://neupar.com.py/wp-content/uploads/vinmax-plus-v03.jpg;https://neupar.com.py/producto/195-75r16c-vinmax-plus-v03
+Neumático;VINMAX;215/45R17;ACTIVE V02;camionetas;10;56.00;91280;166280;https://neupar.com.py/wp-content/uploads/vinmax-active-v2.jpg;https://neupar.com.py/producto/215-45r17-vinmax-active-v02
+Neumático;VINMAX;225/55ZR17;ACTIVE V02;camionetas;10;66.00;107580;182580;https://neupar.com.py/wp-content/uploads/vinmax-active-v2.jpg;https://neupar.com.py/producto/225-55zr17-vinmax-active-v02
+Neumático;VINMAX;235/55R19;ACTIVE V02;camionetas;10;122.00;198860;273860;https://neupar.com.py/wp-content/uploads/vinmax-active-v2.jpg;https://neupar.com.py/producto/235-55r19-vinmax-active-v02
+Neumático;VITTOS;175/80R14;lt MASTER TRAC A/T;camionetas;10;42.00;68460;143460;https://neupar.com.py/wp-content/uploads/vittos-master-trac-at.jpg;https://neupar.com.py/producto/175-80r14-lt-vittos-master-trac-a-t
+Neumático;ZEXTOUR;245/55ZR19;LS668;camionetas;10;56.00;91280;166280;https://neupar.com.py/wp-content/uploads/LS668-ZEXTOUR.jpg;https://neupar.com.py/producto/245-55zr19-zextour-ls668
+Neumático;ZWARTHZ;27X8.50R14LT;ALL TERRAIN A/T;camionetas;10;68.00;110840;185840;https://neupar.com.py/wp-content/uploads/zwarthz-all-terrain-at.jpg;https://neupar.com.py/producto/27x8-50r14-lt-zwarthz-all-terrain-a-t

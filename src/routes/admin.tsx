@@ -627,6 +627,16 @@ function AdminPage() {
         />
         <ChacomerSyncBanner
           enabled={ready && isAdmin}
+          endpoint="/data/neupar-full-sync.json"
+          storageKey="lr_neupar_full_sync_applied_version_v1"
+          title="Catálogo Neupar PY Completo (Neumáticos + Llantas · ARS + $75.000)"
+          onComplete={() => {
+            qc.invalidateQueries({ queryKey: ["admin-products"] });
+            qc.invalidateQueries({ queryKey: ["public-products"] });
+          }}
+        />
+        <ChacomerSyncBanner
+          enabled={ready && isAdmin}
           endpoint="/data/protyres-neupar-sync.json"
           storageKey="lr_protyres_neupar_sync_applied_version_v1"
           title="Combo Protyres (4+ u.) + Neupar PY"
