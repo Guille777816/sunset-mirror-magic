@@ -1285,6 +1285,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     category: "pickups",
     accentFrom: "#991b1b",
     accentTo: "#1e293b",
+    coverImage: "/images/revista/isuzu.webp",
+    coverCaption: "Isuzu D-Max — Showroom Le Radial SRL",
     tagline: "D-Max, Trooper y camiones livianos NPR / NQR",
     intro:
       "Vehículos comerciales y pickups japonesas reconocidas por su durabilidad y trabajo pesado.",
