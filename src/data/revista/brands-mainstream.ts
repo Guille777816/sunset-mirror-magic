@@ -666,6 +666,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     category: "populares",
     accentFrom: "#dc2626",
     accentTo: "#111827",
+    coverImage: "/images/revista/honda.webp",
+    coverCaption: "Honda HR-V — Showroom Le Radial SRL",
     tagline: "HR-V, ZR-V, CR-V, Civic, Civic Type R, Fit, City, Accord y Pilot",
     intro:
       "Confiabilidad japonesa en cada segmento: desde Fit y Civic hasta los SUVs HR-V, ZR-V, CR-V y el icónico deportivo Civic Type R.",
