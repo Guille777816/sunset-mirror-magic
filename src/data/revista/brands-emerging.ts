@@ -220,6 +220,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "pickups",
     accentFrom: "#374151",
     accentTo: "#111827",
+    coverImage: "/images/revista/great-wall.webp",
+    coverCaption: "Great Wall Wingle 7 — Showroom Le Radial SRL",
     tagline: "Wingle 5, Wingle 7 y Poer — Pickups de trabajo y uso mixto",
     intro:
       "Pickups con chasis de largueros diseñadas para carga y caminos mixtos en todo el país.",
