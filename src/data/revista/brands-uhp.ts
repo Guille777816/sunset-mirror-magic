@@ -1241,6 +1241,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     category: "uhp",
     accentFrom: "#065f46",
     accentTo: "#0f172a",
+    coverImage: "/images/revista/jaguar.webp",
+    coverCaption: "Jaguar F-Pace SVR — Showroom Le Radial SRL",
     tagline: "F-Type, F-Pace, E-Pace, XE, XF e I-Pace con homologación J / JLR",
     intro:
       "Berlina, deportivos V6/V8 y SUVs británicos con medidas de alto desempeño homologadas por Jaguar Land Rover.",
