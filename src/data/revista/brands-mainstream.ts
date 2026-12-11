@@ -1321,6 +1321,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     category: "pickups",
     accentFrom: "#1d4ed8",
     accentTo: "#0f172a",
+    coverImage: "/images/revista/iveco.webp",
+    coverCaption: "Iveco Tector — Showroom Le Radial SRL",
     tagline: "Daily Furgón / Chasis, Tector y S-Way — Transporte liviano y pesado",
     intro:
       "Línea comercial reforzada Michelin Agilis 3 (carga C) y gama de transporte pesado X Multi para flotas en todo el país.",
