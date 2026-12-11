@@ -792,6 +792,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     category: "pickups",
     accentFrom: "#3f6212",
     accentTo: "#111827",
+    coverImage: "/images/revista/jeep.webp",
+    coverCaption: "Jeep Compass Serie S — Showroom Le Radial SRL",
     tagline: "Renegade, Compass, Commander, Wrangler, Gladiator y Grand Cherokee",
     intro:
       "Espíritu 4x4 y SUVs líderes en Argentina: desde uso urbano/ruta hasta configuraciones All-Terrain y SRT de alto rendimiento.",
