@@ -891,6 +891,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     category: "populares",
     accentFrom: "#1e3a8a",
     accentTo: "#111827",
+    coverImage: "/images/revista/hyundai.webp",
+    coverCaption: "Hyundai XCIENT Fuel Cell y Universe — Showroom Le Radial SRL",
     tagline: "HB20, Creta, Kona, Tucson, Santa Fe, Staria, Veloster y H1",
     intro:
       "Medidas originales de fábrica para la línea completa de autos, SUVs, utilitarios y deportivos N de Hyundai en Argentina.",
