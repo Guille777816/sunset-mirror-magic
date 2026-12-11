@@ -150,6 +150,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "emergentes",
     accentFrom: "#1e293b",
     accentTo: "#991b1b",
+    coverImage: "/images/revista/haval.webp",
+    coverCaption: "Haval H6 — Showroom Le Radial SRL",
     tagline: "Jolion, Jolion Pro HEV, H6, H6 GT, H6 HEV y H2",
     intro:
       "Especialista en SUVs modernos y versiones híbridas HEV del grupo GWM.",
