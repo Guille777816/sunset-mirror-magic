@@ -406,6 +406,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "emergentes",
     accentFrom: "#b91c1c",
     accentTo: "#111827",
+    coverImage: "/images/revista/jac.webp",
+    coverCaption: "JAC JS8 Pro — Showroom Le Radial SRL",
     tagline: "JS2, JS4, JS6, JS8 Pro, T6, T8 Pickup y camiones X200",
     intro:
       "Gama completa de SUVs familiares, pickups T6/T8 y utilitarios comerciales.",
