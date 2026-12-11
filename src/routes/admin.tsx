@@ -655,6 +655,16 @@ function AdminPage() {
             qc.invalidateQueries({ queryKey: ["public-products"] });
           }}
         />
+        <ChacomerSyncBanner
+          enabled={ready && isAdmin}
+          endpoint="/data/imperio-pneus-sync.json"
+          storageKey="lr_imperio_pneus_sync_applied_version_v1"
+          title="Catálogo Império Pneus PY (USD $1.790 · Por Categoría · 0% XBRI/Motos)"
+          onComplete={() => {
+            qc.invalidateQueries({ queryKey: ["admin-products"] });
+            qc.invalidateQueries({ queryKey: ["public-products"] });
+          }}
+        />
 
         {/* ── TAB: PRODUCTOS ── */}
         {tab === "productos" && (
