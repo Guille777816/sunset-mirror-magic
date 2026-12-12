@@ -374,6 +374,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "emergentes",
     accentFrom: "#991b1b",
     accentTo: "#18181b",
+    coverImage: "/images/revista/mg.webp",
+    coverCaption: "MG HS PHEV — Showroom Le Radial SRL",
     tagline: "MG ZS, MG3 Hybrid+, MG4 Electric, MG HS y Cyberster",
     intro:
       "Tradición británica renovada con fuerte foco en SUVs híbridos y 100% eléctricos.",
