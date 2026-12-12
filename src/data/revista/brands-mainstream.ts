@@ -547,6 +547,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     category: "populares",
     accentFrom: "#1e3a8a",
     accentTo: "#09090b",
+    coverImage: "/images/revista/peugeot.webp",
+    coverCaption: "Peugeot E-3008 — Showroom Le Radial SRL",
     tagline: "208, Nuevo 2008, 3008, 5008, 308, 408, Partner, Expert y Boxer",
     intro:
       "Desde el exitoso Peugeot 208 de fabricación nacional y el nuevo 2008 hasta los SUV 3008/5008 y la línea de utilitarios Partner, Expert y Boxer.",
