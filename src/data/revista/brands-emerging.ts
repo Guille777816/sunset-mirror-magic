@@ -766,6 +766,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "pickups",
     accentFrom: "#1e293b",
     accentTo: "#0f172a",
+    coverImage: "/images/revista/maxus.webp",
+    coverCaption: "Maxus T90 — Showroom Le Radial SRL",
     tagline: "T60, T90 EV, D90, eDeliver 3 / 9 y V80",
     intro:
       "Pickups medianas y vans comerciales eléctricas y diésel del grupo SAIC.",

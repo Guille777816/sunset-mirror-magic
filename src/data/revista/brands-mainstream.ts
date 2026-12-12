@@ -1085,6 +1085,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     category: "populares",
     accentFrom: "#991b1b",
     accentTo: "#18181b",
+    coverImage: "/images/revista/mazda.webp",
+    coverCaption: "Mazda 100° Aniversario (R360, MX-5, Mazda2 y CX-3) — Showroom Le Radial SRL",
     tagline: "MX-5 Miata, Mazda3, CX-3, CX-5, CX-30 y BT-50",
     intro:
       "Dinámica de manejo Jinba Ittai con neumáticos precisos para deportivos roadster, sedanes y SUVs.",
