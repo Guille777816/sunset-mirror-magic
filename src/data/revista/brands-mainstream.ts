@@ -477,6 +477,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     category: "populares",
     accentFrom: "#ca8a04",
     accentTo: "#18181b",
+    coverImage: "/images/revista/renault.webp",
+    coverCaption: "Renault Arkana E-Tech Engineered — Showroom Le Radial SRL",
     tagline: "Kardian, Kangoo, Duster, Oroch, Sandero, Stepway, Logan, Kwid, Koleos, Alaskan y Master",
     intro:
       "Cobertura total para la flota Renault en Argentina: autos de ciudad, SUVs, pick-up Alaskan, utilitarios Kangoo/Master y los deportivos Mégane RS / Sandero RS.",
