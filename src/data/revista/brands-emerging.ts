@@ -734,6 +734,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "emergentes",
     accentFrom: "#0f766e",
     accentTo: "#111827",
+    coverImage: "/images/revista/kaiyi.webp",
+    coverCaption: "Kaiyi X3, X3 Pro, X7 y E5 — Showroom Le Radial SRL",
     tagline: "Kaiyi X3, X3 Pro, X7 y E5",
     intro:
       "Crossovers urbanos y SUVs modernos con rodados de 17\" y 18\".",
