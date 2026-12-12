@@ -882,6 +882,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "electricos",
     accentFrom: "#0f766e",
     accentTo: "#0f172a",
+    coverImage: "/images/revista/jmev.webp",
+    coverCaption: "JMEV EV3 — Showroom Le Radial SRL",
     tagline: "JMEV EV3 / Easy 3 y GSE — Movilidad urbana 100% eléctrica",
     intro:
       "Compactos y sedanes eléctricos pensados para eficiencia máxima en ciudad.",
