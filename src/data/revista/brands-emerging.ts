@@ -258,6 +258,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "emergentes",
     accentFrom: "#1e3a8a",
     accentTo: "#0f172a",
+    coverImage: "/images/revista/jetour.webp",
+    coverCaption: "Jetour X70, X70 Plus, Dashing y T2 4x4 — Showroom Le Radial SRL",
     tagline: "X70, X70 Plus, Dashing y T2 4x4",
     intro:
       "SUVs familiares de 7 plazas y diseños modernos con rodados de 18\" a 20\".",
@@ -522,6 +524,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "pickups",
     accentFrom: "#1e3a8a",
     accentTo: "#1f2937",
+    coverImage: "/images/revista/jmc.webp",
+    coverCaption: "JMC Grand Avenue — Showroom Le Radial SRL",
     tagline: "Grand Avenue, Vigus, Boarding y N601 / N800 / N900",
     intro:
       "Pickups de trabajo y camiones urbanos livianos con cubiertas reforzadas de carga.",
