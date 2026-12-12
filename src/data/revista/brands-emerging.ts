@@ -1230,6 +1230,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "emergentes",
     accentFrom: "#1e3a8a",
     accentTo: "#18181b",
+    coverImage: "/images/revista/proton.webp",
+    coverCaption: "Proton Wira — Showroom Le Radial SRL",
     tagline: "Persona, Wira, Satria y 400 Series",
     intro:
       "Sedanes y hatchbacks compactos con mecánica derivada de Mitsubishi.",
