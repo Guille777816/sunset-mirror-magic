@@ -594,6 +594,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "pickups",
     accentFrom: "#1e40af",
     accentTo: "#18181b",
+    coverImage: "/images/revista/kyc.webp",
+    coverCaption: "KYC Mamut Cabina Simple — Showroom Le Radial SRL",
     tagline: "Mamut T3 Cabina Simple/Doble y Furgón Box",
     intro:
       "Utilitarios livianos de reparto urbano diseñados para máxima durabilidad con cubiertas de carga.",
@@ -1160,6 +1162,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "emergentes",
     accentFrom: "#334155",
     accentTo: "#111827",
+    coverImage: "/images/revista/lada.webp",
+    coverCaption: "Lada Niva 4x4 y Lada Niva Sport Rally — Showroom Le Radial SRL",
     tagline: "Lada Niva 4x4, Samara y Laika",
     intro:
       "El legendario todoterreno Niva 4x4 y los clásicos compactos con medidas exactas disponibles.",
