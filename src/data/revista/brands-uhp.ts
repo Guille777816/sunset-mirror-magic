@@ -1077,6 +1077,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     category: "uhp",
     accentFrom: "#ea580c",
     accentTo: "#18181b",
+    coverImage: "/images/revista/mclaren.webp",
+    coverCaption: "McLaren MP4/4 F1 (#12) y McLaren Senna — Showroom Le Radial SRL",
     tagline: "Superdeportivos de Woking — Medidas escalonadas Michelin MC / MC1",
     intro:
       "Los chasis de fibra de carbono de McLaren trabajan con neumáticos ultra-ligeros de alto agarre en 19\"/20\" y 20\"/21\" de la gama Michelin Pilot Sport 4 S y Pilot Sport Cup 2.",
@@ -1598,6 +1600,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     category: "uhp",
     accentFrom: "#991b1b",
     accentTo: "#1f2937",
+    coverImage: "/images/revista/mini.webp",
+    coverCaption: "MINI Clubman John Cooper Works (JCW) — Showroom Le Radial SRL",
     tagline: "Cooper, Cooper S, John Cooper Works (JCW), Clubman y Countryman",
     intro:
       "El clásico manejo go-kart de MINI exige neumáticos con flanco firme y gran precisión direccional, disponibles en versión estándar y RunFlat (*).",
