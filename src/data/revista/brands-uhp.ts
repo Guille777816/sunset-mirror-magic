@@ -1352,6 +1352,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     category: "uhp",
     accentFrom: "#334155",
     accentTo: "#111827",
+    coverImage: "/images/revista/lexus.webp",
+    coverCaption: "Lexus RX 500h F Sport — Showroom Le Radial SRL",
     tagline: "Confort silencioso e hibridación premium: UX, NX, RX, IS, ES, GS y LC 500",
     intro:
       "La división de lujo de Toyota se caracteriza por su suavidad de marcha y baja rumorosidad: las líneas Michelin Primacy 4+, Pilot Sport 4 SUV y Pilot Sport 4 S potencian esa precisión.",
