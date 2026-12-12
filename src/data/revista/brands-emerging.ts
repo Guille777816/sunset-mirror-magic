@@ -1403,6 +1403,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "populares",
     accentFrom: "#ca8a04",
     accentTo: "#18181b",
+    coverImage: "/images/revista/opel.webp",
+    coverCaption: "Opel Grandland GSe — Showroom Le Radial SRL",
     tagline: "Corsa, Astra, Mokka, Crossland, Grandland y Combo — Equipo Original Continental",
     intro:
       "Ingeniería alemana de Stellantis equipada de origen con Continental EcoContact 6, PremiumContact 7 y Michelin Primacy.",

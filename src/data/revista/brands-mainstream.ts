@@ -729,6 +729,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     category: "pickups",
     accentFrom: "#991b1b",
     accentTo: "#111827",
+    coverImage: "/images/revista/nissan.webp",
+    coverCaption: "Nissan X-Trail e-POWER — Showroom Le Radial SRL",
     tagline: "Frontier, Kicks, Versa, Sentra, X-Trail e-POWER, March, Note y GT-R",
     intro:
       "Desde la pickup nacional Frontier (S, XE, Platinum y PRO-4X) hasta Kicks, Versa, Sentra, X-Trail e-POWER y los deportivos 370Z / GT-R.",
@@ -1001,6 +1003,8 @@ export const BRANDS_MAINSTREAM: BrandGuide[] = [
     category: "pickups",
     accentFrom: "#b91c1c",
     accentTo: "#18181b",
+    coverImage: "/images/revista/mitsubishi.webp",
+    coverCaption: "Mitsubishi L200 Triton Sport — Showroom Le Radial SRL",
     tagline: "L200 Triton, Outlander, Eclipse Cross, Montero Sport y Lancer",
     intro:
       "Tradición japonesa en tracción 4x4 Super Select y robustez todo terreno con Michelin LTX Force y Primacy SUV+.",
