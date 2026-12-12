@@ -1297,6 +1297,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     category: "uhp",
     accentFrom: "#14532d",
     accentTo: "#0f172a",
+    coverImage: "/images/revista/land-rover.webp",
+    coverCaption: "Land Rover Defender y Range Rover — Showroom Le Radial SRL",
     tagline: "Range Rover, Sport, Velar, Evoque, Defender y Discovery (LR / JLR)",
     intro:
       "SUVs premium de lujo y 4x4 legendarios: cubiertas homologadas LR con gran índice de carga (XL) tanto para ruta de alta velocidad como uso mixto.",
