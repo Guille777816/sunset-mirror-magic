@@ -1187,6 +1187,8 @@ export const BRANDS_UHP: BrandGuide[] = [
     category: "uhp",
     accentFrom: "#15803d",
     accentTo: "#0f172a",
+    coverImage: "/images/revista/lotus.webp",
+    coverCaption: "Lotus Emira — Showroom Le Radial SRL",
     tagline: "Emira, Exige, Elise, Evora y Eletre — Agilidad pura y agarre UHP",
     intro:
       "La filosofía de bajo peso y máxima sensibilidad en dirección de Lotus exige neumáticos con respuesta instantánea como Michelin Pilot Sport Cup 2 y Pilot Sport 4 S.",
