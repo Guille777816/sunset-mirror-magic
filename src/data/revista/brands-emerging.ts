@@ -622,6 +622,8 @@ export const BRANDS_EMERGING: BrandGuide[] = [
     category: "emergentes",
     accentFrom: "#1d4ed8",
     accentTo: "#18181b",
+    coverImage: "/images/revista/lifan.webp",
+    coverCaption: "Lifan Foison Truck — Showroom Le Radial SRL",
     tagline: "X60, X70, Myway y Foison Truck / Cargo",
     intro:
       "SUVs accesibles y utilitarios Foison con amplia presencia en Argentina.",
