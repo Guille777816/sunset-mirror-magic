@@ -3168,7 +3168,7 @@ function OrdersPanel() {
   const [filter, setFilter] = useState<OrderStatus | "todos">("todos");
   const [openId, setOpenId] = useState<string | null>(null);
   const [arcaBusyId, setArcaBusyId] = useState<string | null>(null);
-  const [arcaFeedback, setArcaFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
+  const [arcaFeedback, setArcaFeedback] = useState<{ type: "ok" | "err"; msg: string; orderId?: string } | null>(null);
   const [mpSyncing, setMpSyncing] = useState(false);
   const [mpPaymentsMap, setMpPaymentsMap] = useState<Record<string, MpOrderPaymentMatch>>({});
   const [mpSyncedAt, setMpSyncedAt] = useState<string | null>(null);
@@ -3226,7 +3226,15 @@ function OrdersPanel() {
     setArcaBusyId(order.id);
     try {
       const origin = typeof window !== "undefined" ? window.location.origin : "https://leradial.com.ar";
-      const res = await emitArca({ data: { orderId: order.id, forceLetter, siteOrigin: origin } });
+      const res: any = await emitArca({ data: { orderId: order.id, forceLetter, siteOrigin: origin } });
+      if (res && res.ok === false) {
+        setArcaFeedback({
+          type: "err",
+          orderId: order.id,
+          msg: res.error || "No se pudo emitir la factura en ARCA.",
+        });
+        return;
+      }
       await qc.invalidateQueries({ queryKey: ["admin-orders"] });
       const a = res?.arca;
       if (a?.cae) {
@@ -3237,13 +3245,21 @@ function OrdersPanel() {
             : "";
         setArcaFeedback({
           type: "ok",
+          orderId: order.id,
           msg: `Factura ${a.cbte_letra} N° ${formatCbteNumber(a.pto_vta, a.cbte_nro)} autorizada por ARCA · CAE ${a.cae}${emailNote}`,
         });
         openPrintableInvoice(order, undefined, a);
+      } else {
+        setArcaFeedback({
+          type: "err",
+          orderId: order.id,
+          msg: "ARCA no devolvió CAE. Revisá la configuración del punto de venta y certificados.",
+        });
       }
     } catch (e: any) {
       setArcaFeedback({
         type: "err",
+        orderId: order.id,
         msg: e?.message || "No se pudo emitir la factura en ARCA.",
       });
     } finally {
@@ -3610,6 +3626,17 @@ function OrdersPanel() {
                                         {arcaBusyId === o.id ? "Emitiendo..." : "Emitir y Enviar Factura A (ARCA)"}
                                       </button>
                                     )}
+                                  </div>
+                                )}
+                                {arcaFeedback && arcaFeedback.orderId === o.id && (
+                                  <div
+                                    className={`mt-2 rounded-lg border px-3 py-2 text-xs font-semibold ${
+                                      arcaFeedback.type === "ok"
+                                        ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                                        : "border-red-300 bg-red-50 text-red-900"
+                                    }`}
+                                  >
+                                    {arcaFeedback.msg}
                                   </div>
                                 )}
                               </div>

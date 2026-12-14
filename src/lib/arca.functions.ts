@@ -58,51 +58,69 @@ export const emitArcaInvoiceForOrder = createServerFn({ method: "POST" })
     const parsed = parseOrderMetadata(order.notes);
     if (parsed.arca?.cae) {
       return {
+        ok: true as const,
         alreadyEmitted: true,
         arca: parsed.arca,
         invoiceUrl,
         emailSent: false,
         emailReason: "La factura ya estaba emitida.",
+        error: undefined as string | undefined,
       };
     }
 
     const requestedLetter = data.forceLetter || parsed.fiscal?.invoice_type || "B";
-    const arca = await emitArcaInvoice({
-      requestedLetter,
-      forceLetter: data.forceLetter,
-      totalArs: Number(order.total_ars) || 0,
-      docNumber: parsed.fiscal?.doc_number || parsed.dni || "",
-      ivaCondition:
-        parsed.fiscal?.iva_condition ||
-        (requestedLetter === "A" ? "responsable_inscripto" : "consumidor_final"),
-    });
+    try {
+      const arca = await emitArcaInvoice({
+        requestedLetter,
+        forceLetter: data.forceLetter,
+        totalArs: Number(order.total_ars) || 0,
+        docNumber: parsed.fiscal?.doc_number || parsed.dni || "",
+        ivaCondition:
+          parsed.fiscal?.iva_condition ||
+          (requestedLetter === "A" ? "responsable_inscripto" : "consumidor_final"),
+      });
 
-    const nextNotes = attachArcaToNotes(order.notes, arca);
-    const { error: updErr } = await context.supabase
-      .from("orders")
-      .update({ notes: nextNotes, updated_at: new Date().toISOString() })
-      .eq("id", order.id);
+      const nextNotes = attachArcaToNotes(order.notes, arca);
+      const { error: updErr } = await context.supabase
+        .from("orders")
+        .update({ notes: nextNotes, updated_at: new Date().toISOString() })
+        .eq("id", order.id);
 
-    if (updErr) {
-      console.error("[ARCA] Factura emitida con CAE pero falló update en DB:", updErr.message);
+      if (updErr) {
+        console.error("[ARCA] Factura emitida con CAE pero falló update en DB:", updErr.message);
+      }
+
+      const emailRes = await sendInvoiceEmail({
+        orderId: order.id,
+        customerName: parsed.fiscal?.business_name || order.customer_name,
+        customerEmail: order.customer_email,
+        items: Array.isArray(order.items) ? (order.items as any[]) : [],
+        arca,
+        siteOrigin: base,
+      });
+
+      return {
+        ok: true as const,
+        alreadyEmitted: false,
+        arca,
+        invoiceUrl,
+        emailSent: emailRes.sent,
+        emailReason: emailRes.reason,
+        error: undefined as string | undefined,
+      };
+    } catch (err: any) {
+      const msg = err?.message || String(err || "Error desconocido al emitir factura en ARCA.");
+      console.error("[ARCA] Error emitiendo factura:", msg);
+      return {
+        ok: false as const,
+        alreadyEmitted: false,
+        arca: null,
+        invoiceUrl,
+        emailSent: false,
+        emailReason: undefined as string | undefined,
+        error: msg,
+      };
     }
-
-    const emailRes = await sendInvoiceEmail({
-      orderId: order.id,
-      customerName: parsed.fiscal?.business_name || order.customer_name,
-      customerEmail: order.customer_email,
-      items: Array.isArray(order.items) ? (order.items as any[]) : [],
-      arca,
-      siteOrigin: base,
-    });
-
-    return {
-      alreadyEmitted: false,
-      arca,
-      invoiceUrl,
-      emailSent: emailRes.sent,
-      emailReason: emailRes.reason,
-    };
   });
 
 export const resendInvoiceEmailForOrder = createServerFn({ method: "POST" })

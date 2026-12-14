@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import { Buffer } from "node:buffer";
+import process from "node:process";
 import {
   buildArcaQrUrl,
   cleanDocDigits,
@@ -316,11 +318,23 @@ async function wsfeCall(cfg: ArcaConfig, action: string, innerBody: string): Pro
   return text;
 }
 
+function extractAllTags(xml: string, tag: string): string[] {
+  const re = new RegExp(`<(?:[a-zA-Z0-9_]+:)?${tag}[^>]*>([\\s\\S]*?)</(?:[a-zA-Z0-9_]+:)?${tag}>`, "gi");
+  const out: string[] = [];
+  for (const m of xml.matchAll(re)) {
+    const val = (m[1] || "").trim();
+    if (val) out.push(val);
+  }
+  return out;
+}
+
 function resolveCondicionIvaId(letra: InvoiceType, cond?: IvaCondition): number {
-  if (letra === "A") return 1; // IVA Responsable Inscripto
-  if (cond === "monotributo") return 6;
+  if (letra === "A") {
+    return cond === "monotributo" ? 6 : 1; // 1 = IVA Responsable Inscripto, 6 = Monotributo
+  }
+  // En Factura B (CbteTipo 6), ARCA solo admite condiciones de clase B (4 = Exento, 5 = Consumidor Final, etc.).
+  // Enviar 1 (RI) o 6 (Monotributo) en Factura B provoca rechazo directo de WSFEv1.
   if (cond === "exento") return 4;
-  if (cond === "responsable_inscripto") return 1;
   return 5; // Consumidor Final
 }
 
@@ -438,8 +452,9 @@ export async function emitArcaInvoice(input: EmitArcaInvoiceInput): Promise<Arca
   const caeVto = extractTag(caeXml, "CAEFchVto");
 
   if (resultado !== "A" || !cae) {
+    const msgs = extractAllTags(caeXml, "Msg");
     const errMsg =
-      extractTag(caeXml, "Msg") ||
+      msgs.join(" | ") ||
       extractTag(caeXml, "Obs") ||
       `ARCA rechazó el comprobante (Resultado: ${resultado ?? "?"})`;
     throw new Error(`ARCA rechazó la Factura ${effectiveLetter}: ${errMsg}`);
