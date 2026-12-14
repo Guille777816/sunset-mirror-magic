@@ -740,7 +740,7 @@ function Index() {
               className="whitespace-nowrap px-4 py-3 text-sm font-extrabold uppercase tracking-wide text-primary hover:opacity-80 transition flex items-center gap-1.5"
             >
               <BookOpen className="h-3.5 w-3.5" />
-              Revista por Marca
+              Revista
             </Link>
             {CATEGORY_CONFIG.map((c) => (
               <button
@@ -1194,7 +1194,7 @@ function Index() {
   <li>Contacto</li>
   <li>
     <Link to="/revista" className="hover:text-primary hover:opacity-100">
-      Revista de Medidas por Marca
+      Revista Le Radial
     </Link>
   </li>
   <li>

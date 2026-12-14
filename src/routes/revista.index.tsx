@@ -1,32 +1,45 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RevistaBookViewer } from "@/components/RevistaBookViewer";
+import { RevistaHomeView } from "@/components/RevistaNewspaper";
+import { REVISTA_ARTICLES } from "@/data/revista-articulos";
 import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo.constants";
 
+const LEAD = REVISTA_ARTICLES[0];
+
 export const Route = createFileRoute("/revista/")({
-  head: () => ({
-    meta: [
-      {
-        title: "Revista de Marcas Le Radial — Guía de Medidas Hoja por Hoja",
-      },
-      {
-        name: "description",
-        content:
-          "Pasá hoja por hoja la Revista de Marcas de Le Radial SRL: medidas originales de neumáticos Michelin, Continental y Pirelli OE para las 87 marcas de autos, SUVs, pickups y superdeportivos en Argentina.",
-      },
-      {
-        property: "og:title",
-        content: "Revista de Marcas Le Radial — Guía de Medidas Hoja por Hoja",
-      },
-      {
-        property: "og:description",
-        content:
-          "Una hoja por marca con medidas originales delantera y trasera por año y acceso directo al stock de Le Radial SRL.",
-      },
-      { property: "og:type", content: "website" },
-      { property: "og:image", content: `${SITE_URL}/images/revista/ferrari.jpg` || DEFAULT_OG_IMAGE },
-      { property: "og:url", content: `${SITE_URL}/revista` },
-    ],
-    links: [{ rel: "canonical", href: `${SITE_URL}/revista` }],
-  }),
-  component: () => <RevistaBookViewer brand={null} />,
+  head: () => {
+    const ogImage = LEAD?.coverImage
+      ? `${SITE_URL}${LEAD.coverImage}`
+      : DEFAULT_OG_IMAGE;
+
+    return {
+      meta: [
+        {
+          title:
+            "Revista Le Radial — Diario Técnico de Neumáticos y Seguridad Vial",
+        },
+        {
+          name: "description",
+          content:
+            "Informes técnicos, seguridad vial, mantenimiento y cultura del neumático explicados con claridad y fotos reales de taller por el equipo de Le Radial SRL.",
+        },
+        {
+          property: "og:title",
+          content:
+            "Revista Le Radial — Diario Técnico de Neumáticos y Seguridad Vial",
+        },
+        {
+          property: "og:description",
+          content:
+            "Guías técnicas, seguridad vial y artículos a fondo sobre neumáticos y llantas en Argentina.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:image", content: ogImage },
+        { property: "og:url", content: `${SITE_URL}/revista` },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: ogImage },
+      ],
+      links: [{ rel: "canonical", href: `${SITE_URL}/revista` }],
+    };
+  },
+  component: RevistaHomeView,
 });
