@@ -33,6 +33,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { InteractiveTireSearch } from "@/components/InteractiveTireSearch";
 import { DocLeRadialSearchLoader } from "@/components/DocLeRadialSearchLoader";
 import { getBrandPromoDiscount, getBrandReferencePrice } from "@/lib/brand-promos";
+import { isAgroItem } from "@/lib/tire-search";
 
 const HEADER_LOGO_URL = "/images/logo-leradial.png";
 const CIRCLE_LOGO_URL = "/images/logo-leradial.png";
@@ -215,6 +216,7 @@ function isMotoItem(p: any): boolean {
 // Un producto puede pertenecer a varias categorías (columna `categories`).
 export function productCategories(p: any): string[] {
   if (isMotoItem(p)) return ["motos"];
+  if (isAgroItem(p)) return ["agricolas"];
   const list = Array.isArray(p?.categories) ? p.categories.filter(Boolean) : [];
   const raw = list.length ? list : (p?.category ? [p.category] : []);
   const res = raw.map((c: any) => {

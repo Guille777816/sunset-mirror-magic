@@ -1,8 +1,14 @@
-import React, { useMemo } from "react";
-import { cleanTireSize } from "@/lib/utils";
+import React, { useMemo, useState } from "react";
+import { getEffectiveSizeText, isAgroItem, parseSizeParts } from "@/lib/tire-search";
 
 interface AllSizesBrowserProps {
-  products: Array<{ size?: string | null }>;
+  products: Array<{
+    size?: string | null;
+    model?: string | null;
+    brand?: string | null;
+    category?: string | null;
+    categories?: string[] | null;
+  }>;
   onSelectSize: (size: string) => void;
   selectedSize?: string | null;
 }
@@ -43,48 +49,78 @@ const STANDARD_SIZES: Record<string, string[]> = {
 };
 
 export function AllSizesBrowser({ products, onSelectSize, selectedSize }: AllSizesBrowserProps) {
-  // Extract all sizes from products and merge with standard sizes
-  const sizesByRim = useMemo(() => {
-    const map = new Map<string, Set<string>>();
+  const [activeGroup, setActiveGroup] = useState<"vehiculos" | "agricolas">("vehiculos");
 
-    // 1. Add standard sizes
+  // Separar limpiamente medidas de Autos/Camionetas/Camiones vs Agrícolas/Industriales
+  const { vehicleRims, agroRims } = useMemo(() => {
+    const vehMap = new Map<string, Set<string>>();
+    const agroMap = new Map<string, Set<string>>();
+
+    // 1. Add standard passenger/truck sizes
     Object.entries(STANDARD_SIZES).forEach(([rim, sizes]) => {
-      if (!map.has(rim)) map.set(rim, new Set<string>());
-      sizes.forEach((s) => map.get(rim)!.add(s));
+      if (!vehMap.has(rim)) vehMap.set(rim, new Set<string>());
+      sizes.forEach((s) => vehMap.get(rim)!.add(s));
     });
 
-    // 2. Add any size present in products
+    // 2. Classify product sizes cleanly
     (products || []).forEach((p) => {
-      const s = cleanTireSize(p.size);
-      if (!s) return;
-      // Extract rim like R16, R17.5, R22.5 or -16, -28, -15
-      const rimMatch = s.match(/(?:R|-|\s)([0-9]{2}(?:\.[0-9]+)?)(?:[a-zA-Z\s]*)$/i) || s.match(/R\s*([0-9]+(?:\.[0-9]+)?)/i);
-      const rim = rimMatch ? rimMatch[1] : "Otras";
-      if (!map.has(rim)) map.set(rim, new Set<string>());
-      map.get(rim)!.add(s.replace(/([0-9]+)\/([0-9]+)R([0-9]+(?:\.[0-9]+)?)/i, "$1/$2 R$3"));
+      const s = getEffectiveSizeText(p);
+      if (!s || /^est[aá]ndar$/i.test(s) || /R$/i.test(s)) return;
+      const parts = parseSizeParts(s);
+      if (!parts.r) return;
+      const rim = parts.r;
+      const rimNum = parseFloat(rim);
+      if (Number.isNaN(rimNum) || rimNum < 8 || rimNum > 54) return;
+
+      const catStr = String(p.category || "").toLowerCase();
+      const catsArr = Array.isArray(p.categories) ? p.categories.map((c) => String(c).toLowerCase()) : [];
+      const isAgroOrInd =
+        isAgroItem(p) ||
+        catStr === "agricolas" ||
+        catStr === "industriales" ||
+        catsArr.includes("agricolas") ||
+        catsArr.includes("industriales") ||
+        rimNum >= 24;
+
+      const formatted = s.replace(/([0-9]+)\/([0-9]+)R([0-9]+(?:\.[0-9]+)?)/i, "$1/$2 R$3");
+      const targetMap = isAgroOrInd ? agroMap : vehMap;
+      if (!targetMap.has(rim)) targetMap.set(rim, new Set<string>());
+      targetMap.get(rim)!.add(formatted);
     });
 
-    // Sort rims numerically
-    const sortedRims = Array.from(map.keys()).sort((a, b) => {
-      const numA = parseFloat(a) || 999;
-      const numB = parseFloat(b) || 999;
-      return numA - numB;
-    });
+    const sortMap = (map: Map<string, Set<string>>) =>
+      Array.from(map.keys())
+        .sort((a, b) => (parseFloat(a) || 999) - (parseFloat(b) || 999))
+        .map((rim) => ({
+          rim,
+          sizes: Array.from(map.get(rim)!).sort((a, b) => {
+            const na = parseFloat(a.replace(/^[A-Z]+/i, "")) || 9999;
+            const nb = parseFloat(b.replace(/^[A-Z]+/i, "")) || 9999;
+            return na !== nb ? na - nb : a.localeCompare(b, "es");
+          }),
+        }));
 
-    return sortedRims.map((rim) => ({
-      rim,
-      sizes: Array.from(map.get(rim)!).sort((a, b) => a.localeCompare(b)),
-    }));
+    return {
+      vehicleRims: sortMap(vehMap),
+      agroRims: sortMap(agroMap),
+    };
   }, [products]);
 
-  const totalSizesCount = useMemo(() => {
-    return sizesByRim.reduce((acc, curr) => acc + curr.sizes.length, 0);
-  }, [sizesByRim]);
+  const sizesByRim = activeGroup === "agricolas" ? agroRims : vehicleRims;
+  const totalVehicleCount = useMemo(
+    () => vehicleRims.reduce((acc, curr) => acc + curr.sizes.length, 0),
+    [vehicleRims]
+  );
+  const totalAgroCount = useMemo(
+    () => agroRims.reduce((acc, curr) => acc + curr.sizes.length, 0),
+    [agroRims]
+  );
+  const totalSizesCount = totalVehicleCount + totalAgroCount;
 
   return (
     <section id="todas-las-medidas" className="w-full bg-neutral-50/70 py-16 text-neutral-900 border-t border-neutral-200/70">
       <div className="container mx-auto px-4 max-w-6xl">
-        <div className="mb-10">
+        <div className="mb-8">
           <nav className="text-xs text-neutral-400 mb-2 flex items-center gap-1.5 font-medium">
             <span>Inicio</span>
             <span>›</span>
@@ -96,8 +132,33 @@ export function AllSizesBrowser({ products, onSelectSize, selectedSize }: AllSiz
             Todas las medidas
           </h2>
           <p className="mt-2 text-sm text-neutral-500 max-w-2xl">
-            Tenemos más de {totalSizesCount} medidas disponibles. Elegí la tuya para ver las cubiertas de esa medida con entrega inmediata.
+            Tenemos más de {totalSizesCount} medidas disponibles organizadas por segmento y rodado.
           </p>
+
+          <div className="mt-5 inline-flex flex-wrap gap-2 rounded-2xl bg-neutral-200/70 p-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveGroup("vehiculos")}
+              className={`rounded-xl px-4 py-2 text-xs sm:text-sm font-extrabold uppercase tracking-wide transition cursor-pointer ${
+                activeGroup === "vehiculos"
+                  ? "bg-neutral-900 text-white shadow-sm"
+                  : "text-neutral-700 hover:text-neutral-950"
+              }`}
+            >
+              Autos, Camionetas y Camiones ({totalVehicleCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveGroup("agricolas")}
+              className={`rounded-xl px-4 py-2 text-xs sm:text-sm font-extrabold uppercase tracking-wide transition cursor-pointer ${
+                activeGroup === "agricolas"
+                  ? "bg-emerald-700 text-white shadow-sm"
+                  : "text-neutral-700 hover:text-neutral-950"
+              }`}
+            >
+              Agrícolas y Viales ({totalAgroCount})
+            </button>
+          </div>
         </div>
 
         {/* Grupos por Aro */}

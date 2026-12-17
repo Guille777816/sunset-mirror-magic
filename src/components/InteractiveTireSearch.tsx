@@ -5,6 +5,7 @@ import { useCurrency } from "@/lib/currency";
 import { BrandLogo } from "./BrandLogo";
 import {
   buildSmartSearchIndex,
+  getEffectiveSizeText,
   parseSizeParts,
   resolveSmartSearch,
   type SearchableTireProduct,
@@ -90,7 +91,7 @@ export function InteractiveTireSearch({
     }> = [];
 
     for (const p of products || []) {
-      const parts = parseSizeParts(p.size);
+      const parts = parseSizeParts(getEffectiveSizeText(p));
       const brand = cleanBrandDisplay(p.brand);
       if (!parts.w || !parts.r) continue;
       entries.push({

@@ -133,15 +133,167 @@ function stripLeadingZeros(val?: string): string {
   return val.replace(/^0+(?=\d)/, "").toUpperCase();
 }
 
+/**
+ * Reconstruye la medida completa cuando un importador partió la medida entre `size` y `model`
+ * (ej: size="320/85R" + model="36 AGRIMAX..." -> "320/85R36",
+ *      size="80-24" + model="15.5/ R1 12PR" -> "15.5/80-24",
+ *      size="ESTÁNDAR" + model="16.9.24 TRATOR TM-95" -> "16.9-24").
+ */
+export function getEffectiveSizeText(product: { size?: string | null; model?: string | null }): string {
+  const rawSize = cleanTireSize(product?.size);
+  const rawModel = String(product?.model || "").trim();
+
+  // Caso 1: size termina en "R" sin número de aro (ej: "320/85R") y model empieza con el aro ("36 AGRIMAX..." o "28TL ...")
+  if (/^\d{2,4}\/\d{2,3}R$/i.test(rawSize)) {
+    const mRim = rawModel.match(/^(\d{2}(?:\.\d)?)(?:TL|TT|\b)/i);
+    if (mRim) {
+      return `${rawSize}${mRim[1]}`;
+    }
+  }
+
+  // Caso 2: size es "80-24" / "70-20" / "55-17" y model tiene el ancho con "/" (ej: "15.5/ R1..." o "para Implementos 10.5/ MAW...")
+  if (/^\d{2}-\d{2}(?:\.\d)?$/.test(rawSize)) {
+    const mW = rawModel.match(/(?:^|\s)(\d{1,3}(?:\.\d+)?)\s*\//);
+    if (mW) {
+      return `${mW[1]}/${rawSize}`;
+    }
+  }
+
+  // Caso 3: size es "ESTÁNDAR" o vacío y la medida está en model (ej: "16.9.24 TRATOR", "23.1.26 TRATOR")
+  if (!rawSize || /^est[aá]ndar$/i.test(rawSize)) {
+    const mDot = rawModel.match(/\b(\d{1,2}\.\d)\.(\d{2})\b/);
+    if (mDot) {
+      return `${mDot[1]}-${mDot[2]}`;
+    }
+    const mInModel = rawModel.match(/\b((?:IF|VF|LT|P)?\d{2,4}\/\d{2}(?:\.\d)?Z?R\d{2}(?:\.\d)?|\d{1,2}(?:\.\d)?L?[-]\d{2}(?:\.\d)?)\b/i);
+    if (mInModel) {
+      return mInModel[1];
+    }
+  }
+
+  return rawSize;
+}
+
+const AGRO_MODEL_KEYWORDS = [
+  "agrimax",
+  "trator",
+  "tractor",
+  "agricol",
+  "agrícol",
+  "farm service",
+  "alta flotacion",
+  "alta flotación",
+  "flotation",
+  "rat deep tread",
+  "deep tread cfo",
+  "implemento",
+  "cosechadora",
+  "pulverizadora",
+  "r-1w",
+  "r1w",
+  "pd22",
+  "tm95",
+  "tm-95",
+  "tr 135",
+  "tr135",
+  "tr 144",
+  "tr144",
+  "gd-800",
+  "th402",
+  "rad 9000",
+];
+
+const INDUSTRIAL_OVERRIDE_KEYWORDS = [
+  "autoelevador",
+  "maciza",
+  "bobcat",
+  "sks-1",
+  "sks-8",
+  "manipulador",
+  "telescopico",
+  "telescópico",
+  "grader",
+  "vial",
+  "cargadora",
+  "motoniveladora",
+];
+
+/**
+ * Detecta cubiertas inequívocamente agrícolas para concentrarlas siempre en "agricolas"
+ * y evitar que aparezcan mezcladas en autos, camionetas, SUV o camiones.
+ */
+export function isAgroItem(p: { brand?: string | null; model?: string | null; size?: string | null; category?: string | null; categories?: string[] | null }): boolean {
+  const model = String(p?.model || "").toLowerCase();
+  const sizeText = getEffectiveSizeText(p).toUpperCase();
+  const combined = `${model} ${sizeText.toLowerCase()}`;
+
+  // Respetar explícitamente equipos industriales/viales (bobcat, autoelevadores, motoniveladoras)
+  if (INDUSTRIAL_OVERRIDE_KEYWORDS.some((kw) => model.includes(kw))) {
+    return false;
+  }
+
+  // Prefijos agrícolas radiales IF / VF (ej: IF1050/50R32, VF710/70R42)
+  if (/\b(?:IF|VF)\s*\d{3,4}\//i.test(sizeText) || /\b(?:IF|VF)\s*\d{3,4}\//i.test(model)) {
+    return true;
+  }
+
+  // Ancho métrico agrícola >= 420 mm (ej: 480/70R34, 600/70R30, 710/70R42, 800/70R38, 1050/50R32)
+  const mMetricW = sizeText.match(/(?:^|[\s\-])(?:IF|VF)?(\d{3,4})\//i);
+  if (mMetricW && parseInt(mMetricW[1], 10) >= 420) {
+    return true;
+  }
+
+  // Aros agrícolas >= 26 (ningún auto, camioneta, SUV ni camión usa aro 26+)
+  const parts = parseSizeParts(sizeText);
+  if (parts.r) {
+    const rNum = parseFloat(parts.r);
+    if (!Number.isNaN(rNum) && rNum >= 26) {
+      return true;
+    }
+  }
+  const mBigRim = sizeText.match(/(?:R|-)\s*(26|28|30|32|34|36|38|40|42|44|46|48|50|52|54)\b/i);
+  if (mBigRim) {
+    return true;
+  }
+
+  // Medidas agrícolas clásicas con L o tractoras en aro 14-24 (11L-15, 12.5L-16, 16.9-24, 14.9-24, 13.6-24, 12.4-24, 19.5L-24)
+  if (/\b(?:9\.5L|11L|12\.5L|14L|16\.5L|19\.5L|21L)\b/i.test(sizeText)) {
+    return true;
+  }
+  if (/\b(?:8\.3|9\.5|11\.2|12\.4|13\.6|14\.9|16\.9|18\.4|20\.8|23\.1|24\.5)[-\/.](?:20|24|26|28|30|32|34|36|38)\b/i.test(sizeText)) {
+    return true;
+  }
+  if (/\b136\.12-38\b/i.test(sizeText)) {
+    return true;
+  }
+
+  // Keywords claramente agrícolas en el modelo
+  if (AGRO_MODEL_KEYWORDS.some((kw) => combined.includes(kw))) {
+    return true;
+  }
+
+  return false;
+}
+
+export function matchesNumericBoundary(haystack: string, token: string): boolean {
+  const esc = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // Para tokens puramente numéricos (o decimales como 10.5), exigir límites numéricos para que "1050" no matchee adentro de "11050744"
+  if (/^\d+(?:\.\d+)?$/.test(token)) {
+    return new RegExp(`(?:^|[^\\d.])${esc}(?:$|[^\\d.])`, "i").test(haystack);
+  }
+  return haystack.includes(token);
+}
+
 export function parseSizeParts(raw?: string | null): { w?: string; h?: string; r?: string } {
   if (!raw) return {};
   const s = cleanTireSize(raw)
     .replace(/(\d+),(\d+)/g, "$1.$2")
     .trim();
 
-  // 3-part metric/decimal/imperial: 225/75R16, 225/75 R16C, LT225/75R16, 31x10.50R15, 10.5/65-16
+  // 3-part metric/decimal/imperial/agro (incluye anchos de 4 dígitos y prefijos IF/VF):
+  // 225/75R16, LT225/75R16, 31x10.50R15, 10.5/65-16, 1050/50R32, IF1050/50R32, VF710/70R42
   const m3 = s.match(
-    /(?:^|[\s\-])(?:LT|P)?(\d{1,3}(?:\.\d+)?)\s*(?:[\/\-xX\s]+)\s*(\d{1,2}(?:\.\d+)?)\s*(?:Z?R\s*|[\/\-xX\s]+)\s*(\d{1,2}(?:\.\d+)?)(?:C|LT|SL|XL|RF)?(?=$|[\s\-/A-Za-z])/i
+    /(?:^|[\s\-])(?:IF|VF|LT|P)?(\d{1,4}(?:\.\d+)?)\s*(?:[\/\-xX\s]+)\s*(\d{1,2}(?:\.\d+)?)\s*(?:Z?R\s*|[\/\-xX\s]+)\s*(\d{1,2}(?:\.\d+)?)(?:C|LT|SL|XL|RF|TL|TT)?(?=$|[\s\-/A-Za-z])/i
   );
   if (m3) {
     return {
@@ -152,7 +304,7 @@ export function parseSizeParts(raw?: string | null): { w?: string; h?: string; r
   }
 
   // Compact 7-digit metric without slash: 22575R16, 20555R16, 22575r16c
-  const mCompact = s.match(/(?:^|\s)(?:LT|P)?(\d{3})(\d{2})\s*Z?R\s*(\d{2}(?:\.\d)?)(?:C|LT)?(?=$|[\s\-/A-Za-z])/i);
+  const mCompact = s.match(/(?:^|\s)(?:IF|VF|LT|P)?(\d{3,4})(\d{2})\s*Z?R\s*(\d{2}(?:\.\d)?)(?:C|LT)?(?=$|[\s\-/A-Za-z])/i);
   if (mCompact) {
     return {
       w: stripLeadingZeros(mCompact[1]),
@@ -161,8 +313,8 @@ export function parseSizeParts(raw?: string | null): { w?: string; h?: string; r
     };
   }
 
-  // Agro implement with L: 11L-15, 11L 15, 11L15, 12.5L-15SL
-  const mAgroL = s.match(/(?:^|\s)(\d{1,2}(?:\.\d+)?L)\s*(?:[\/\-\sx]*)\s*(\d{1,2}(?:\.\d+)?)(?:SL|TL|L)?(?=$|[\s\-/])/i);
+  // Agro implement with L: 11L-15, 11L 15, 11L15, 12.5L-15SL, 19.5L-24
+  const mAgroL = s.match(/(?:^|\s)(\d{1,2}(?:\.\d+)?L)\s*(?:[\/\-\sx]*)\s*(\d{1,2}(?:\.\d+)?)(?:SL|TL|TT|L)?(?=$|[\s\-/A-Za-z])/i);
   if (mAgroL) {
     return {
       w: mAgroL[1].toUpperCase(),
@@ -171,8 +323,8 @@ export function parseSizeParts(raw?: string | null): { w?: string; h?: string; r
     };
   }
 
-  // Commercial / Truck 2-part with R: 11R22.5, 12.00R20, 7.50R16, 185R14C
-  const mCommR = s.match(/(?:^|\s)(?:LT)?(\d{1,3}(?:\.\d{1,2})?)\s*R\s*(\d{2}(?:\.\d)?)(?:C|LT)?(?=$|[\s\-/A-Za-z])/i);
+  // Commercial / Truck / Agro 2-part with R: 11R22.5, 12.00R20, 7.50R16, 185R14C, 23.5R25
+  const mCommR = s.match(/(?:^|\s)(?:LT)?(\d{1,3}(?:\.\d{1,2})?)\s*R\s*(\d{2}(?:\.\d)?)(?:C|LT|TL|TT)?(?=$|[\s\-/A-Za-z])/i);
   if (mCommR) {
     return {
       w: stripLeadingZeros(mCommR[1]),
@@ -181,8 +333,8 @@ export function parseSizeParts(raw?: string | null): { w?: string; h?: string; r
     };
   }
 
-  // 2-part agro/industrial: 10.5x16, 10.5-16, 14.9-28, 18.4-34, 7.50-16
-  const m2 = s.match(/(?:^|\s)(\d{1,2}(?:\.\d+)?)\s*(?:[\/\-xX\s]+)\s*(\d{2}(?:\.\d)?)(?:SL|TL|L|C)?(?=$|[\s\-/])/i);
+  // 2-part agro/industrial: 10.5x16, 10.5-16, 14.9-28, 18.4-34, 7.50-16, 24.5-32
+  const m2 = s.match(/(?:^|\s)(\d{1,2}(?:\.\d+)?)\s*(?:[\/\-xX\s]+)\s*(\d{2}(?:\.\d)?)(?:SL|TL|TT|L|C)?(?=$|[\s\-/A-Za-z])/i);
   if (m2 && parseFloat(m2[2]) >= 10) {
     return {
       w: stripLeadingZeros(m2[1]),
@@ -196,7 +348,7 @@ export function parseSizeParts(raw?: string | null): { w?: string; h?: string; r
 
 /**
  * Extrae una medida de neumático desde cualquier parte de la consulta
- * (ej: "225/75R16 Ecocontact Premium" o "Continental 215/60 R17 EcoContact 6")
+ * (ej: "225/75R16 Ecocontact Premium", "1050/50R32", "1050/50", "Continental 215/60 R17")
  * y devuelve la medida parseada junto con el texto restante.
  */
 export function extractMeasureFromQuery(rawQuery: string): ParsedTireMeasure | null {
@@ -207,34 +359,34 @@ export function extractMeasureFromQuery(rawQuery: string): ParsedTireMeasure | n
     re: RegExp;
     build: (m: RegExpMatchArray) => { width: string; aspect?: string; rim?: string };
   }> = [
-    // 3-part: 225/75R16, 225/75 R16C, LT225/75R16, 225-75-16, 225 75 16, 31x10.50R15, 10.5/65-16
+    // 3-part (incluye 4 dígitos y prefijos IF/VF): 225/75R16, 1050/50R32, IF1050/50R32, 31x10.50R15, 10.5/65-16
     {
-      re: /(?:^|\s)((?:LT|P)?(\d{1,3}(?:\.\d+)?)\s*(?:[\/\-xX\s]+)\s*(\d{1,2}(?:\.\d+)?)\s*(?:Z?R\s*|[\/\-xX\s]+)\s*(\d{1,2}(?:\.\d+)?)(?:C|LT|SL|XL|RF)?)(?=$|\s|,|;)/i,
+      re: /(?:^|\s)((?:IF|VF|LT|P)?(\d{1,4}(?:\.\d+)?)\s*(?:[\/\-xX\s]+)\s*(\d{1,2}(?:\.\d+)?)\s*(?:Z?R\s*|[\/\-xX\s]+)\s*(\d{1,2}(?:\.\d+)?)(?:C|LT|SL|XL|RF|TL|TT)?)(?=$|\s|,|;)/i,
       build: (m) => ({
         width: stripLeadingZeros(m[2]),
         aspect: stripLeadingZeros(m[3]),
         rim: stripLeadingZeros(m[4]),
       }),
     },
-    // Compact without slash: 22575R16, 20555r16c
+    // Compact without slash: 22575R16, 20555r16c, 105050R32
     {
-      re: /(?:^|\s)((?:LT|P)?(\d{3})(\d{2})\s*Z?R\s*(\d{2}(?:\.\d)?)(?:C|LT)?)(?=$|\s|,|;)/i,
+      re: /(?:^|\s)((?:IF|VF|LT|P)?(\d{3,4})(\d{2})\s*Z?R\s*(\d{2}(?:\.\d)?)(?:C|LT)?)(?=$|\s|,|;)/i,
       build: (m) => ({
         width: stripLeadingZeros(m[2]),
         aspect: stripLeadingZeros(m[3]),
         rim: stripLeadingZeros(m[4]),
       }),
     },
-    // Agro L: 11L-15, 11L 15, 12.5L-15SL
+    // Agro L: 11L-15, 11L 15, 12.5L-15SL, 19.5L-24
     {
-      re: /(?:^|\s)((\d{1,2}(?:\.\d+)?L)\s*(?:[\/\-\sx]*)\s*(\d{1,2}(?:\.\d+)?)(?:SL|TL|L)?)(?=$|\s|,|;)/i,
+      re: /(?:^|\s)((\d{1,2}(?:\.\d+)?L)\s*(?:[\/\-\sx]*)\s*(\d{1,2}(?:\.\d+)?)(?:SL|TL|TT|L)?)(?=$|\s|,|;)/i,
       build: (m) => ({
         width: m[2].toUpperCase(),
         aspect: "STD",
         rim: stripLeadingZeros(m[3]),
       }),
     },
-    // Commercial R: 11R22.5, 12.00R20, 185R14C
+    // Commercial / Truck R: 11R22.5, 12.00R20, 185R14C
     {
       re: /(?:^|\s)((?:LT)?(\d{1,3}(?:\.\d{1,2})?)\s*R\s*(\d{2}(?:\.\d)?)(?:C|LT)?)(?=$|\s|,|;)/i,
       build: (m) => ({
@@ -243,9 +395,17 @@ export function extractMeasureFromQuery(rawQuery: string): ParsedTireMeasure | n
         rim: stripLeadingZeros(m[3]),
       }),
     },
-    // 2-part: 10.5x16, 10.5-16, 14.9-28, 7.50-16
+    // 2-part metric/agro WIDTH/ASPECT sin aro: 1050/50, 710/70, 650/65, 205/55, 225/65
     {
-      re: /(?:^|\s)((\d{1,2}(?:\.\d+)?)\s*(?:[\/\-xX]+)\s*(\d{2}(?:\.\d)?)(?:SL|TL|L|C)?)(?=$|\s|,|;)/i,
+      re: /(?:^|\s)((?:IF|VF|LT|P)?(\d{3,4})\s*\/\s*(\d{2}))(?=$|\s|,|;)/i,
+      build: (m) => ({
+        width: stripLeadingZeros(m[2]),
+        aspect: stripLeadingZeros(m[3]),
+      }),
+    },
+    // 2-part agro/industrial: 10.5x16, 10.5-16, 14.9-28, 7.50-16, 24.5-32
+    {
+      re: /(?:^|\s)((\d{1,2}(?:\.\d+)?)\s*(?:[\/\-xX]+)\s*(\d{2}(?:\.\d)?)(?:SL|TL|TT|L|C)?)(?=$|\s|,|;)/i,
       build: (m) => ({
         width: stripLeadingZeros(m[2]),
         aspect: "STD",
@@ -260,9 +420,14 @@ export function extractMeasureFromQuery(rawQuery: string): ParsedTireMeasure | n
       const built = build(m);
       // Avoid false positive on random small numbers (e.g. "6 12") unless rim >= 8
       if (built.rim && parseFloat(built.rim) < 8) continue;
-      // Avoid false positive on 3-part space-separated non-tires where width < 5 or width > 900
+      // Avoid false positive on 2-part WIDTH/ASPECT if aspect is not realistic (20..95)
+      if (!built.rim && built.aspect && built.aspect !== "STD") {
+        const aNum = parseFloat(built.aspect);
+        if (Number.isNaN(aNum) || aNum < 20 || aNum > 95) continue;
+      }
+      // Allow up to 1500mm wide agricultural flotation tires (e.g., 1050/50R32, 1250/50R32)
       const wNum = parseFloat(built.width);
-      if (!Number.isNaN(wNum) && (wNum < 4 || wNum > 950)) continue;
+      if (!Number.isNaN(wNum) && (wNum < 4 || wNum > 1500)) continue;
 
       const matchedText = m[1].trim();
       const idx = m.index ?? 0;
@@ -289,11 +454,13 @@ export function buildSmartSearchIndex<T extends SearchableTireProduct>(products:
     const brandCompact = normalizeCompact(brandDisplay);
     const modelNorm = normalizeSearchText(product.model);
     const modelCompact = normalizeCompact(product.model);
-    const sizeClean = cleanTireSize(product.size);
+    const sizeClean = getEffectiveSizeText(product);
     const sizeNorm = normalizeSearchText(sizeClean);
     const sizeCompact = normalizeCompact(sizeClean);
     const sizeParts = parseSizeParts(sizeClean);
-    const hayNorm = `${brandNorm} ${modelNorm} ${sizeNorm} ${normalizeSearchText(product.slug)}`.trim();
+    // No incluir product.slug en hayNorm porque los slugs traen IDs numéricos de proveedor (ej: "11050744")
+    // que ensucian búsquedas de medidas como "1050" o "1050/50".
+    const hayNorm = `${brandNorm} ${modelNorm} ${sizeNorm}`.trim();
     const hayCompact = `${brandCompact}${modelCompact}${sizeCompact}`;
 
     if (brandDisplay && brandCompact) {
@@ -356,7 +523,7 @@ function matchesParsedMeasure(
   // Fallback regex check on cleaned size string
   const sizeStr = item.sizeClean.toUpperCase();
   const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const wRe = new RegExp(`(^|[\\s/\\-x]|LT|P)${esc(targetW)}(?=[\\s/\\-xR]|$)`, "i");
+  const wRe = new RegExp(`(^|[\\s/\\-x]|IF|VF|LT|P)${esc(targetW)}(?=[\\s/\\-xR]|$)`, "i");
   if (!wRe.test(sizeStr)) return false;
 
   if (targetH) {
@@ -462,9 +629,15 @@ export function resolveSmartSearch<T extends SearchableTireProduct>(
         const tokenCompact = normalizeCompact(token);
         if (!tokenCompact) continue;
 
+        const isPureNumeric = /^\d+(?:\.\d+)?$/.test(token);
         if (hayWords.includes(token)) {
           matchedTokens += 1;
           tokenScore += 35;
+        } else if (isPureNumeric) {
+          if (matchesNumericBoundary(item.hayNorm, token)) {
+            matchedTokens += 1;
+            tokenScore += 28;
+          }
         } else if (hayWords.some((w) => w.startsWith(token))) {
           matchedTokens += 1;
           tokenScore += 28;

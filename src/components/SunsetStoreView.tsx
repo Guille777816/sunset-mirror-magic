@@ -5,6 +5,9 @@ import { useCurrency } from "@/lib/currency";
 import { cleanTireSize } from "@/lib/utils";
 import {
   extractMeasureFromQuery,
+  getEffectiveSizeText,
+  isAgroItem,
+  matchesNumericBoundary,
   normalizeCompact,
   normalizeSearchText,
 } from "@/lib/tire-search";
@@ -93,6 +96,7 @@ function isMotoItem(p: any): boolean {
 
 function getProductCategories(p: any): string[] {
   if (isMotoItem(p)) return ["motos"];
+  if (isAgroItem(p)) return ["agricolas"];
   const list = Array.isArray(p?.categories) ? p.categories.filter(Boolean) : [];
   const raw = list.length ? list : (p?.category ? [p.category] : []);
   const res = raw.map((c: any) => {
@@ -261,18 +265,22 @@ export function SunsetStoreView({
       }
 
       // 2. Measure filters
-      const sizeStr = cleanTireSize(p.size).toLowerCase();
+      const effectiveSize = getEffectiveSizeText(p);
+      const sizeStr = effectiveSize.toLowerCase();
+      const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       if (filterWidth) {
-        const fw = filterWidth.toLowerCase().trim();
-        const wRegex = new RegExp(`(^|[\\s/\\-x])(?:LT)?${fw.replace(/([.*+?^${}()|[\]\\])/g, "\\$1")}(?=[\\s/\\-x]|$)`, "i");
-        if (!wRegex.test(sizeStr) && !sizeStr.includes(fw)) return false;
+        const fw = filterWidth.toLowerCase().trim().replace(/^0+(?=\d)/, "");
+        const wRegex = new RegExp(`(^|[\\s/\\-x])(?:if|vf|lt|p)?${esc(fw)}(?=[\\s/\\-xr]|$)`, "i");
+        if (!wRegex.test(sizeStr)) return false;
       }
       if (filterAspect && filterAspect !== "STD") {
-        if (!sizeStr.includes(filterAspect.toLowerCase())) return false;
+        const fa = filterAspect.toLowerCase().trim().replace(/^0+(?=\d)/, "");
+        const hRegex = new RegExp(`(?:/|x|\\-|\\s)${esc(fa)}(?=[\\sr\\-x/]|$)`, "i");
+        if (!hRegex.test(sizeStr)) return false;
       }
       if (filterRim) {
-        const rimNorm = filterRim.replace(/^r/i, "").trim();
-        const rimPattern = new RegExp(`(?:r|\\-|\\s)${rimNorm}(?![0-9.])`, "i");
+        const rimNorm = filterRim.replace(/^r/i, "").trim().replace(/^0+(?=\d)/, "");
+        const rimPattern = new RegExp(`(?:r|\\-|\\s|x)${esc(rimNorm)}(?![0-9.])`, "i");
         if (!rimPattern.test(sizeStr)) {
           return false;
         }
@@ -283,7 +291,7 @@ export function SunsetStoreView({
         return false;
       }
 
-      // 4. Text search (Soporte inteligente para medidas 225/75R16, 10.5 x 16, 11L 15L, modelos, marcas y stopwords)
+      // 4. Text search (Soporte inteligente para medidas 225/75R16, 1050/50R32, 1050/50, 10.5 x 16, 11L 15L, modelos, marcas y stopwords)
       const safeTextSearch = String(textSearch ?? "").trim();
       if (safeTextSearch) {
         const STOP_WORDS = new Set([
@@ -293,18 +301,19 @@ export function SunsetStoreView({
         ]);
         const extractedMeasure = extractMeasureFromQuery(safeTextSearch);
         const catsList = getProductCategories(p);
-        const hayRaw = `${p.brand} ${p.model} ${p.size} ${p.slug} ${p.category} ${catsList.join(" ")}`;
+        // No incluir p.slug para evitar falsos positivos con IDs numéricos del proveedor (ej: "...-11050744")
+        const hayRaw = `${p.brand} ${p.model} ${effectiveSize} ${p.category} ${catsList.join(" ")}`;
         const hayNorm = normalizeSearchText(hayRaw);
         const hayCompact = normalizeCompact(hayRaw);
 
         if (extractedMeasure) {
-          const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
           const wTarget = extractedMeasure.width.replace(/^0+(?=\d)/, "");
-          const wRe = new RegExp(`(^|[\\s/\\-x]|LT|P)${esc(wTarget)}(?=[\\s/\\-xR]|$)`, "i");
+          const wRe = new RegExp(`(^|[\\s/\\-x]|if|vf|lt|p)${esc(wTarget)}(?=[\\s/\\-xr]|$)`, "i");
           if (!wRe.test(sizeStr)) return false;
           if (extractedMeasure.aspect && extractedMeasure.aspect !== "STD") {
             const hTarget = extractedMeasure.aspect.replace(/^0+(?=\d)/, "");
-            if (!sizeStr.includes(hTarget.toLowerCase())) return false;
+            const hRe = new RegExp(`(?:/|x|\\-|\\s)${esc(hTarget)}(?=[\\sr\\-x/]|$)`, "i");
+            if (!hRe.test(sizeStr)) return false;
           }
           if (extractedMeasure.rim) {
             const rTarget = extractedMeasure.rim.replace(/^0+(?=\d)/, "");
@@ -313,7 +322,7 @@ export function SunsetStoreView({
           }
         }
 
-        let q = normalizeSearchText(extractedMeasure ? extractedMeasure.remainder : textSearch);
+        let q = normalizeSearchText(extractedMeasure ? extractedMeasure.remainder : safeTextSearch);
         // Normalizar 10.5 x 16 o 10.5x16 -> 10.5 16
         q = q.replace(/(\d+(?:\.\d+)?)\s*[xX]\s*(\d+(?:\.\d+)?)/g, "$1 $2");
         // Normalizar expresiones típicas de clientes como 11L 15L o 11L-15
@@ -325,7 +334,10 @@ export function SunsetStoreView({
           const matches = tokens.every((t) => {
             if (/^\d+l$/i.test(t) && !["11l", "12l", "10l", "14l", "16l", "19l", "21l", "30l"].includes(t)) {
               const num = t.slice(0, -1);
-              return hayNorm.includes(num) || hayNorm.includes(t);
+              return matchesNumericBoundary(hayNorm, num) || hayNorm.includes(t);
+            }
+            if (/^\d+(?:\.\d+)?$/.test(t)) {
+              return matchesNumericBoundary(hayNorm, t);
             }
             const tCompact = normalizeCompact(t);
             return hayNorm.includes(t) || (tCompact.length > 0 && hayCompact.includes(tCompact));
