@@ -200,7 +200,7 @@ export function parseSizeParts(raw?: string | null): { w?: string; h?: string; r
  * y devuelve la medida parseada junto con el texto restante.
  */
 export function extractMeasureFromQuery(rawQuery: string): ParsedTireMeasure | null {
-  const q = rawQuery.trim().replace(/(\d+),(\d+)/g, "$1.$2");
+  const q = String(rawQuery ?? "").trim().replace(/(\d+),(\d+)/g, "$1.$2");
   if (!q) return null;
 
   const patterns: Array<{
@@ -383,7 +383,7 @@ export function resolveSmartSearch<T extends SearchableTireProduct>(
   rawQuery: string,
   maxSuggestions = 8
 ): SmartSearchResolution<T> {
-  const trimmed = rawQuery.trim();
+  const trimmed = String(rawQuery ?? "").trim();
   if (!trimmed) {
     return {
       rawQuery: "",

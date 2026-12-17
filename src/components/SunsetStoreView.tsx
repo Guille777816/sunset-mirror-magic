@@ -284,13 +284,14 @@ export function SunsetStoreView({
       }
 
       // 4. Text search (Soporte inteligente para medidas 225/75R16, 10.5 x 16, 11L 15L, modelos, marcas y stopwords)
-      if (textSearch.trim()) {
+      const safeTextSearch = String(textSearch ?? "").trim();
+      if (safeTextSearch) {
         const STOP_WORDS = new Set([
           "cubierta", "cubiertas", "neumatico", "neumaticos", "goma", "gomas",
           "de", "del", "para", "en", "el", "la", "los", "las", "un", "una",
           "marca", "modelo", "medida", "aro", "rodado", "x", "r"
         ]);
-        const extractedMeasure = extractMeasureFromQuery(textSearch);
+        const extractedMeasure = extractMeasureFromQuery(safeTextSearch);
         const catsList = getProductCategories(p);
         const hayRaw = `${p.brand} ${p.model} ${p.size} ${p.slug} ${p.category} ${catsList.join(" ")}`;
         const hayNorm = normalizeSearchText(hayRaw);
@@ -398,8 +399,9 @@ export function SunsetStoreView({
 
   // Header Title
   const pageTitle = useMemo(() => {
-    if (textSearch.trim()) {
-      return `Resultados para "${textSearch.trim()}"`;
+    const safeText = String(textSearch ?? "").trim();
+    if (safeText) {
+      return `Resultados para "${safeText}"`;
     }
     if (filterBrand && filterWidth && filterAspect && filterRim) {
       return `${filterBrand} ${filterWidth}/${filterAspect}R${filterRim}`;

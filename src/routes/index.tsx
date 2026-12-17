@@ -133,12 +133,20 @@ export const Route = createFileRoute("/")({
     };
   },
 
-  validateSearch: (search: Record<string, unknown>): { categoria?: string; medida?: string; marca?: string; q?: string } => ({
-    categoria: (search?.categoria as string) || (search?.cat as string) || undefined,
-    medida: (search?.medida as string) || (search?.size as string) || undefined,
-    marca: (search?.marca as string) || (search?.brand as string) || undefined,
-    q: (search?.q as string) || (search?.buscar as string) || undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { categoria?: string; medida?: string; marca?: string; q?: string } => {
+    const toStr = (v: unknown): string | undefined => {
+      if (v === undefined || v === null) return undefined;
+      if (typeof v === "string") return v || undefined;
+      if (typeof v === "number" || typeof v === "boolean") return String(v);
+      return undefined;
+    };
+    return {
+      categoria: toStr(search?.categoria) || toStr(search?.cat),
+      medida: toStr(search?.medida) || toStr(search?.size),
+      marca: toStr(search?.marca) || toStr(search?.brand),
+      q: toStr(search?.q) || toStr(search?.buscar),
+    };
+  },
   staleTime: 60_000,
   errorComponent: ({ error }: { error: unknown }) => (
     <div role="alert" className="p-8 text-center">{(error as Error)?.message ?? "Error"}</div>
@@ -363,10 +371,10 @@ function syncUrl(
 function Index() {
   const navigate = useNavigate();
   const searchParams = Route.useSearch();
-  const rawCat = searchParams?.categoria || null;
-  const rawMed = searchParams?.medida || null;
-  const rawBrand = searchParams?.marca || null;
-  const rawQ = searchParams?.q || "";
+  const rawCat = searchParams?.categoria != null ? String(searchParams.categoria) : null;
+  const rawMed = searchParams?.medida != null ? String(searchParams.medida) : null;
+  const rawBrand = searchParams?.marca != null ? String(searchParams.marca) : null;
+  const rawQ = searchParams?.q != null ? String(searchParams.q) : "";
   const initMeasure = rawMed ? parseMeasureDetails(rawMed) : {};
 
   const [w, setW] = useState(() => initMeasure.w || "Todos");
@@ -378,7 +386,7 @@ function Index() {
   const [activeBrand, setActiveBrand] = useState<string | null>(() => rawBrand);
   const [activeTextQuery, setActiveTextQuery] = useState<string>(() => rawQ);
   const [viewAllSizes, setViewAllSizes] = useState(false);
-  const isCatalogOpen = Boolean(searchActive || activeCategory || activeBrand || activeTextQuery.trim());
+  const isCatalogOpen = Boolean(searchActive || activeCategory || activeBrand || String(activeTextQuery ?? "").trim());
   const [isSearchingTires, setIsSearchingTires] = useState(false);
   const triggerDocSearch = (duration = 700) => {
     setIsSearchingTires(true);
