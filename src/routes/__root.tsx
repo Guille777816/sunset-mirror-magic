@@ -13,6 +13,7 @@ import { CurrencyProvider } from "@/lib/currency";
 import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo.constants";
 import { DocLeRadialFloatingWidget } from "@/components/DocLeRadialFloatingWidget";
 import { LiveSalesNotification } from "@/components/LiveSalesNotification";
+import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 
@@ -134,6 +135,7 @@ function RootComponent() {
               <LiveSalesNotification />
             </>
           )}
+          <Toaster richColors position="top-right" />
         </CartProvider>
       </CurrencyProvider>
     </QueryClientProvider>

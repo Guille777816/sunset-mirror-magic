@@ -43,11 +43,61 @@ export function AdminWholesalePanel({ products }: AdminWholesalePanelProps) {
   const [updatedAt, setUpdatedAt] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedInvite, setCopiedInvite] = useState(false);
+  const [statusBanner, setStatusBanner] = useState<string | null>(null);
 
   const portalUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/mayoristas`
       : "https://www.leradial.com.ar/mayoristas";
+
+  const showBanner = (text: string) => {
+    setStatusBanner(text);
+    setTimeout(() => {
+      setStatusBanner((prev) => (prev === text ? null : prev));
+    }, 3000);
+  };
+
+  const copyTextSafe = async (text: string): Promise<boolean> => {
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fallback below
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-9999px";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  };
+
+  const buildWhatsAppInvite = () => {
+    const passHint = hasCustomPassword ? "[TU CLAVE ACTUAL]" : DEFAULT_WHOLESALE_PASSWORD;
+    return (
+      `Hola! Te habilitamos el acceso privado a la *Lista de Precios Mayorista de Le Radial SRL* (más de 11.000 neumáticos con precios en vivo):\n\n` +
+      `🔗 Link: ${portalUrl}\n` +
+      `🔑 Contraseña: *${passHint}*\n\n` +
+      `Escalas automáticas combinando cualquier marca y medida:\n` +
+      `• 1 a 49 neumáticos: *${discounts[0]}% OFF*\n` +
+      `• 50 a 99 neumáticos: *${discounts[1]}% OFF*\n` +
+      `• 100 a 199 neumáticos: *${discounts[2]}% OFF*\n` +
+      `• 200 o más neumáticos: *${discounts[3]}% OFF*\n\n` +
+      `Podés armar tu pedido ahí mismo o descargar el Excel. ¡Cualquier duda nos escribís!`
+    );
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -115,29 +165,29 @@ export function AdminWholesalePanel({ products }: AdminWholesalePanelProps) {
     }
   };
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(portalUrl);
-    setCopiedLink(true);
-    toast.success("Link privado copiado");
-    setTimeout(() => setCopiedLink(false), 2000);
+  const handleCopyLink = async () => {
+    const ok = await copyTextSafe(portalUrl);
+    if (ok) {
+      setCopiedLink(true);
+      toast.success("Link privado copiado");
+      showBanner(`Link copiado: ${portalUrl}`);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } else {
+      showBanner(`No pudimos copiar automáticamente. Copiá el link: ${portalUrl}`);
+    }
   };
 
-  const handleCopyWhatsAppInvite = () => {
-    const passHint = hasCustomPassword ? "[TU CLAVE ACTUAL]" : DEFAULT_WHOLESALE_PASSWORD;
-    const msg =
-      `Hola! Te habilitamos el acceso privado a la *Lista de Precios Mayorista de Le Radial SRL* (más de 11.000 neumáticos con precios en vivo):\n\n` +
-      `🔗 Link: ${portalUrl}\n` +
-      `🔑 Contraseña: *${passHint}*\n\n` +
-      `Escalas automáticas combinando cualquier marca y medida:\n` +
-      `• 1 a 49 neumáticos: *${discounts[0]}% OFF*\n` +
-      `• 50 a 99 neumáticos: *${discounts[1]}% OFF*\n` +
-      `• 100 a 199 neumáticos: *${discounts[2]}% OFF*\n` +
-      `• 200 o más neumáticos: *${discounts[3]}% OFF*\n\n` +
-      `Podés armar tu pedido ahí mismo o descargar el Excel. ¡Cualquier duda nos escribís!`;
-    navigator.clipboard.writeText(msg);
-    setCopiedInvite(true);
-    toast.success("Mensaje de invitación copiado para WhatsApp");
-    setTimeout(() => setCopiedInvite(false), 2500);
+  const handleCopyWhatsAppInvite = async () => {
+    const msg = buildWhatsAppInvite();
+    const ok = await copyTextSafe(msg);
+    if (ok) {
+      setCopiedInvite(true);
+      toast.success("Mensaje de invitación copiado para WhatsApp");
+      showBanner("¡Mensaje de invitación copiado! Ya podés pegarlo en WhatsApp.");
+      setTimeout(() => setCopiedInvite(false), 2500);
+    } else {
+      showBanner("No pudimos copiar automáticamente. Usá el botón 'Abrir en WhatsApp'.");
+    }
   };
 
   const activeProducts = products.filter(
@@ -195,10 +245,10 @@ export function AdminWholesalePanel({ products }: AdminWholesalePanelProps) {
 
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
           <span className="text-xs font-bold text-slate-500 uppercase tracking-wider px-1">Link privado:</span>
-          <code className="flex-1 text-xs sm:text-sm font-bold text-slate-900 truncate">{portalUrl}</code>
+          <code className="flex-1 text-xs sm:text-sm font-bold text-slate-900 truncate select-all">{portalUrl}</code>
           <button
             type="button"
-            onClick={handleCopyLink}
+            onClick={() => void handleCopyLink()}
             className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-bold text-white transition cursor-pointer"
           >
             {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
@@ -206,13 +256,29 @@ export function AdminWholesalePanel({ products }: AdminWholesalePanelProps) {
           </button>
           <button
             type="button"
-            onClick={handleCopyWhatsAppInvite}
+            onClick={() => void handleCopyWhatsAppInvite()}
             className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 px-3 py-1.5 text-xs font-bold text-white transition cursor-pointer"
           >
             {copiedInvite ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             {copiedInvite ? "Invitación copiada" : "Copiar mensaje WhatsApp"}
           </button>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(buildWhatsAppInvite())}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#25D366] hover:bg-[#1fb858] px-3 py-1.5 text-xs font-bold text-white transition"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            Abrir en WhatsApp
+          </a>
         </div>
+
+        {statusBanner && (
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-3.5 py-2.5 text-xs font-bold text-emerald-800">
+            <Check className="h-4 w-4 shrink-0 text-emerald-600" />
+            <span>{statusBanner}</span>
+          </div>
+        )}
       </div>
 
       {/* Configuración de escalas y contraseña */}
