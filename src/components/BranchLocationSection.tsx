@@ -15,7 +15,7 @@ export function BranchLocationSection({
   address = "Bartolomé Mitre 480, C1036AAH, Ciudad Autónoma de Buenos Aires, Argentina",
   hours = "Lunes a Viernes de 8:00 a 17:00",
   phone = "+54 9 11 2395-1455",
-  image = "/images/sucursal-mitre.jpg",
+  image = "/images/deposito-ezeiza.webp",
 }: BranchLocationSectionProps) {
   const fallbackBranches: Branch[] = [
     {
@@ -25,14 +25,17 @@ export function BranchLocationSection({
       address: address || "Bartolomé Mitre 480, C1036AAH, Ciudad Autónoma de Buenos Aires, Argentina",
       hours: hours || "Lunes a Viernes de 8:00 a 17:00",
       phone: phone || "+54 9 11 2395-1455",
-      image_url: image || "/images/sucursal-mitre.jpg",
+      image_url: image || "/images/deposito-ezeiza.webp",
       is_main: true,
     },
   ];
 
   const rawList = branches && branches.length > 0 ? branches : fallbackBranches;
   const list = rawList.map((b) => {
-    if (b.is_main && image && image !== "/images/sucursal-mitre.jpg" && (!b.image_url || b.image_url === "/images/sucursal-mitre.jpg")) {
+    if (b.image_url === "/images/sucursal-mitre.jpg") {
+      return { ...b, image_url: "/images/deposito-ezeiza.webp" };
+    }
+    if (b.is_main && image && image !== "/images/deposito-ezeiza.webp" && (!b.image_url || b.image_url === "/images/deposito-ezeiza.webp")) {
       return { ...b, image_url: image };
     }
     return b;
@@ -147,11 +150,11 @@ export function BranchLocationSection({
               <div className="h-full w-full relative">
                 <img
                   key={activeBranch.id}
-                  src={activeBranch.image_url || "/images/sucursal-mitre.jpg"}
+                  src={activeBranch.image_url || "/images/deposito-ezeiza.webp"}
                   alt={`Sucursal ${activeBranch.name}`}
                   className="h-full w-full object-cover transition-opacity duration-300"
                   onError={(e) => {
-                    e.currentTarget.src = "/images/sucursal-mitre.jpg";
+                    e.currentTarget.src = "/images/deposito-ezeiza.webp";
                   }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />

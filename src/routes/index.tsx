@@ -1128,7 +1128,7 @@ function Index() {
           address={settings?.address || "Bartolomé Mitre 480, C1036AAH, Ciudad Autónoma de Buenos Aires, Argentina"}
           hours={businessHours}
           phone={phone}
-          image={settings?.category_images?.sucursal || (settings as any)?.branch_image_url || "/images/sucursal-mitre.jpg"}
+          image={settings?.category_images?.sucursal || (settings as any)?.branch_image_url || "/images/deposito-ezeiza.webp"}
         />
       )}
 

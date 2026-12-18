@@ -2314,9 +2314,9 @@ function SettingsPanel() {
             previewClass="h-32 object-cover"
           />
           <AssetUploader
-            title="Foto de Sucursal (Mitre 480)"
+            title="Foto de Sucursal (Depósito Ezeiza)"
             hint="Foto de la sede central mostrada en la sección de sucursales en inicio."
-            currentUrl={s.category_images?.sucursal || "/images/sucursal-mitre.jpg"}
+            currentUrl={s.category_images?.sucursal || "/images/deposito-ezeiza.webp"}
             uploading={uploadingAsset === "branch"}
             onFile={(f) => handleAssetUpload("branch", f)}
             onUrlChange={(v) => {
@@ -2516,10 +2516,10 @@ function AssetUploader({
       {title.toLowerCase().includes("sucursal") && (
         <button
           type="button"
-          onClick={() => onUrlChange("/images/sucursal-mitre.jpg")}
+          onClick={() => onUrlChange("/images/deposito-ezeiza.webp")}
           className="mt-2 w-full rounded-xl border border-primary/30 bg-primary/5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10 transition"
         >
-          ✓ Usar Foto Oficial Mitre 480 (/images/sucursal-mitre.jpg)
+          ✓ Usar Foto Real Depósito Ezeiza (/images/deposito-ezeiza.webp)
         </button>
       )}
       <input
@@ -3674,7 +3674,7 @@ function BranchesAdminPanel() {
       address: (settingsData as any)?.address || "Bartolomé Mitre 480, C1036AAH, Ciudad Autónoma de Buenos Aires, Argentina",
       hours: (settingsData as any)?.hours || (settingsData as any)?.business_hours || "Lunes a Viernes de 8:00 a 17:00",
       phone: (settingsData as any)?.phone || "+54 9 11 2395-1455",
-      image_url: (settingsData as any)?.category_images?.sucursal || "/images/sucursal-mitre.jpg",
+      image_url: (settingsData as any)?.category_images?.sucursal || "/images/deposito-ezeiza.webp",
       is_main: true,
     },
   ];
@@ -3691,7 +3691,7 @@ function BranchesAdminPanel() {
       const updatedCategoryImages = {
         ...((settingsData as any).category_images || {}),
         branches_data: JSON.stringify(newList),
-        sucursal: newList.find((b) => b.is_main)?.image_url || newList[0]?.image_url || "/images/sucursal-mitre.jpg",
+        sucursal: newList.find((b) => b.is_main)?.image_url || newList[0]?.image_url || "/images/deposito-ezeiza.webp",
       };
       const payload = {
         ...settingsData,
@@ -3789,7 +3789,7 @@ function BranchesAdminPanel() {
               address: "",
               hours: "Lunes a Viernes de 8:00 a 17:00",
               phone: (settingsData as any)?.phone || "+54 9 11 2395-1455",
-              image_url: "/images/sucursal-mitre.jpg",
+              image_url: "/images/deposito-ezeiza.webp",
               is_main: branches.length === 0,
             });
             setError(null);
@@ -3821,10 +3821,10 @@ function BranchesAdminPanel() {
                 title="Hacé clic para cambiar la foto de esta sucursal"
               >
                 <img
-                  src={b.image_url || "/images/sucursal-mitre.jpg"}
+                  src={b.image_url || "/images/deposito-ezeiza.webp"}
                   alt={b.name}
                   className="h-full w-full object-cover group-hover:scale-105 transition duration-300"
-                  onError={(e) => { e.currentTarget.src = "/images/sucursal-mitre.jpg"; }}
+                  onError={(e) => { e.currentTarget.src = "/images/deposito-ezeiza.webp"; }}
                 />
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
                   <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-black shadow-lg">
@@ -3924,10 +3924,10 @@ function BranchesAdminPanel() {
                 <div className="flex flex-col sm:flex-row gap-4 items-center">
                   <div className="relative aspect-[16/10] w-full sm:w-48 overflow-hidden rounded-xl bg-neutral-900 border shrink-0">
                     <img
-                      src={editing.image_url || "/images/sucursal-mitre.jpg"}
+                      src={editing.image_url || "/images/deposito-ezeiza.webp"}
                       alt="Previsualización"
                       className="h-full w-full object-cover"
-                      onError={(e) => { e.currentTarget.src = "/images/sucursal-mitre.jpg"; }}
+                      onError={(e) => { e.currentTarget.src = "/images/deposito-ezeiza.webp"; }}
                     />
                   </div>
                   <div className="w-full space-y-2">
@@ -3953,10 +3953,10 @@ function BranchesAdminPanel() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setEditing({ ...editing, image_url: "/images/sucursal-mitre.jpg" })}
+                      onClick={() => setEditing({ ...editing, image_url: "/images/deposito-ezeiza.webp" })}
                       className="w-full rounded-xl border border-primary/30 bg-primary/5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/10 transition cursor-pointer"
                     >
-                      ✓ Usar Foto Oficial Mitre 480
+                      ✓ Usar Foto Real Depósito Ezeiza
                     </button>
                     <input
                       className={input + " text-xs"}
