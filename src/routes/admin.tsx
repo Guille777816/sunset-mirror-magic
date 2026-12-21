@@ -28,6 +28,7 @@ import { getProductIdentifiers, getProductSku, isValidGtin, matchProductByCode, 
 import { isBlockedProduct } from "@/lib/blocked-brands";
 import { NeumafloresSyncBanner } from "@/components/NeumafloresSyncBanner";
 import { ChacomerSyncBanner } from "@/components/ChacomerSyncBanner";
+import { NasserSyncBanner } from "@/components/NasserSyncBanner";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -687,6 +688,15 @@ function AdminPage() {
             qc.invalidateQueries({ queryKey: ["public-products"] });
           }}
         />
+        <NasserSyncBanner
+          enabled={ready && isAdmin}
+          onComplete={() => {
+            qc.invalidateQueries({ queryKey: ["admin-products"] });
+            qc.invalidateQueries({ queryKey: ["public-products"] });
+            qc.invalidateQueries({ queryKey: ["admin-settings"] });
+            qc.invalidateQueries({ queryKey: ["settings"] });
+          }}
+        />
 
         {/* ── TAB: PRODUCTOS ── */}
         {tab === "productos" && (
@@ -998,6 +1008,14 @@ function AdminPage() {
                                   title={`Código de barras EAN/GTIN: ${ids.gtin}`}
                                 >
                                   EAN {ids.hasValidGtin ? "✓" : "!"}
+                                </span>
+                              )}
+                              {ids.mpn && (
+                                <span
+                                  className="rounded bg-amber-50 text-amber-900 border border-amber-200 px-1.5 py-0.5 font-mono text-[9.5px] font-bold"
+                                  title={`Código de fabricante (MPN): ${ids.mpn}`}
+                                >
+                                  MPN: {ids.mpn}
                                 </span>
                               )}
                             </div>
