@@ -19,6 +19,7 @@ import {
   type NasserLiveCard,
 } from "@/lib/nasser.functions";
 import { fetchAdminProductsDirect } from "@/lib/products.catalog";
+import { isBrokenOrPlaceholderImageUrl } from "@/lib/product-image-resolver";
 
 type NasserSyncUpdate = {
   id: string;
@@ -106,10 +107,13 @@ function normBrand(b: string): string {
 }
 
 function normSize(s: string): string {
-  return stripAccents(s || "")
+  // Quita índices de carga/velocidad al final (ej: "295/80R22.5 154/149L" -> "295/80R22.5")
+  const cleaned = stripAccents(s || "")
     .toUpperCase()
     .replace(/,/g, ".")
+    .replace(/\b\d{2,3}(?:\/\d{2,3})?[A-Z]{1,2}\b/g, "")
     .replace(/\s+/g, "");
+  return cleaned;
 }
 
 function classifyLiveCard(c: NasserLiveCard): string {
@@ -407,26 +411,29 @@ export function NasserSyncBanner({
           liveNasserSlugsInStock.add(canonicalSlug);
         }
 
-        // 1. Si ya existe como producto importado de Nasser (por slug): actualizar stock y precio real
+        // 1. Si ya existe como producto importado de Nasser (por slug): actualizar stock, precio real y foto si faltara
         const existingNasser = lrBySlug.get(canonicalSlug);
         if (existingNasser) {
           const oldPrice = Math.round(Number(existingNasser.price_ars) || 0);
           const oldStock = Number(existingNasser.stock) || 0;
-          if (Math.abs(oldPrice - priceArs) >= 500 || oldStock !== card.stock) {
+          const needsImg = Boolean(card.image_url && card.image_url.startsWith("http") && isBrokenOrPlaceholderImageUrl(existingNasser.image_url));
+          if (Math.abs(oldPrice - priceArs) >= 500 || oldStock !== card.stock || needsImg) {
+            const fields: Record<string, any> = {
+              price_ars: priceArs,
+              stock: card.stock,
+              is_active: card.stock > 0 ? true : existingNasser.is_active,
+              updated_at: nowIso,
+            };
+            if (needsImg) fields.image_url = card.image_url;
             updatesToApply.push({
               id: existingNasser.id,
-              fields: {
-                price_ars: priceArs,
-                stock: card.stock,
-                is_active: card.stock > 0 ? true : existingNasser.is_active,
-                updated_at: nowIso,
-              },
+              fields,
             });
           }
           continue;
         }
 
-        // 2. Si existe en otro proveedor (marca+medida+modelo similar): solo bajar precio si Nasser está más barato
+        // 2. Si existe en otro proveedor (marca+medida+modelo similar): bajar precio si Nasser está más barato y completar foto si faltara
         const bsKey = `${normBrand(card.brand)}|${normSize(card.size)}`;
         const candidates = lrByBrandSize.get(bsKey) || [];
         const modelKey = slugify(card.model_base);
@@ -435,14 +442,20 @@ export function NasserSyncBanner({
         );
         if (matchedOther) {
           const oldPrice = Math.round(Number(matchedOther.price_ars) || 0);
-          if (card.stock > 0 && oldPrice > 0 && priceArs < oldPrice - 500) {
+          const isCheaper = card.stock > 0 && oldPrice > 0 && priceArs < oldPrice - 500;
+          const needsImg = Boolean(card.image_url && card.image_url.startsWith("http") && isBrokenOrPlaceholderImageUrl(matchedOther.image_url));
+          if (isCheaper || needsImg) {
+            const fields: Record<string, any> = { updated_at: nowIso };
+            if (isCheaper) {
+              fields.price_ars = priceArs;
+              fields.stock = Math.max(Number(matchedOther.stock) || 0, card.stock);
+            }
+            if (needsImg) {
+              fields.image_url = card.image_url;
+            }
             updatesToApply.push({
               id: matchedOther.id,
-              fields: {
-                price_ars: priceArs,
-                stock: Math.max(Number(matchedOther.stock) || 0, card.stock),
-                updated_at: nowIso,
-              },
+              fields,
             });
           }
           continue;

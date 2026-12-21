@@ -8,10 +8,13 @@
  * 4. Reuses verified working photos from sibling sizes of the exact same brand + model family.
  */
 
+import { reclassifyMisclassifiedTruck } from "@/lib/tire-search";
+
 export interface ProductImageInput {
   brand?: string | null;
   model?: string | null;
   slug?: string | null;
+  size?: string | null;
   category?: string | null;
   categories?: string[] | null;
   image_url?: string | null;
@@ -141,6 +144,8 @@ export function normalizeImageBrand(brand?: string | null): string {
 }
 
 export function normalizeImageCategory(p: ProductImageInput): string {
+  const fixedCat = reclassifyMisclassifiedTruck(p);
+  if (fixedCat) return fixedCat;
   const first =
     Array.isArray(p.categories) && p.categories.length > 0 ? p.categories[0] : p.category;
   const c = String(first || "").trim().toLowerCase();
@@ -262,7 +267,7 @@ export function getCategoryFallbackImage(p: ProductImageInput): string {
     return "/images/tire-truck.jpg";
   }
   if (cat === "camiones") {
-    return "/images/continental-vancontact-ultra.webp";
+    return "/images/tire-truck.jpg";
   }
   if (
     cat === "camionetas" ||
@@ -325,6 +330,13 @@ function pickPreferredImage(current: string | undefined, candidate: string): str
 }
 
 const PASSENGER_LIGHT_CATS = new Set(["autos", "suv", "camionetas"]);
+const HEAVY_COMMERCIAL_CATS = new Set(["camiones", "agricolas", "industriales"]);
+const PASSENGER_ONLY_IMAGE_RE =
+  /(?:potenza|turanza|pilot[-_\s]?sport|primacy|p[-_\s]?zero|pzero|cinturato|sport[-_\s]?contact|premium[-_\s]?contact|eco[-_\s]?contact|ultra[-_\s]?contact|allseason[-_\s]?contact|eagle[-_\s]?f1|proxes|ecsta|solus|kinergy|energy[-_\s]?saver|alenza|dueler|scorpion|wrangler|grabber|cross[-_\s]?contact|van[-_\s]?contact)/i;
+
+function isPassengerImageIncompatibleWithCat(url: string, cat: string): boolean {
+  return HEAVY_COMMERCIAL_CATS.has(cat) && PASSENGER_ONLY_IMAGE_RE.test(url);
+}
 
 export function buildSiblingImageLookup(products: ReadonlyArray<ProductImageInput>): SiblingImageLookup {
   const exact = new Map<string, string>();
@@ -357,8 +369,12 @@ export function buildSiblingImageLookup(products: ReadonlyArray<ProductImageInpu
       }
     }
 
-    const bcKey = `${brand}::${cat}`;
-    brandCategory.set(bcKey, pickPreferredImage(brandCategory.get(bcKey), resolved));
+    const isPassengerModelOrImg =
+      PASSENGER_ONLY_IMAGE_RE.test(resolved) || PASSENGER_ONLY_IMAGE_RE.test(String(p.model || ""));
+    if (!(HEAVY_COMMERCIAL_CATS.has(cat) && isPassengerModelOrImg)) {
+      const bcKey = `${brand}::${cat}`;
+      brandCategory.set(bcKey, pickPreferredImage(brandCategory.get(bcKey), resolved));
+    }
 
     if (PASSENGER_LIGHT_CATS.has(cat)) {
       brandAny.set(brand, pickPreferredImage(brandAny.get(brand), resolved));
@@ -382,23 +398,23 @@ export function resolveProductImageWithLookup(
 
     if (brand && modelKey) {
       const exactHit = lookup.exact.get(`${brand}::${modelKey}`);
-      if (exactHit) return exactHit;
+      if (exactHit && !isPassengerImageIncompatibleWithCat(exactHit, cat)) return exactHit;
 
       const pref = getTwoTokenPrefix(modelKey);
       if (pref) {
         const prefHit = lookup.prefix.get(`${brand}::${pref}`);
-        if (prefHit) return prefHit;
+        if (prefHit && !isPassengerImageIncompatibleWithCat(prefHit, cat)) return prefHit;
       }
 
       for (const c of extractModelCodes(modelKey)) {
         const codeHit = lookup.code.get(`${brand}::${c}`);
-        if (codeHit) return codeHit;
+        if (codeHit && !isPassengerImageIncompatibleWithCat(codeHit, cat)) return codeHit;
       }
     }
 
     if (brand) {
       const bcHit = lookup.brandCategory.get(`${brand}::${cat}`);
-      if (bcHit) return bcHit;
+      if (bcHit && !isPassengerImageIncompatibleWithCat(bcHit, cat)) return bcHit;
 
       if (PASSENGER_LIGHT_CATS.has(cat)) {
         const anyHit = lookup.brandAny.get(brand);

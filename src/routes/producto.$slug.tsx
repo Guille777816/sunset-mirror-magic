@@ -88,7 +88,7 @@ async function hydrateResolvedProductImage(product: any) {
   if (needsSiblingLookup && normalizedProduct.brand) {
     const { data: siblings } = await supabase
       .from("products")
-      .select("brand,model,category,categories,image_url,description,catalog_url")
+      .select("brand,model,size,category,categories,image_url,description,catalog_url")
       .ilike("brand", String(normalizedProduct.brand).trim())
       .eq("is_active", true)
       .limit(400);
@@ -830,9 +830,14 @@ function ProductDetail() {
                   </>
                 )}
               </button>
-              {ids.gtin && (
+              {ids.hasValidGtin && ids.gtin && (
                 <span className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-neutral-500">
                   EAN: {ids.gtin}
+                </span>
+              )}
+              {ids.mpn && (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-neutral-500">
+                  MPN: {ids.mpn}
                 </span>
               )}
             </div>

@@ -74,6 +74,8 @@ export function normalizeSkuValue(raw?: string | null): string | null {
     .trim()
     .toUpperCase()
     .replace(/[^A-Z0-9._-]/g, "");
+  // Ignorar placeholders temporales copiados antes de guardar un producto nuevo (ej. LR-BRI-225-NUEVO)
+  if (!cleaned || cleaned === "NUEVO" || /[-_]NUEVO$/i.test(cleaned)) return null;
   return cleaned.length >= 2 ? cleaned.slice(0, 64) : null;
 }
 

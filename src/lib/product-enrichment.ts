@@ -1,6 +1,6 @@
 import { cleanTireSize } from "@/lib/utils";
 import { normalizeImageCategory, type ProductImageInput } from "@/lib/product-image-resolver";
-import { getProductSku, normalizeGtinValue, normalizeMpnValue } from "@/lib/product-sku";
+import { getProductSku, isValidGtin, normalizeGtinValue, normalizeMpnValue } from "@/lib/product-sku";
 import { reclassifyMisclassifiedTruck } from "@/lib/tire-search";
 
 export interface ProductEnrichmentInput extends ProductImageInput {
@@ -401,7 +401,7 @@ export function buildRichTireSpecs(p: ProductEnrichmentInput): TireSpecRow[] {
   ];
   if (model) rows.push({ label: "Modelo", value: model });
   if (size) rows.push({ label: "Medida", value: size });
-  if (gtin) rows.push({ label: "Código de barras (EAN/GTIN)", value: gtin });
+  if (gtin && isValidGtin(gtin)) rows.push({ label: "Código de barras (EAN/GTIN)", value: gtin });
   if (mpn) rows.push({ label: "Código fabricante (MPN)", value: mpn });
   rows.push({ label: "Segmento", value: p.vehicle_tag?.trim() || backdrop.label });
   rows.push({ label: "Aplicación", value: profile.application });

@@ -280,7 +280,8 @@ export const saveProductIdentifiers = createServerFn({ method: "POST" })
       }
     };
 
-    const cleanSku = data.sku ? data.sku.trim().toUpperCase().replace(/[^A-Z0-9._-]/g, "") : "";
+    const rawCleanSku = data.sku ? data.sku.trim().toUpperCase().replace(/[^A-Z0-9._-]/g, "") : "";
+    const cleanSku = rawCleanSku && !/^NUEVO$|[-_]NUEVO$/i.test(rawCleanSku) ? rawCleanSku : "";
     const cleanGtin = data.gtin ? data.gtin.replace(/\D/g, "").slice(0, 14) : "";
     const cleanMpn = data.mpn ? data.mpn.trim().toUpperCase().slice(0, 70) : "";
 

@@ -24,7 +24,7 @@ import { LeRadialDirectorioWorkspace } from "@/components/directorio/LeRadialDir
 import { AdminWholesalePanel } from "@/components/AdminWholesalePanel";
 import { optimizeAndReadImage } from "@/lib/image-utils";
 import { cleanTireSize } from "@/lib/utils";
-import { getProductIdentifiers, getProductSku, isValidGtin, matchProductByCode, normalizeGtinValue } from "@/lib/product-sku";
+import { getProductIdentifiers, getProductSku, isValidGtin, matchProductByCode, normalizeGtinValue, normalizeSkuValue } from "@/lib/product-sku";
 import { isBlockedProduct } from "@/lib/blocked-brands";
 import { NeumafloresSyncBanner } from "@/components/NeumafloresSyncBanner";
 import { ChacomerSyncBanner } from "@/components/ChacomerSyncBanner";
@@ -1794,7 +1794,10 @@ function ProductForm({
 
   const [vehicleImg, setVehicleImg] = useState<string | null>(() => initDraft ? (initDraft.vehicleImg ?? null) : (value.vehicle_image_url || (value.id && categoryImages ? categoryImages[`vehicle:${value.id}`] || null : null)));
   const [vehicleLabel, setVehicleLabel] = useState<string>(() => initDraft ? (initDraft.vehicleLabel ?? "") : (value.vehicle_tag || (value.id && categoryImages ? categoryImages[`vehicle_label:${value.id}`] || "" : "")));
-  const [customSku, setCustomSku] = useState<string>(() => initDraft ? (initDraft.customSku ?? "") : (value.id && categoryImages ? categoryImages[`sku:${value.id}`] || "" : ""));
+  const [customSku, setCustomSku] = useState<string>(() => {
+    const raw = initDraft ? (initDraft.customSku ?? "") : (value.id && categoryImages ? categoryImages[`sku:${value.id}`] || "" : "");
+    return normalizeSkuValue(raw) || "";
+  });
   const [gtin, setGtin] = useState<string>(() => initDraft ? (initDraft.gtin ?? "") : (value.id && categoryImages ? categoryImages[`gtin:${value.id}`] || "" : ""));
   const [mpn, setMpn] = useState<string>(() => initDraft ? (initDraft.mpn ?? "") : (value.id && categoryImages ? categoryImages[`mpn:${value.id}`] || "" : ""));
   const [copiedFormSku, setCopiedFormSku] = useState(false);
@@ -2053,25 +2056,32 @@ function ProductForm({
             const previewIds = getProductIdentifiers({ ...p, sku: customSku || undefined, gtin: gtin || undefined, mpn: mpn || undefined });
             const cleanGtin = normalizeGtinValue(gtin);
             const gtinOk = isValidGtin(cleanGtin);
+            const hasSavedId = Boolean(p.id);
             return (
               <div className="col-span-2 rounded-2xl border border-neutral-200 bg-neutral-50/90 p-3.5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-secondary">
                     <Tag className="h-3.5 w-3.5 text-primary" /> Códigos de Producto y Google Shopping
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(previewIds.sku);
-                      setCopiedFormSku(true);
-                      setTimeout(() => setCopiedFormSku(false), 1800);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 font-mono text-xs font-black text-neutral-800 hover:bg-neutral-100 transition cursor-pointer"
-                    title="Copiar código SKU"
-                  >
-                    <span>SKU: {previewIds.sku}</span>
-                    {copiedFormSku ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5 text-neutral-400" />}
-                  </button>
+                  {hasSavedId || customSku ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(previewIds.sku);
+                        setCopiedFormSku(true);
+                        setTimeout(() => setCopiedFormSku(false), 1800);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 font-mono text-xs font-black text-neutral-800 hover:bg-neutral-100 transition cursor-pointer"
+                      title="Copiar código SKU"
+                    >
+                      <span>SKU: {previewIds.sku}</span>
+                      {copiedFormSku ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5 text-neutral-400" />}
+                    </button>
+                  ) : (
+                    <span className="inline-flex items-center rounded-lg border border-dashed border-neutral-300 bg-white px-2.5 py-1 text-[11px] font-bold text-neutral-500">
+                      SKU automático al guardar
+                    </span>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2080,42 +2090,48 @@ function ProductForm({
                       <span>Código de barras (EAN-13 / GTIN)</span>
                       {cleanGtin && (
                         <span className={`text-[10px] font-black ${gtinOk ? "text-emerald-700" : "text-amber-700"}`}>
-                          {gtinOk ? "✓ Válido Google" : "Revisar dígitos"}
+                          {gtinOk
+                            ? "✓ Válido Google"
+                            : cleanGtin.length < 8
+                              ? "Muy corto — usá MPN"
+                              : "Revisar dígitos"}
                         </span>
                       )}
                     </span>
                     <input
                       className={input + " font-mono text-xs"}
-                      placeholder="Ej: 7791234567890 (opcional)"
+                      placeholder="Ej: 7791234567890 (13 dígitos, opcional)"
                       value={gtin}
                       onChange={(e) => setGtin(e.target.value.replace(/[^\d]/g, "").slice(0, 14))}
                     />
                   </label>
                   <label className="block">
                     <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-secondary">
-                      Código fabricante (MPN)
+                      Código fabricante / proveedor (MPN)
                     </span>
                     <input
                       className={input + " font-mono text-xs uppercase"}
-                      placeholder="Ej: 03578910000 (opcional)"
+                      placeholder="Ej: 4691 o 03578910000 (opcional)"
                       value={mpn}
                       onChange={(e) => setMpn(e.target.value.toUpperCase().slice(0, 70))}
                     />
                   </label>
                   <label className="block sm:col-span-2">
                     <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-secondary">
-                      SKU personalizado (opcional — si queda vacío usa {previewIds.autoSku})
+                      {hasSavedId
+                        ? `SKU personalizado (opcional — si queda vacío usa ${previewIds.autoSku})`
+                        : "SKU personalizado (opcional — dejar vacío para generar automáticamente al guardar)"}
                     </span>
                     <input
                       className={input + " font-mono text-xs uppercase"}
-                      placeholder={`Automático: ${previewIds.autoSku}`}
+                      placeholder={hasSavedId ? `Automático: ${previewIds.autoSku}` : "Dejar vacío (se genera automáticamente al guardar)"}
                       value={customSku}
                       onChange={(e) => setCustomSku(e.target.value.toUpperCase().replace(/[^A-Z0-9._-]/g, "").slice(0, 64))}
                     />
                   </label>
                 </div>
                 <p className="text-[11px] text-muted-foreground leading-snug">
-                  💡 El <strong>código de barras (EAN-13)</strong> sale de la etiqueta de la cubierta o lista Excel del proveedor (nunca se inventa). Si queda vacío, Google Shopping publica igual usando <strong>Marca + SKU</strong>.
+                  💡 El <strong>código de barras (EAN-13)</strong> tiene 13 dígitos y sale de la etiqueta de la cubierta (los códigos cortos de 4–6 dígitos de Nasser van en <strong>MPN</strong>). Si el EAN queda vacío, Google Shopping publica igual usando <strong>Marca + SKU</strong>.
                 </p>
               </div>
             );
