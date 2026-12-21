@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { isBlockedAssetUrl, isBlockedProduct } from "@/lib/blocked-brands";
 import { getProductIdentifiers, type CategoryImagesMeta } from "@/lib/product-sku";
+import { reclassifyMisclassifiedTruck } from "@/lib/tire-search";
 import { cleanTireSize } from "@/lib/utils";
 import { SITE_URL } from "@/lib/seo.constants";
 
@@ -43,6 +44,8 @@ function escapeXml(unsafe: string): string {
 }
 
 function resolveCategorySlug(p: any): string {
+  const fixedFromTruck = reclassifyMisclassifiedTruck(p);
+  if (fixedFromTruck) return fixedFromTruck;
   const raw =
     (Array.isArray(p?.categories) && p.categories.length ? p.categories[0] : p?.category) || "autos";
   return String(raw).toLowerCase().trim();

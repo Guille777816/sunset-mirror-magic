@@ -35,6 +35,7 @@ import { getCachedCatalogByModel, getCachedSiblingImageLookup } from "@/lib/prod
 import { isBlockedAssetUrl, isBlockedProduct } from "@/lib/blocked-brands";
 import { getBrandPromoDiscount, getBrandReferencePrice } from "@/lib/brand-promos";
 import { getProductIdentifiers, getSchemaGtinProperty } from "@/lib/product-sku";
+import { reclassifyMisclassifiedTruck } from "@/lib/tire-search";
 
 function cleanSlugCandidate(raw: string): string {
   let s = (raw || "").toLowerCase().trim();
@@ -60,45 +61,49 @@ function cleanSlugCandidate(raw: string): string {
 
 async function hydrateResolvedProductImage(product: any) {
   if (!product) return null;
+  const fixedCat = reclassifyMisclassifiedTruck(product);
+  const normalizedProduct = fixedCat
+    ? { ...product, category: fixedCat, categories: [fixedCat] }
+    : product;
   const cachedLookup = getCachedSiblingImageLookup();
   const cachedCatalogMap = getCachedCatalogByModel();
-  const normBrand = normalizeImageBrand(product.brand);
-  const normModel = normalizeImageModelKey(product.model);
+  const normBrand = normalizeImageBrand(normalizedProduct.brand);
+  const normModel = normalizeImageModelKey(normalizedProduct.model);
   const familyKey = normBrand && normModel ? `${normBrand}::${normModel}` : "";
 
   let resolvedImage: string | null = cachedLookup
-    ? resolveProductImageWithLookup(product, cachedLookup)
-    : resolveDirectProductImage(product);
+    ? resolveProductImageWithLookup(normalizedProduct, cachedLookup)
+    : resolveDirectProductImage(normalizedProduct);
 
   let resolvedCatalog: string | null =
-    typeof product.catalog_url === "string" && /^https?:\/\//i.test(product.catalog_url.trim())
-      ? product.catalog_url.trim()
+    typeof normalizedProduct.catalog_url === "string" && /^https?:\/\//i.test(normalizedProduct.catalog_url.trim())
+      ? normalizedProduct.catalog_url.trim()
       : (familyKey && cachedCatalogMap?.get(familyKey)) || null;
 
   let resolvedDescription: string | null =
-    !isWeakOrMissingDescription(product.description) ? String(product.description).trim() : null;
+    !isWeakOrMissingDescription(normalizedProduct.description, product) ? String(normalizedProduct.description).trim() : null;
 
   const needsSiblingLookup = (!resolvedImage && !cachedLookup) || !resolvedDescription || !resolvedCatalog;
 
-  if (needsSiblingLookup && product.brand) {
+  if (needsSiblingLookup && normalizedProduct.brand) {
     const { data: siblings } = await supabase
       .from("products")
       .select("brand,model,category,categories,image_url,description,catalog_url")
-      .ilike("brand", String(product.brand).trim())
+      .ilike("brand", String(normalizedProduct.brand).trim())
       .eq("is_active", true)
       .limit(400);
 
     if (siblings && siblings.length > 0) {
       if (!resolvedImage) {
         const localLookup = buildSiblingImageLookup(siblings);
-        resolvedImage = resolveProductImageWithLookup(product, localLookup);
+        resolvedImage = resolveProductImageWithLookup(normalizedProduct, localLookup);
       }
 
       if (familyKey && (!resolvedDescription || !resolvedCatalog)) {
         for (const sib of siblings as any[]) {
           const sibKey = `${normalizeImageBrand(sib.brand)}::${normalizeImageModelKey(sib.model)}`;
           if (sibKey !== familyKey) continue;
-          if (!resolvedDescription && !isWeakOrMissingDescription(sib.description)) {
+          if (!resolvedDescription && !isWeakOrMissingDescription(sib.description, product)) {
             resolvedDescription = String(sib.description).trim();
           }
           if (!resolvedCatalog && typeof sib.catalog_url === "string" && /^https?:\/\//i.test(sib.catalog_url.trim())) {
@@ -111,15 +116,15 @@ async function hydrateResolvedProductImage(product: any) {
   }
 
   if (!resolvedImage) {
-    resolvedImage = resolveProductImageWithLookup(product, null);
+    resolvedImage = resolveProductImageWithLookup(normalizedProduct, null);
   }
 
   if (!resolvedDescription) {
-    resolvedDescription = buildRichTireDescription(product);
+    resolvedDescription = buildRichTireDescription(normalizedProduct);
   }
 
   return {
-    ...product,
+    ...normalizedProduct,
     image_url: resolvedImage,
     catalog_url: resolvedCatalog,
     description: resolvedDescription,
@@ -658,7 +663,7 @@ function ProductDetail() {
     mpn: ids.mpn,
     vehicle_tag: vehicleLabel,
   });
-  const displayDescription = isWeakOrMissingDescription(p.description)
+  const displayDescription = isWeakOrMissingDescription(p.description, p)
     ? buildRichTireDescription(p)
     : p.description;
   const priceArs = Number(p.price_ars) || 0;

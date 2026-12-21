@@ -33,7 +33,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { InteractiveTireSearch } from "@/components/InteractiveTireSearch";
 import { DocLeRadialSearchLoader } from "@/components/DocLeRadialSearchLoader";
 import { getBrandPromoDiscount, getBrandReferencePrice } from "@/lib/brand-promos";
-import { isAgroItem } from "@/lib/tire-search";
+import { isAgroItem, reclassifyMisclassifiedTruck } from "@/lib/tire-search";
 import { getProductSku } from "@/lib/product-sku";
 
 const HEADER_LOGO_URL = "/images/logo-leradial.png";
@@ -218,6 +218,8 @@ function isMotoItem(p: any): boolean {
 export function productCategories(p: any): string[] {
   if (isMotoItem(p)) return ["motos"];
   if (isAgroItem(p)) return ["agricolas"];
+  const fixedFromTruck = reclassifyMisclassifiedTruck(p);
+  if (fixedFromTruck) return [fixedFromTruck];
   const list = Array.isArray(p?.categories) ? p.categories.filter(Boolean) : [];
   const raw = list.length ? list : (p?.category ? [p.category] : []);
   const res = raw.map((c: any) => {

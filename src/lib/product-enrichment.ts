@@ -1,6 +1,7 @@
 import { cleanTireSize } from "@/lib/utils";
 import { normalizeImageCategory, type ProductImageInput } from "@/lib/product-image-resolver";
 import { getProductSku, normalizeGtinValue, normalizeMpnValue } from "@/lib/product-sku";
+import { reclassifyMisclassifiedTruck } from "@/lib/tire-search";
 
 export interface ProductEnrichmentInput extends ProductImageInput {
   id?: string;
@@ -57,7 +58,8 @@ const SPEED_RATING_KMH: Record<string, string> = {
 };
 
 export function resolveVehicleBackdrop(p: ProductEnrichmentInput): VehicleBackdrop {
-  const cat = normalizeImageCategory(p);
+  const correctedCat = reclassifyMisclassifiedTruck(p);
+  const cat = correctedCat || normalizeImageCategory(p);
   const modelLow = String(p.model || "").toLowerCase();
   const sizeUp = String(p.size || "").toUpperCase();
   const combined = `${modelLow} ${sizeUp.toLowerCase()}`;
@@ -190,12 +192,26 @@ export function resolveVehicleBackdrop(p: ProductEnrichmentInput): VehicleBackdr
   };
 }
 
-export function isWeakOrMissingDescription(desc?: string | null): boolean {
+export function isWeakOrMissingDescription(
+  desc?: string | null,
+  product?: ProductEnrichmentInput | null,
+): boolean {
   if (!desc) return true;
   const trimmed = desc.trim();
   if (trimmed.length < 60) return true;
   if (/#html-body|data-pb-style|\{justify-content:|border-style:\s*none/i.test(trimmed)) {
     return true;
+  }
+  // Si el neumático es de auto/SUV/camioneta pero tenía cargada una descripción errónea de camión/flotas, regenerarla
+  if (
+    product &&
+    /para cami[oó]n y transporte pesado|flotas y transporte de larga distancia|alta recapabilidad/i.test(trimmed)
+  ) {
+    const fixedCat = reclassifyMisclassifiedTruck(product);
+    const cat = fixedCat || normalizeImageCategory(product);
+    if (cat !== "camiones" && cat !== "industriales" && cat !== "agricolas") {
+      return true;
+    }
   }
   if (
     trimmed.length < 155 &&

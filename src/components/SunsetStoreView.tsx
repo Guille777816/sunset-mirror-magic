@@ -13,6 +13,7 @@ import {
   matchesNumericBoundary,
   normalizeCompact,
   normalizeSearchText,
+  reclassifyMisclassifiedTruck,
 } from "@/lib/tire-search";
 
 interface Product {
@@ -100,6 +101,8 @@ function isMotoItem(p: any): boolean {
 function getProductCategories(p: any): string[] {
   if (isMotoItem(p)) return ["motos"];
   if (isAgroItem(p)) return ["agricolas"];
+  const fixedFromTruck = reclassifyMisclassifiedTruck(p);
+  if (fixedFromTruck) return [fixedFromTruck];
   const list = Array.isArray(p?.categories) ? p.categories.filter(Boolean) : [];
   const raw = list.length ? list : (p?.category ? [p.category] : []);
   const res = raw.map((c: any) => {

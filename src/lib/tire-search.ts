@@ -290,6 +290,52 @@ export function isAgroItem(p: { brand?: string | null; model?: string | null; si
   return false;
 }
 
+const REAL_TRUCK_MODEL_RE =
+  /\b(cargo|van\b|vancontact|transporter|1[468]pr|2[02]pr|direccional|tracci[oó]n|liso|robusto|ecomix|ecocity|cami[oó]n|acoplado|regional|steers?|drive)\b/i;
+const PICKUP_OVERRIDE_RE =
+  /\b(a\/t|at\b|m\/t|mt\b|all[\s-]*terrain|mud|wrangler|destination|open\s*country|travia|grabber|ko2|ko3)\b/i;
+const SUV_OVERRIDE_RE =
+  /\b(suv|h\/t|ht\b|scorpion|crugen|crosscontact|dueler|alenza|verde|st3|stx)\b/i;
+
+/**
+ * Corrige neumáticos deportivos / auto / SUV de aro grande (ej. 245/35R20, 295/30R19, 265/50R20)
+ * que algunos importadores clasificaron por error como "camiones" por tener aro >= 20.
+ * Devuelve la categoría correcta ("autos" | "suv" | "camionetas") o null si corresponde mantenerla.
+ */
+export function reclassifyMisclassifiedTruck(p?: {
+  brand?: string | null;
+  model?: string | null;
+  size?: string | null;
+  category?: string | null;
+  categories?: string[] | null;
+} | null): "autos" | "suv" | "camionetas" | null {
+  if (!p) return null;
+  const catLow = String(p.category || "").toLowerCase().trim();
+  const catsLow = Array.isArray(p.categories) ? p.categories.map((c) => String(c || "").toLowerCase().trim()) : [];
+  const markedAsTruck =
+    catLow === "camiones" || catLow === "camion" || catsLow.includes("camiones") || catsLow.includes("camion");
+  if (!markedAsTruck) return null;
+
+  const sizeCompact = cleanTireSize(p.size).toUpperCase().replace(/\s+/g, "");
+  const model = String(p.model || "");
+  if (REAL_TRUCK_MODEL_RE.test(model)) return null;
+
+  // Medida métrica de pasajero/SUV/deportivo en aro entero 13..24 (nunca .5 como R17.5/R19.5/R22.5, nunca C ni LT)
+  const mMetric = sizeCompact.match(/^(?:P)?(\d{3})\/(\d{2})Z?R(\d{2})(?:XL)?$/);
+  if (!mMetric) return null;
+
+  const w = parseInt(mMetric[1], 10);
+  const h = parseInt(mMetric[2], 10);
+  const rim = parseInt(mMetric[3], 10);
+  if (rim < 13 || rim > 24 || h > 65 || w > 345) return null;
+
+  if (PICKUP_OVERRIDE_RE.test(model)) return "camionetas";
+  if (SUV_OVERRIDE_RE.test(model) || (rim >= 19 && h >= 45 && w >= 235) || (rim >= 21 && h >= 40)) {
+    return "suv";
+  }
+  return "autos";
+}
+
 export function matchesNumericBoundary(haystack: string, token: string): boolean {
   const esc = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   // Para tokens puramente numéricos (o decimales como 10.5), exigir límites numéricos para que "1050" no matchee adentro de "11050744"

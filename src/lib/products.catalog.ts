@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { isBlockedAssetUrl, isBlockedProduct } from "@/lib/blocked-brands";
+import { reclassifyMisclassifiedTruck } from "@/lib/tire-search";
 import {
   normalizeImageBrand,
   normalizeImageModelKey,
@@ -80,10 +81,16 @@ export function normalizePublicProductRows(rawRows: any[]): {
     if (isMoto) {
       cat = "motos";
       cats = ["motos"];
-    } else if (row.size) {
-      const sUp = String(row.size).toUpperCase();
-      if ((sUp.includes("11L") || sUp.includes("12.5L")) && !cats.includes("agricolas")) {
-        cats.push("agricolas");
+    } else {
+      const fixedFromTruck = reclassifyMisclassifiedTruck({ ...row, category: cat, categories: cats });
+      if (fixedFromTruck) {
+        cat = fixedFromTruck;
+        cats = [fixedFromTruck];
+      } else if (row.size) {
+        const sUp = String(row.size).toUpperCase();
+        if ((sUp.includes("11L") || sUp.includes("12.5L")) && !cats.includes("agricolas")) {
+          cats.push("agricolas");
+        }
       }
     }
 

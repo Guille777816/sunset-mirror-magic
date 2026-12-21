@@ -44,7 +44,7 @@ export function openPrintableCatalogSheet(
   const fullName = [brand, model, size].filter(Boolean).join(" ") || "Neumático Le Radial";
   const backdrop = resolveVehicleBackdrop(product);
   const specs = buildRichTireSpecs(product);
-  const description = isWeakOrMissingDescription(product.description)
+  const description = isWeakOrMissingDescription(product.description, product)
     ? buildRichTireDescription(product)
     : String(product.description || "").trim();
 
