@@ -74,8 +74,8 @@ export function ProductShippingCalculator({ size, selectedQty = 1 }: ProductShip
       borderColor: "hover:border-red-500",
     },
     {
-      name: "Crucero Express",
-      url: "https://www.cruceroexpress.com.ar/",
+      name: "Crucero Express (Seguimiento)",
+      url: "https://cruceroexpress.com.ar/seguimientos1/SeguimientoEncomiendas.html",
       logo: "/images/shipping/crucero-express.jpg",
       borderColor: "hover:border-blue-500",
     },
