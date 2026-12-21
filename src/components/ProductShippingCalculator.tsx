@@ -68,8 +68,8 @@ export function ProductShippingCalculator({ size, selectedQty = 1 }: ProductShip
       borderColor: "hover:border-red-400",
     },
     {
-      name: "Andreani",
-      url: "https://www.andreani.com/",
+      name: "Andreani (Cotizador)",
+      url: "https://andreani.com/cuenta/cotizador",
       logo: "/images/shipping/andreani.png",
       borderColor: "hover:border-red-500",
     },
