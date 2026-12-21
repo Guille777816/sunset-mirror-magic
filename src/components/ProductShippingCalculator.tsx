@@ -62,8 +62,8 @@ export function ProductShippingCalculator({ size, selectedQty = 1 }: ProductShip
       borderColor: "hover:border-amber-400",
     },
     {
-      name: "Vía Cargo",
-      url: "https://www.viacargo.com.ar/",
+      name: "Vía Cargo (Cotizador)",
+      url: "https://viacargo.com.ar/cotizar-envio/",
       logo: "/images/shipping/via-cargo.png",
       borderColor: "hover:border-red-400",
     },
