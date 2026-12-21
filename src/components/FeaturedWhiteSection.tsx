@@ -9,6 +9,7 @@ import { BrandLogo } from "./BrandLogo";
 import { cleanTireSize } from "@/lib/utils";
 import { resolveVehicleBackdrop } from "@/lib/product-enrichment";
 import { getBrandPromoDiscount, getBrandReferencePrice } from "@/lib/brand-promos";
+import { getProductSku } from "@/lib/product-sku";
 
 interface Product {
   id: string;
@@ -107,6 +108,7 @@ export function FeaturedWhiteSection({ products }: FeaturedWhiteSectionProps) {
     const priceArs = Number(p.price_ars) || 0;
     const promoDiscount = !isImportacion && priceArs > 0 ? getBrandPromoDiscount(p.brand) : null;
     const promoRefPrice = promoDiscount ? getBrandReferencePrice(priceArs, promoDiscount) : null;
+    const sku = getProductSku(p, settings?.category_images);
 
     return (
       <div
@@ -198,6 +200,9 @@ export function FeaturedWhiteSection({ products }: FeaturedWhiteSectionProps) {
             <p className="mt-1 line-clamp-1 text-sm font-semibold text-neutral-600 transition-colors group-hover:text-neutral-300">
               {p.brand} {p.model}
             </p>
+            <p className="mt-1 font-mono text-[10px] font-bold tracking-wider text-neutral-400 transition-colors group-hover:text-neutral-300">
+              CÓD: {sku}
+            </p>
           </Link>
 
           <div className="mt-4 flex items-baseline justify-between border-t border-neutral-200/60 pt-3 transition-colors group-hover:border-white/20">
@@ -234,6 +239,7 @@ export function FeaturedWhiteSection({ products }: FeaturedWhiteSectionProps) {
               onClick={() => {
                 cart.add({
                   id: p.id,
+                  sku,
                   brand: p.brand,
                   model: p.model,
                   size: p.size,

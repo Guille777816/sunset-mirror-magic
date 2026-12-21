@@ -16,6 +16,7 @@ import { Route as AutosRouteImport } from './routes/autos'
 import { Route as CamionesRouteImport } from './routes/camiones'
 import { Route as CamionetasRouteImport } from './routes/camionetas'
 import { Route as DirectorioRouteImport } from './routes/directorio'
+import { Route as GoogleShoppingDotxmlRouteImport } from './routes/google-shopping[.]xml'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MayoristasRouteImport } from './routes/mayoristas'
 import { Route as MotosRouteImport } from './routes/motos'
@@ -67,6 +68,11 @@ const CamionetasRoute = CamionetasRouteImport.update({
 const DirectorioRoute = DirectorioRouteImport.update({
   id: '/directorio',
   path: '/directorio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GoogleShoppingDotxmlRoute = GoogleShoppingDotxmlRouteImport.update({
+  id: '/google-shopping.xml',
+  path: '/google-shopping.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -164,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/camiones': typeof CamionesRoute
   '/camionetas': typeof CamionetasRoute
   '/directorio': typeof DirectorioRoute
+  '/google-shopping.xml': typeof GoogleShoppingDotxmlRoute
   '/login': typeof LoginRoute
   '/mayoristas': typeof MayoristasRoute
   '/motos': typeof MotosRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/camiones': typeof CamionesRoute
   '/camionetas': typeof CamionetasRoute
   '/directorio': typeof DirectorioRoute
+  '/google-shopping.xml': typeof GoogleShoppingDotxmlRoute
   '/login': typeof LoginRoute
   '/mayoristas': typeof MayoristasRoute
   '/motos': typeof MotosRoute
@@ -217,6 +225,7 @@ export interface FileRoutesById {
   '/camiones': typeof CamionesRoute
   '/camionetas': typeof CamionetasRoute
   '/directorio': typeof DirectorioRoute
+  '/google-shopping.xml': typeof GoogleShoppingDotxmlRoute
   '/login': typeof LoginRoute
   '/mayoristas': typeof MayoristasRoute
   '/motos': typeof MotosRoute
@@ -245,6 +254,7 @@ export interface FileRouteTypes {
     | '/camiones'
     | '/camionetas'
     | '/directorio'
+    | '/google-shopping.xml'
     | '/login'
     | '/mayoristas'
     | '/motos'
@@ -271,6 +281,7 @@ export interface FileRouteTypes {
     | '/camiones'
     | '/camionetas'
     | '/directorio'
+    | '/google-shopping.xml'
     | '/login'
     | '/mayoristas'
     | '/motos'
@@ -297,6 +308,7 @@ export interface FileRouteTypes {
     | '/camiones'
     | '/camionetas'
     | '/directorio'
+    | '/google-shopping.xml'
     | '/login'
     | '/mayoristas'
     | '/motos'
@@ -324,6 +336,7 @@ export interface RootRouteChildren {
   CamionesRoute: typeof CamionesRoute
   CamionetasRoute: typeof CamionetasRoute
   DirectorioRoute: typeof DirectorioRoute
+  GoogleShoppingDotxmlRoute: typeof GoogleShoppingDotxmlRoute
   LoginRoute: typeof LoginRoute
   MayoristasRoute: typeof MayoristasRoute
   MotosRoute: typeof MotosRoute
@@ -392,6 +405,13 @@ declare module '@tanstack/react-router' {
       path: '/directorio'
       fullPath: '/directorio'
       preLoaderRoute: typeof DirectorioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/google-shopping.xml': {
+      id: '/google-shopping.xml'
+      path: '/google-shopping.xml'
+      fullPath: '/google-shopping.xml'
+      preLoaderRoute: typeof GoogleShoppingDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -524,6 +544,7 @@ const rootRouteChildren: RootRouteChildren = {
   CamionesRoute: CamionesRoute,
   CamionetasRoute: CamionetasRoute,
   DirectorioRoute: DirectorioRoute,
+  GoogleShoppingDotxmlRoute: GoogleShoppingDotxmlRoute,
   LoginRoute: LoginRoute,
   MayoristasRoute: MayoristasRoute,
   MotosRoute: MotosRoute,

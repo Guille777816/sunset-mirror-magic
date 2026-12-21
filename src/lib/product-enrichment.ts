@@ -1,5 +1,6 @@
 import { cleanTireSize } from "@/lib/utils";
 import { normalizeImageCategory, type ProductImageInput } from "@/lib/product-image-resolver";
+import { getProductSku, normalizeGtinValue, normalizeMpnValue } from "@/lib/product-sku";
 
 export interface ProductEnrichmentInput extends ProductImageInput {
   id?: string;
@@ -10,6 +11,9 @@ export interface ProductEnrichmentInput extends ProductImageInput {
   catalog_url?: string | null;
   vehicle_tag?: string | null;
   free_shipping?: boolean | null;
+  sku?: string | null;
+  gtin?: string | null;
+  mpn?: string | null;
 }
 
 export interface VehicleBackdrop {
@@ -371,10 +375,18 @@ export function buildRichTireSpecs(p: ProductEnrichmentInput): TireSpecRow[] {
   const backdrop = resolveVehicleBackdrop(p);
   const profile = getSegmentProfile(backdrop.segment);
   const badges = extractModelTechnicalBadges(p);
+  const sku = getProductSku(p);
+  const gtin = normalizeGtinValue(p.gtin);
+  const mpn = normalizeMpnValue(p.mpn);
 
-  const rows: TireSpecRow[] = [{ label: "Marca", value: brand }];
+  const rows: TireSpecRow[] = [
+    { label: "Código / SKU", value: sku },
+    { label: "Marca", value: brand },
+  ];
   if (model) rows.push({ label: "Modelo", value: model });
   if (size) rows.push({ label: "Medida", value: size });
+  if (gtin) rows.push({ label: "Código de barras (EAN/GTIN)", value: gtin });
+  if (mpn) rows.push({ label: "Código fabricante (MPN)", value: mpn });
   rows.push({ label: "Segmento", value: p.vehicle_tag?.trim() || backdrop.label });
   rows.push({ label: "Aplicación", value: profile.application });
   if (badges.loadSpeedIndex) {

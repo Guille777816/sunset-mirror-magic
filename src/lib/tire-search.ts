@@ -1,8 +1,17 @@
 import { cleanTireSize } from "@/lib/utils";
+import {
+  getProductIdentifiers,
+  isLikelyProductCodeQuery,
+  normalizeCodeCompact,
+  type CategoryImagesMeta,
+} from "@/lib/product-sku";
 
 export interface SearchableTireProduct {
   id: string;
   slug: string;
+  sku?: string | null;
+  gtin?: string | null;
+  mpn?: string | null;
   brand?: string | null;
   model?: string | null;
   size?: string | null;
@@ -41,6 +50,12 @@ export interface ProductSearchMatch<T extends SearchableTireProduct = Searchable
 export interface SmartSearchIndex<T extends SearchableTireProduct = SearchableTireProduct> {
   items: Array<{
     product: T;
+    sku: string;
+    skuCompact: string;
+    autoSkuCompact: string;
+    idSuffix: string;
+    gtinCompact: string;
+    mpnCompact: string;
     brandDisplay: string;
     brandNorm: string;
     brandCompact: string;
@@ -445,10 +460,19 @@ export function extractMeasureFromQuery(rawQuery: string): ParsedTireMeasure | n
   return null;
 }
 
-export function buildSmartSearchIndex<T extends SearchableTireProduct>(products: T[]): SmartSearchIndex<T> {
+export function buildSmartSearchIndex<T extends SearchableTireProduct>(
+  products: T[],
+  categoryImages?: CategoryImagesMeta,
+): SmartSearchIndex<T> {
   const brandMap = new Map<string, { brand: string; norm: string; compact: string; count: number }>();
 
   const items = products.map((product) => {
+    const ids = getProductIdentifiers(product, categoryImages);
+    const skuCompact = normalizeCodeCompact(ids.sku);
+    const autoSkuCompact = normalizeCodeCompact(ids.autoSku);
+    const idSuffix = ids.autoSku.split("-").pop() || "";
+    const gtinCompact = normalizeCodeCompact(ids.gtin);
+    const mpnCompact = normalizeCodeCompact(ids.mpn);
     const brandDisplay = String(product.brand || "").trim();
     const brandNorm = normalizeSearchText(brandDisplay);
     const brandCompact = normalizeCompact(brandDisplay);
@@ -479,6 +503,12 @@ export function buildSmartSearchIndex<T extends SearchableTireProduct>(products:
 
     return {
       product,
+      sku: ids.sku,
+      skuCompact,
+      autoSkuCompact,
+      idSuffix,
+      gtinCompact,
+      mpnCompact,
       brandDisplay,
       brandNorm,
       brandCompact,
@@ -563,6 +593,80 @@ export function resolveSmartSearch<T extends SearchableTireProduct>(
       directProduct: null,
       intent: "text",
     };
+  }
+
+  // 0. Coincidencia directa por código SKU (LR-...), código de barras EAN/GTIN o MPN
+  const qCode = normalizeCodeCompact(trimmed);
+  if (qCode.length >= 4) {
+    const exactCodeMatches: ProductSearchMatch<T>[] = [];
+    const partialCodeMatches: ProductSearchMatch<T>[] = [];
+    const codeLike = isLikelyProductCodeQuery(trimmed);
+
+    for (const item of index.items) {
+      const isExactCode =
+        qCode === item.skuCompact ||
+        qCode === item.autoSkuCompact ||
+        (item.gtinCompact && qCode === item.gtinCompact) ||
+        (item.mpnCompact && qCode === item.mpnCompact) ||
+        (qCode.length >= 5 && item.idSuffix && qCode === item.idSuffix);
+
+      if (isExactCode) {
+        exactCodeMatches.push({
+          product: item.product,
+          score: 1000,
+          strict: true,
+          sizeMatched: false,
+          matchedTokens: 1,
+          totalTokens: 1,
+        });
+        continue;
+      }
+
+      if (
+        codeLike &&
+        (item.skuCompact.includes(qCode) ||
+          item.autoSkuCompact.includes(qCode) ||
+          (item.gtinCompact && item.gtinCompact.includes(qCode)) ||
+          (item.mpnCompact && item.mpnCompact.includes(qCode)))
+      ) {
+        partialCodeMatches.push({
+          product: item.product,
+          score: 500,
+          strict: true,
+          sizeMatched: false,
+          matchedTokens: 1,
+          totalTokens: 1,
+        });
+      }
+    }
+
+    if (exactCodeMatches.length > 0) {
+      return {
+        rawQuery: trimmed,
+        measure: null,
+        textTokens: [trimmed],
+        brandMatches: [],
+        exactBrand: null,
+        strictMatches: exactCodeMatches,
+        suggestions: exactCodeMatches.slice(0, maxSuggestions),
+        directProduct: exactCodeMatches.length === 1 ? exactCodeMatches[0].product : null,
+        intent: exactCodeMatches.length === 1 ? "direct_product" : "text",
+      };
+    }
+
+    if (codeLike && partialCodeMatches.length > 0) {
+      return {
+        rawQuery: trimmed,
+        measure: null,
+        textTokens: [trimmed],
+        brandMatches: [],
+        exactBrand: null,
+        strictMatches: partialCodeMatches,
+        suggestions: partialCodeMatches.slice(0, maxSuggestions),
+        directProduct: partialCodeMatches.length === 1 ? partialCodeMatches[0].product : null,
+        intent: partialCodeMatches.length === 1 ? "direct_product" : "text",
+      };
+    }
   }
 
   const measure = extractMeasureFromQuery(trimmed);

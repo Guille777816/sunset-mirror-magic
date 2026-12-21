@@ -235,3 +235,69 @@ export const updateSettings = createServerFn({ method: "POST" })
     cachedPublicSettingsTime = 0;
     return { ok: true };
   });
+
+const productIdentifiersSchema = z.object({
+  product_id: z.string().uuid(),
+  sku: z.string().max(64).nullable().optional(),
+  gtin: z.string().max(32).nullable().optional(),
+  mpn: z.string().max(70).nullable().optional(),
+});
+
+/**
+ * Guarda SKU personalizado, código de barras EAN/GTIN y MPN de un producto puntual
+ * en `site_settings.category_images` sin requerir alteraciones DDL en `products`.
+ */
+export const saveProductIdentifiers = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => productIdentifiersSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: role } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!role) throw new Error("No autorizado");
+
+    const { data: existing, error: fetchErr } = await supabase
+      .from("site_settings")
+      .select("category_images")
+      .eq("id", "main")
+      .maybeSingle();
+    if (fetchErr) throw new Error(fetchErr.message);
+
+    const nextImages: Record<string, string> = {
+      ...(((existing as any)?.category_images as Record<string, string>) || {}),
+    };
+
+    const setOrDelete = (key: string, val?: string | null) => {
+      const cleaned = typeof val === "string" ? val.trim() : "";
+      if (cleaned) {
+        nextImages[key] = cleaned;
+      } else {
+        delete nextImages[key];
+      }
+    };
+
+    const cleanSku = data.sku ? data.sku.trim().toUpperCase().replace(/[^A-Z0-9._-]/g, "") : "";
+    const cleanGtin = data.gtin ? data.gtin.replace(/\D/g, "").slice(0, 14) : "";
+    const cleanMpn = data.mpn ? data.mpn.trim().toUpperCase().slice(0, 70) : "";
+
+    setOrDelete(`sku:${data.product_id}`, cleanSku);
+    setOrDelete(`gtin:${data.product_id}`, cleanGtin);
+    setOrDelete(`mpn:${data.product_id}`, cleanMpn);
+
+    const { error } = await supabase
+      .from("site_settings")
+      .update({
+        category_images: nextImages as any,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", "main");
+    if (error) throw new Error(error.message);
+
+    cachedPublicSettings = undefined;
+    cachedPublicSettingsTime = 0;
+    return { ok: true, sku: cleanSku || null, gtin: cleanGtin || null, mpn: cleanMpn || null };
+  });

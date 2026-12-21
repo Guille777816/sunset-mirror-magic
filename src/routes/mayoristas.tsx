@@ -1,3 +1,4 @@
+import { getProductSku } from "@/lib/product-sku";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
@@ -361,7 +362,8 @@ function MayoristasPage() {
     const maxLinesInMsg = 35;
     const itemLines = orderLines.slice(0, maxLinesInMsg).map(({ product, qty }) => {
       const unitNet = calcWholesalePrice(Number(product.price_ars) || 0, tierStatus.active.discountPct);
-      return `• ${qty}x ${product.brand || ""} ${product.size || ""} ${product.model || ""} → ${formatArs(unitNet)} c/u (${formatArs(unitNet * qty)})`;
+      const sku = getProductSku(product);
+      return `• ${qty}x [${sku}] ${product.brand || ""} ${product.size || ""} ${product.model || ""} → ${formatArs(unitNet)} c/u (${formatArs(unitNet * qty)})`;
     });
     if (orderLines.length > maxLinesInMsg) {
       itemLines.push(`... y ${orderLines.length - maxLinesInMsg} ítems más (adjunto Excel del pedido).`);

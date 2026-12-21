@@ -6,6 +6,7 @@ import {
   parseOrderMetadata,
   type ArcaInvoiceData,
 } from "@/lib/invoicing";
+import { getProductSku } from "@/lib/product-sku";
 
 function escHtml(v: string | number | null | undefined): string {
   return String(v ?? "")
@@ -32,6 +33,8 @@ export interface PrintableOrderInput {
   customer_address?: string | null;
   notes?: string | null;
   items: Array<{
+    id?: string;
+    sku?: string;
     brand?: string;
     model?: string;
     size?: string;
@@ -126,8 +129,9 @@ export function openPrintableInvoice(
       const unit = Number(it.price_ars) || 0;
       const lineTotal = qty * unit;
       const title = [it.brand, it.model, it.size].filter(Boolean).join(" ");
+      const sku = it.sku || (it.id ? getProductSku(it) : "");
       return `<tr>
-        <td>${escHtml(title || "Neumático")}</td>
+        <td>${escHtml(title || "Neumático")}${sku ? `<div style="font-size:10.5px;color:#6b7280;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-top:2px;">SKU: ${escHtml(sku)}</div>` : ""}</td>
         <td class="num">${qty}</td>
         <td class="num">${fmtMoney(unit)}</td>
         <td class="num"><strong>${fmtMoney(lineTotal)}</strong></td>

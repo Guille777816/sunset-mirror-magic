@@ -34,6 +34,7 @@ import { InteractiveTireSearch } from "@/components/InteractiveTireSearch";
 import { DocLeRadialSearchLoader } from "@/components/DocLeRadialSearchLoader";
 import { getBrandPromoDiscount, getBrandReferencePrice } from "@/lib/brand-promos";
 import { isAgroItem } from "@/lib/tire-search";
+import { getProductSku } from "@/lib/product-sku";
 
 const HEADER_LOGO_URL = "/images/logo-leradial.png";
 const CIRCLE_LOGO_URL = "/images/logo-leradial.png";
@@ -1338,6 +1339,9 @@ function ProductCard({ p, eager = false }: { p: any; eager?: boolean }) {
           </div>
           <h3 className="mt-1 line-clamp-2 text-sm font-bold text-secondary hover:text-primary">{p.model}</h3>
           <p className="mt-1 text-xs text-muted-foreground">{cleanTireSize(p.size)}</p>
+          <p className="mt-1 font-mono text-[10px] font-bold tracking-wider text-neutral-400">
+            CÓD: {getProductSku(p)}
+          </p>
         </Link>
         <div className="mt-auto pt-4">
           {promoDiscount && promoRefPrice && (
@@ -1370,7 +1374,7 @@ function ProductCard({ p, eager = false }: { p: any; eager?: boolean }) {
             </Link>
             <button
               onClick={() => {
-                cart.add({ id: p.id, brand: p.brand, model: p.model, size: p.size, price_ars: Number(p.price_ars), image_url: p.image_url });
+                cart.add({ id: p.id, sku: getProductSku(p), brand: p.brand, model: p.model, size: p.size, price_ars: Number(p.price_ars), image_url: p.image_url });
                 cart.open();
               }}
               className="flex flex-1 items-center justify-center gap-1 rounded-full bg-[#00A859] py-2 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#008f4c] hover:scale-[1.02] transition"

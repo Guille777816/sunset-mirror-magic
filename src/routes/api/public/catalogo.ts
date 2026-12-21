@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { isBlockedProduct } from '@/lib/blocked-brands';
+import { getProductSku } from '@/lib/product-sku';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -69,6 +70,7 @@ export const Route = createFileRoute('/api/public/catalogo')({
 
         const productos = (data ?? []).filter((p) => !isBlockedProduct(p as any)).map((p) => ({
           id: p.id,
+          sku: getProductSku(p),
           marca: p.brand,
           modelo: p.model,
           medida: p.size,

@@ -11,7 +11,7 @@ import {
   applyModelBatchAssets,
 } from "@/lib/products.functions";
 import { fetchAdminProductsDirect } from "@/lib/products.catalog";
-import { getSettings, getAdminSettings, updateSettings, parseBranches, type Branch } from "@/lib/settings.functions";
+import { getSettings, getAdminSettings, updateSettings, saveProductIdentifiers, parseBranches, type Branch } from "@/lib/settings.functions";
 import { listOrders, updateOrderStatus, deleteOrder, syncOrdersWithMercadoPago, type MpOrderPaymentMatch } from "@/lib/orders.functions";
 import { emitArcaInvoiceForOrder, getArcaStatus, resendInvoiceEmailForOrder } from "@/lib/arca.functions";
 import { formatArcaDate, formatCbteNumber, parseOrderMetadata } from "@/lib/invoicing";
@@ -24,6 +24,7 @@ import { LeRadialDirectorioWorkspace } from "@/components/directorio/LeRadialDir
 import { AdminWholesalePanel } from "@/components/AdminWholesalePanel";
 import { optimizeAndReadImage } from "@/lib/image-utils";
 import { cleanTireSize } from "@/lib/utils";
+import { getProductIdentifiers, getProductSku, isValidGtin, matchProductByCode, normalizeGtinValue } from "@/lib/product-sku";
 import { isBlockedProduct } from "@/lib/blocked-brands";
 import { NeumafloresSyncBanner } from "@/components/NeumafloresSyncBanner";
 import { ChacomerSyncBanner } from "@/components/ChacomerSyncBanner";
@@ -189,6 +190,9 @@ function AdminPage() {
   const applyBatchAssets = useServerFn(applyModelBatchAssets);
   const fetchSettingsAdmin = useServerFn(getAdminSettings);
   const saveSettingsAdmin = useServerFn(updateSettings);
+  const saveIds = useServerFn(saveProductIdentifiers);
+  const [copiedSkuId, setCopiedSkuId] = useState<string | null>(null);
+  const [copiedFeedUrl, setCopiedFeedUrl] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
@@ -234,6 +238,9 @@ function AdminPage() {
       catalogKeyword?: string;
       vehicle_image_url?: string | null;
       vehicle_label?: string | null;
+      custom_sku?: string | null;
+      gtin?: string | null;
+      mpn?: string | null;
     }) => {
       const {
         applyCatalogToModel: applyCatalogAll,
@@ -242,6 +249,9 @@ function AdminPage() {
         catalogKeyword,
         vehicle_image_url,
         vehicle_label,
+        custom_sku,
+        gtin,
+        mpn,
         ...p
       } = input;
       p.size = cleanTireSize(p.size);
@@ -252,6 +262,17 @@ function AdminPage() {
         p.vehicle_tag = vehicle_label && vehicle_label.trim() ? vehicle_label.trim() : null;
       }
       const res = await save({ data: p });
+      const savedId = (res as any)?.id || p.id;
+      if (savedId && (custom_sku !== undefined || gtin !== undefined || mpn !== undefined)) {
+        await saveIds({
+          data: {
+            product_id: savedId,
+            sku: custom_sku ?? null,
+            gtin: gtin ?? null,
+            mpn: mpn ?? null,
+          },
+        });
+      }
       if ((applyCatalogAll || applyImageAll || applyDescAll) && p.brand.trim() && p.model.trim()) {
         const resApply = await applyBatchAssets({
           data: {
@@ -457,6 +478,7 @@ function AdminPage() {
       }
       if (q) {
         const match =
+          Boolean(matchProductByCode(p, q, categoryImages)) ||
           (p.brand || "").toLowerCase().includes(q) ||
           (p.model || "").toLowerCase().includes(q) ||
           (p.size || "").toLowerCase().includes(q) ||
@@ -465,7 +487,7 @@ function AdminPage() {
       }
       return true;
     });
-  }, [products, showFeaturedOnly, showPendingOnly, filterCat, searchProd]);
+  }, [products, showFeaturedOnly, showPendingOnly, filterCat, searchProd, categoryImages]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
   const paginatedProducts = useMemo(() => {
@@ -801,12 +823,49 @@ function AdminPage() {
               </div>
             )}
 
+            {/* Barra de Google Shopping / SKU */}
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 px-4 py-2.5 text-xs text-emerald-950">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
+                  Google Shopping + SKU
+                </span>
+                <span className="font-medium">
+                  Todos los productos tienen código <strong>SKU</strong> fijo y feed XML listo para Google Merchant Center:
+                </span>
+                <code className="rounded bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-900 border border-emerald-200">
+                  https://leradial.com.ar/google-shopping.xml
+                </code>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText("https://leradial.com.ar/google-shopping.xml");
+                    setCopiedFeedUrl(true);
+                    setTimeout(() => setCopiedFeedUrl(false), 2000);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full bg-emerald-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-emerald-800 transition cursor-pointer"
+                >
+                  {copiedFeedUrl ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                  {copiedFeedUrl ? "¡Copiado!" : "Copiar feed XML"}
+                </button>
+                <a
+                  href="/google-shopping.xml"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-emerald-400 bg-white px-3 py-1 text-[11px] font-bold text-emerald-800 hover:bg-emerald-100 transition"
+                >
+                  <ExternalLink className="h-3 w-3" /> Ver XML
+                </a>
+              </div>
+            </div>
+
             {/* Buscador y filtro activo */}
             <div className="mb-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-md">
                 <input
                   className={input + " pl-10 text-xs sm:text-sm"}
-                  placeholder="🔍 Buscar por marca (ej: Bri...), modelo o medida..."
+                  placeholder="🔍 Buscar por SKU (LR-...), EAN, marca, modelo o medida..."
                   value={searchProd}
                   onChange={(e) => setSearchProd(e.target.value)}
                 />
@@ -908,6 +967,42 @@ function AdminPage() {
                           <BrandLogo brand={p.brand} className="h-5 max-w-[100px]" />
                         </div>
                         <div className="text-xs text-muted-foreground">{p.model}</div>
+                        {(() => {
+                          const ids = getProductIdentifiers(p, categoryImages);
+                          return (
+                            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  navigator.clipboard?.writeText(ids.sku);
+                                  setCopiedSkuId(p.id);
+                                  setTimeout(() => setCopiedSkuId(null), 1500);
+                                }}
+                                title="Clic para copiar SKU"
+                                className="inline-flex items-center gap-1 rounded bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 px-1.5 py-0.5 font-mono text-[10px] font-bold text-neutral-700 transition cursor-pointer"
+                              >
+                                {ids.sku}
+                                {copiedSkuId === p.id ? (
+                                  <Check className="h-2.5 w-2.5 text-emerald-600" />
+                                ) : (
+                                  <Copy className="h-2.5 w-2.5 text-neutral-400" />
+                                )}
+                              </button>
+                              {ids.gtin && (
+                                <span
+                                  className={`rounded px-1.5 py-0.5 font-mono text-[9.5px] font-bold ${
+                                    ids.hasValidGtin
+                                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                      : "bg-amber-50 text-amber-800 border border-amber-200"
+                                  }`}
+                                  title={`Código de barras EAN/GTIN: ${ids.gtin}`}
+                                >
+                                  EAN {ids.hasValidGtin ? "✓" : "!"}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="px-4 py-3 font-mono text-xs">{cleanTireSize(p.size)}</td>
                       <td className="px-4 py-3">
@@ -1662,6 +1757,9 @@ function ProductForm({
     catalogKeyword?: string;
     vehicle_image_url?: string | null;
     vehicle_label?: string | null;
+    custom_sku?: string | null;
+    gtin?: string | null;
+    mpn?: string | null;
   }) => void;
   saving: boolean;
   error: any;
@@ -1678,6 +1776,10 @@ function ProductForm({
 
   const [vehicleImg, setVehicleImg] = useState<string | null>(() => initDraft ? (initDraft.vehicleImg ?? null) : (value.vehicle_image_url || (value.id && categoryImages ? categoryImages[`vehicle:${value.id}`] || null : null)));
   const [vehicleLabel, setVehicleLabel] = useState<string>(() => initDraft ? (initDraft.vehicleLabel ?? "") : (value.vehicle_tag || (value.id && categoryImages ? categoryImages[`vehicle_label:${value.id}`] || "" : "")));
+  const [customSku, setCustomSku] = useState<string>(() => initDraft ? (initDraft.customSku ?? "") : (value.id && categoryImages ? categoryImages[`sku:${value.id}`] || "" : ""));
+  const [gtin, setGtin] = useState<string>(() => initDraft ? (initDraft.gtin ?? "") : (value.id && categoryImages ? categoryImages[`gtin:${value.id}`] || "" : ""));
+  const [mpn, setMpn] = useState<string>(() => initDraft ? (initDraft.mpn ?? "") : (value.id && categoryImages ? categoryImages[`mpn:${value.id}`] || "" : ""));
+  const [copiedFormSku, setCopiedFormSku] = useState(false);
   const [uploadingVehicle, setUploadingVehicle] = useState(false);
 
   // Al editar un producto existente, traemos su descripción y foto completa puntual (1 sola fila)
@@ -1750,15 +1852,18 @@ function ProductForm({
   const [catalogKeyword, setCatalogKeyword] = useState(() => initDraft?.catalogKeyword ?? cleanFamily(value.model || ""));
   useEffect(() => {
     const t = setTimeout(() => {
-      saveDraft(formKey, { p, vehicleImg, vehicleLabel, catalogKeyword, applyCatalogAll, applyImageAll, applyDescriptionAll, ts: Date.now() });
+      saveDraft(formKey, { p, vehicleImg, vehicleLabel, customSku, gtin, mpn, catalogKeyword, applyCatalogAll, applyImageAll, applyDescriptionAll, ts: Date.now() });
     }, 300);
     return () => clearTimeout(t);
-  }, [formKey, p, vehicleImg, vehicleLabel, catalogKeyword, applyCatalogAll, applyImageAll, applyDescriptionAll]);
+  }, [formKey, p, vehicleImg, vehicleLabel, customSku, gtin, mpn, catalogKeyword, applyCatalogAll, applyImageAll, applyDescriptionAll]);
   function discardDraft() {
     clearDraft(formKey);
     setP(value);
     setVehicleImg(value.vehicle_image_url || (value.id && categoryImages ? categoryImages[`vehicle:${value.id}`] || null : null));
     setVehicleLabel(value.vehicle_tag || (value.id && categoryImages ? categoryImages[`vehicle_label:${value.id}`] || "" : ""));
+    setCustomSku(value.id && categoryImages ? categoryImages[`sku:${value.id}`] || "" : "");
+    setGtin(value.id && categoryImages ? categoryImages[`gtin:${value.id}`] || "" : "");
+    setMpn(value.id && categoryImages ? categoryImages[`mpn:${value.id}`] || "" : "");
     setCatalogKeyword(cleanFamily(value.model || ""));
     setApplyCatalogAll(false); setApplyImageAll(false); setApplyDescriptionAll(false);
   }
@@ -1924,6 +2029,79 @@ function ProductForm({
           </Field>
           <Field label="Precio ARS"><input type="number" min={0} className={input} value={p.price_ars} onChange={(e) => set("price_ars", Number(e.target.value))} /></Field>
           <Field label="Stock"><input type="number" min={0} className={input} value={p.stock} onChange={(e) => set("stock", Number(e.target.value))} /></Field>
+
+          {/* Identificadores de producto: SKU automático + Código de barras (EAN/GTIN) + MPN para Google Shopping */}
+          {(() => {
+            const previewIds = getProductIdentifiers({ ...p, sku: customSku || undefined, gtin: gtin || undefined, mpn: mpn || undefined });
+            const cleanGtin = normalizeGtinValue(gtin);
+            const gtinOk = isValidGtin(cleanGtin);
+            return (
+              <div className="col-span-2 rounded-2xl border border-neutral-200 bg-neutral-50/90 p-3.5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-secondary">
+                    <Tag className="h-3.5 w-3.5 text-primary" /> Códigos de Producto y Google Shopping
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(previewIds.sku);
+                      setCopiedFormSku(true);
+                      setTimeout(() => setCopiedFormSku(false), 1800);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 font-mono text-xs font-black text-neutral-800 hover:bg-neutral-100 transition cursor-pointer"
+                    title="Copiar código SKU"
+                  >
+                    <span>SKU: {previewIds.sku}</span>
+                    {copiedFormSku ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5 text-neutral-400" />}
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <label className="block">
+                    <span className="mb-1 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-secondary">
+                      <span>Código de barras (EAN-13 / GTIN)</span>
+                      {cleanGtin && (
+                        <span className={`text-[10px] font-black ${gtinOk ? "text-emerald-700" : "text-amber-700"}`}>
+                          {gtinOk ? "✓ Válido Google" : "Revisar dígitos"}
+                        </span>
+                      )}
+                    </span>
+                    <input
+                      className={input + " font-mono text-xs"}
+                      placeholder="Ej: 7791234567890 (opcional)"
+                      value={gtin}
+                      onChange={(e) => setGtin(e.target.value.replace(/[^\d]/g, "").slice(0, 14))}
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-secondary">
+                      Código fabricante (MPN)
+                    </span>
+                    <input
+                      className={input + " font-mono text-xs uppercase"}
+                      placeholder="Ej: 03578910000 (opcional)"
+                      value={mpn}
+                      onChange={(e) => setMpn(e.target.value.toUpperCase().slice(0, 70))}
+                    />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-secondary">
+                      SKU personalizado (opcional — si queda vacío usa {previewIds.autoSku})
+                    </span>
+                    <input
+                      className={input + " font-mono text-xs uppercase"}
+                      placeholder={`Automático: ${previewIds.autoSku}`}
+                      value={customSku}
+                      onChange={(e) => setCustomSku(e.target.value.toUpperCase().replace(/[^A-Z0-9._-]/g, "").slice(0, 64))}
+                    />
+                  </label>
+                </div>
+                <p className="text-[11px] text-muted-foreground leading-snug">
+                  💡 El <strong>código de barras (EAN-13)</strong> sale de la etiqueta de la cubierta o lista Excel del proveedor (nunca se inventa). Si queda vacío, Google Shopping publica igual usando <strong>Marca + SKU</strong>.
+                </p>
+              </div>
+            );
+          })()}
           <Field label="Descripción" col2>
             <textarea className={input + " min-h-[70px] rounded-2xl py-2"} value={p.description ?? ""} onChange={(e) => set("description", e.target.value || null)} />
             <div className="mt-2 rounded-xl border border-sky-300/80 bg-sky-50/80 p-2.5 shadow-sm">
@@ -2150,6 +2328,9 @@ function ProductForm({
               catalogKeyword: catalogKeyword.trim() || undefined,
               vehicle_image_url: vehicleImg,
               vehicle_label: vehicleLabel,
+              custom_sku: customSku.trim() || null,
+              gtin: gtin.trim() || null,
+              mpn: mpn.trim() || null,
             })}
             className="rounded-full bg-primary px-6 py-2 text-sm font-bold uppercase text-primary-foreground disabled:opacity-60"
           >
@@ -3495,12 +3676,22 @@ function OrdersPanel() {
                             <div>
                               <p className="text-xs font-bold uppercase tracking-wider text-secondary">Productos</p>
                               <ul className="mt-2 space-y-1 text-sm">
-                                {(o.items as any[]).map((it, i) => (
-                                  <li key={i} className="flex justify-between gap-3">
-                                    <span>{it.qty} × {it.brand} {it.model} <span className="text-muted-foreground">({it.size})</span></span>
-                                    <span className="font-semibold text-secondary">$ {Number(it.price_ars * it.qty).toLocaleString("es-AR")}</span>
-                                  </li>
-                                ))}
+                                {(o.items as any[]).map((it, i) => {
+                                  const itemSku = it.sku || (it.id ? getProductSku(it) : "");
+                                  return (
+                                    <li key={i} className="flex justify-between gap-3">
+                                      <span>
+                                        {it.qty} × {it.brand} {it.model} <span className="text-muted-foreground">({it.size})</span>
+                                        {itemSku && (
+                                          <span className="ml-1.5 rounded bg-neutral-200/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-neutral-700">
+                                            {itemSku}
+                                          </span>
+                                        )}
+                                      </span>
+                                      <span className="font-semibold text-secondary">$ {Number(it.price_ars * it.qty).toLocaleString("es-AR")}</span>
+                                    </li>
+                                  );
+                                })}
                               </ul>
                               {fiscal && (
                                 <div className="mt-3 rounded-xl border bg-background p-3 text-xs space-y-1">

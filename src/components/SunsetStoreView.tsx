@@ -1,8 +1,11 @@
 import React, { useState, useMemo, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Search, RotateCcw, Trash2, Filter, ChevronDown, SlidersHorizontal, X, Plane } from "lucide-react";
 import { SunsetProductCard } from "./SunsetProductCard";
 import { useCurrency } from "@/lib/currency";
+import { getSettings } from "@/lib/settings.functions";
 import { cleanTireSize } from "@/lib/utils";
+import { matchProductByCode } from "@/lib/product-sku";
 import {
   extractMeasureFromQuery,
   getEffectiveSizeText,
@@ -123,6 +126,11 @@ export function SunsetStoreView({
   onBackToHome,
 }: SunsetStoreViewProps) {
   const { format } = useCurrency();
+  const { data: settings } = useQuery<any>({
+    queryKey: ["settings"],
+    queryFn: () => getSettings().catch(() => null),
+    staleTime: 60_000,
+  });
 
   // Filter states
   const [filterWidth, setFilterWidth] = useState(selectedMeasure?.width || "");
@@ -291,9 +299,12 @@ export function SunsetStoreView({
         return false;
       }
 
-      // 4. Text search (Soporte inteligente para medidas 225/75R16, 1050/50R32, 1050/50, 10.5 x 16, 11L 15L, modelos, marcas y stopwords)
+      // 4. Text search (Soporte inteligente para códigos SKU/EAN/MPN, medidas 225/75R16, 1050/50R32, modelos, marcas y stopwords)
       const safeTextSearch = String(textSearch ?? "").trim();
       if (safeTextSearch) {
+        if (matchProductByCode(p, safeTextSearch, settings?.category_images)) {
+          // Coincidencia directa por SKU / EAN / MPN
+        } else {
         const STOP_WORDS = new Set([
           "cubierta", "cubiertas", "neumatico", "neumaticos", "goma", "gomas",
           "de", "del", "para", "en", "el", "la", "los", "las", "un", "una",
@@ -344,6 +355,7 @@ export function SunsetStoreView({
           });
           if (!matches) return false;
         }
+        }
       }
 
       // 5. Max price
@@ -367,7 +379,7 @@ export function SunsetStoreView({
       // Por defecto: menor precio primero (price-asc)
       return priceA - priceB;
     });
-  }, [products, onlyImported, selectedCategory, filterWidth, filterAspect, filterRim, filterBrand, textSearch, maxPrice, sortBy]);
+  }, [products, onlyImported, selectedCategory, filterWidth, filterAspect, filterRim, filterBrand, textSearch, maxPrice, sortBy, settings?.category_images]);
 
   const hasActiveFilters = Boolean(
     selectedCategory || onlyImported || filterWidth || filterAspect || filterRim || filterBrand || textSearch || maxPrice > 0

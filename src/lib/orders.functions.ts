@@ -10,6 +10,7 @@ import {
   isValidCuit,
   type OrderFiscalMeta,
 } from "@/lib/invoicing";
+import { getProductSku } from "@/lib/product-sku";
 
 const ItemSchema = z.object({
   id: z.string().uuid(),
@@ -56,11 +57,25 @@ export const createOrder = createServerFn({ method: "POST" })
 
     const map = new Map((dbProducts ?? []).map((p) => [p.id, p]));
 
+    // Cargar datos bancarios y posibles overrides de SKU usando cliente seguro sin depender de supabaseAdmin
+    let settings: any = null;
+    try {
+      const { data: st } = await supabase
+        .from("site_settings")
+        .select("bank_name, bank_holder, bank_cbu, bank_alias, bank_extra, whatsapp, category_images")
+        .eq("id", "main")
+        .maybeSingle();
+      settings = st;
+    } catch {
+      // ignore
+    }
+
     const verifiedItems = data.items.map((it) => {
       const p = map.get(it.id);
       if (!p || !p.is_active) throw new Error("Uno de los productos ya no está disponible.");
       return {
         id: p.id,
+        sku: getProductSku(p, settings?.category_images),
         brand: p.brand,
         model: p.model,
         size: p.size,
@@ -96,19 +111,6 @@ export const createOrder = createServerFn({ method: "POST" })
 
     const notesWithFiscal = buildOrderNotesWithFiscal(data.notes, fiscalMeta);
 
-    // Cargar datos bancarios usando cliente seguro sin depender de supabaseAdmin
-    let settings: any = null;
-    try {
-      const { data: st } = await supabase
-        .from("site_settings")
-        .select("bank_name, bank_holder, bank_cbu, bank_alias, bank_extra, whatsapp")
-        .eq("id", "main")
-        .maybeSingle();
-      settings = st;
-    } catch {
-      // ignore
-    }
-
     const orderId = crypto.randomUUID();
 
     const mpToken =
@@ -123,8 +125,8 @@ export const createOrder = createServerFn({ method: "POST" })
         const shortRef = orderId.slice(0, 8).toUpperCase();
         const base = (data.back_url_base || "https://www.leradial.com.ar").replace(/\/+$/, "");
         const mpItems = verifiedItems.map((it) => ({
-          id: String(it.id ?? ""),
-          title: `${it.brand ?? ""} ${it.model ?? ""} ${it.size ?? ""}`.trim() || "Neumático Le Radial",
+          id: String(it.sku || it.id || ""),
+          title: `${it.sku ? `[${it.sku}] ` : ""}${it.brand ?? ""} ${it.model ?? ""} ${it.size ?? ""}`.trim() || "Neumático Le Radial",
           quantity: Number(it.qty) || 1,
           unit_price: Number(it.price_ars) || 0,
           currency_id: "ARS",

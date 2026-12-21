@@ -1,4 +1,5 @@
 import { cleanTireSize } from "@/lib/utils";
+import { getProductSku } from "@/lib/product-sku";
 import {
   buildRichTireDescription,
   buildRichTireSpecs,
@@ -52,12 +53,13 @@ export function openPrintableCatalogSheet(
   const installment = Math.round(priceArs / 6);
 
   const origin = window.location.origin;
+  const sku = getProductSku(product);
   const tirePhoto = toAbsoluteUrl(product.image_url || "/images/continental-premiumcontact-7.webp");
   const vehiclePhoto = toAbsoluteUrl(product.vehicle_image_url || backdrop.image);
   const logoUrl = `${origin}/images/logo-leradial.webp`;
   const productUrl = product.slug ? `${origin}/producto/${product.slug}` : origin;
   const waDigits = String(options?.whatsapp || "5491178292980").replace(/[^0-9]/g, "");
-  const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(`Hola Le Radial! Consulto por la ficha técnica de ${fullName}.`)}`;
+  const waHref = `https://wa.me/${waDigits}?text=${encodeURIComponent(`Hola Le Radial! Consulto por la ficha técnica de ${fullName} (Código: ${sku}).`)}`;
 
   const specRowsHtml = specs
     .map(
@@ -278,7 +280,7 @@ export function openPrintableCatalogSheet(
       <img src="${escHtml(logoUrl)}" alt="Le Radial" onerror="this.style.display='none'" />
     </div>
     <div class="body">
-      <div class="kicker">${escHtml(brand)}</div>
+      <div class="kicker">${escHtml(brand)} · SKU ${escHtml(sku)}</div>
       <h1>${escHtml(model || fullName)}</h1>
       <div class="subtitle">${escHtml(size ? `Medida ${size} · ${backdrop.label}` : backdrop.label)}</div>
 

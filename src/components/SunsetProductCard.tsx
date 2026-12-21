@@ -10,6 +10,7 @@ import { cleanTireSize } from "@/lib/utils";
 import { resolveVehicleBackdrop } from "@/lib/product-enrichment";
 import { openPrintableCatalogSheet } from "@/lib/catalog-sheet";
 import { getBrandPromoDiscount, getBrandReferencePrice } from "@/lib/brand-promos";
+import { getProductIdentifiers } from "@/lib/product-sku";
 
 interface Product {
   id: string;
@@ -77,9 +78,11 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
   const priceUsd = Math.round(priceArs / (rates.rate_usd || 1450));
   const priceBrl = Math.round(priceArs / (rates.rate_brl || 279));
 
+  const ids = getProductIdentifiers(p as any, settings?.category_images);
   const handleAddToCart = () => {
     cart.add({
       id: p.id,
+      sku: ids.sku,
       brand: p.brand,
       model: p.model,
       size: p.size,
@@ -179,6 +182,13 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
           {p.size ? `${cleanTireSize(p.size)} ${p.model}` : `${p.brand} ${p.model}`}
         </p>
 
+        {/* Código de producto SKU */}
+        <div className="flex items-center justify-center md:justify-start gap-2">
+          <span className="inline-flex items-center rounded-md bg-neutral-100 border border-neutral-200/80 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-neutral-600">
+            CÓD: {ids.sku}
+          </span>
+        </div>
+
         {/* Badge de stock / importación */}
         <div className="pt-1 flex items-center justify-center md:justify-start gap-2 flex-wrap">
           {isImportacion ? (
@@ -264,7 +274,7 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
               type="button"
               onClick={() =>
                 openPrintableCatalogSheet(
-                  { ...p, image_url: tireImg, vehicle_image_url: vehicleImg, vehicle_tag: vehicleLabel },
+                  { ...p, sku: ids.sku, gtin: ids.gtin, mpn: ids.mpn, image_url: tireImg, vehicle_image_url: vehicleImg, vehicle_tag: vehicleLabel },
                   { whatsapp: settings?.whatsapp, phone: settings?.phone },
                 )
               }

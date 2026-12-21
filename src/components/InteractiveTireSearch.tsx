@@ -1,7 +1,10 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Search, ChevronDown, X, ArrowRight, Tag, Disc, SlidersHorizontal, Sparkles } from "lucide-react";
 import { cleanTireSize } from "@/lib/utils";
 import { useCurrency } from "@/lib/currency";
+import { getSettings } from "@/lib/settings.functions";
+import { getProductSku } from "@/lib/product-sku";
 import { BrandLogo } from "./BrandLogo";
 import {
   buildSmartSearchIndex,
@@ -48,6 +51,11 @@ export function InteractiveTireSearch({
   className = "",
 }: InteractiveTireSearchProps) {
   const { format } = useCurrency();
+  const { data: settings } = useQuery<any>({
+    queryKey: ["settings"],
+    queryFn: () => getSettings().catch(() => null),
+    staleTime: 60_000,
+  });
 
   // Cuadrante 1: Por medida (Ancho -> Altura -> Aro)
   const [mWidth, setMWidth] = useState("");
@@ -188,7 +196,10 @@ export function InteractiveTireSearch({
   }, [parsedCatalog, rRim]);
 
   // ── Cuadrante 4: Índice de búsqueda inteligente ──
-  const smartIndex = useMemo(() => buildSmartSearchIndex(products || []), [products]);
+  const smartIndex = useMemo(
+    () => buildSmartSearchIndex(products || [], settings?.category_images),
+    [products, settings?.category_images],
+  );
   const smartResult = useMemo(
     () => resolveSmartSearch(smartIndex, smartQuery, 6),
     [smartIndex, smartQuery]
@@ -604,7 +615,7 @@ export function InteractiveTireSearch({
             </div>
 
             <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-500 pl-2">
-              Medida, marca o modelo
+              Medida, marca, modelo o código SKU
             </label>
             <form
               onSubmit={handleSmartSubmit}
@@ -620,7 +631,7 @@ export function InteractiveTireSearch({
                   setSmartOpen(true);
                 }}
                 onKeyDown={handleSmartKeyDown}
-                placeholder="Buscá por medida, aro, marca o modelo (ej: 205/55R16 Michelin)"
+                placeholder="Buscá por medida, marca, modelo o código (ej: 205/55R16 o LR-FIR-17-...)"
                 aria-label="Búsqueda inteligente de neumáticos"
                 autoComplete="off"
                 className="w-full bg-transparent py-1.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none"
@@ -715,8 +726,11 @@ export function InteractiveTireSearch({
                                 <div className="truncate text-xs font-extrabold text-slate-900">
                                   {p.brand} {p.model}
                                 </div>
-                                <div className="text-[11px] font-semibold text-slate-500">
-                                  {cleanTireSize(p.size)}
+                                <div className="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5 flex-wrap">
+                                  <span>{cleanTireSize(p.size)}</span>
+                                  <span className="font-mono text-[10px] text-slate-400">
+                                    · {getProductSku(p, settings?.category_images)}
+                                  </span>
                                 </div>
                               </div>
                               <div className="text-right shrink-0">

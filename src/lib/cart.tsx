@@ -7,9 +7,11 @@ import { useCurrency } from "./currency";
 import { PaymentMethodsWidget } from "@/components/PaymentMethodsWidget";
 import { calculateOrderTotals, isValidCuit, type InvoiceType } from "@/lib/invoicing";
 import { openPrintableInvoice } from "@/lib/invoice-pdf";
+import { getProductSku } from "@/lib/product-sku";
 
 export type CartItem = {
   id: string;
+  sku?: string;
   brand: string;
   model: string;
   size: string;
@@ -109,7 +111,10 @@ function CartDrawer() {
   const transferTotal = transferTotals.finalTotal;
 
   const cartWaSummary = items
-    .map((it) => `• ${it.qty}x ${it.brand} ${it.model} ${it.size} (${format(it.price_ars)} c/u)`)
+    .map((it) => {
+      const sku = it.sku || getProductSku(it);
+      return `• ${it.qty}x [${sku}] ${it.brand} ${it.model} ${it.size} (${format(it.price_ars)} c/u)`;
+    })
     .join("\n");
   const cartWaHref = `https://wa.me/5491123951455?text=${encodeURIComponent(
     `¡Hola Le Radial! Tengo en mi carrito:\n${cartWaSummary}\n\nComprobante: ${isFacturaA ? "Factura A (+21% IVA)" : "Factura B (Consumidor Final)"}\nTotal 6 cuotas sin interés: ${format(cardTotals.finalTotal)}\nTotal Transferencia (-15%): ${format(transferTotal)}\n\nQuiero confirmar stock, envío o coordinar el pago (incl. 2 tarjetas o seña).`
@@ -232,6 +237,9 @@ function CartDrawer() {
                           </div>
                           <p className="truncate text-sm font-bold text-secondary leading-snug">{it.model}</p>
                           <p className="text-xs font-medium text-muted-foreground">{it.size}</p>
+                          <p className="mt-0.5 font-mono text-[10px] font-bold text-neutral-500">
+                            Cód: {it.sku || getProductSku(it)}
+                          </p>
                         </div>
 
                         <div className="mt-2 space-y-2">

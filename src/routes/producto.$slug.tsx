@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, Link, useParams, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Phone, ArrowLeft, ShoppingCart, MessageCircle, Download, CreditCard, Minus, Plus, Plane } from "lucide-react";
+import { Phone, ArrowLeft, ShoppingCart, MessageCircle, Download, CreditCard, Minus, Plus, Plane, Copy, Check } from "lucide-react";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -34,6 +34,7 @@ import { openPrintableCatalogSheet } from "@/lib/catalog-sheet";
 import { getCachedCatalogByModel, getCachedSiblingImageLookup } from "@/lib/products.functions";
 import { isBlockedAssetUrl, isBlockedProduct } from "@/lib/blocked-brands";
 import { getBrandPromoDiscount, getBrandReferencePrice } from "@/lib/brand-promos";
+import { getProductIdentifiers, getSchemaGtinProperty } from "@/lib/product-sku";
 
 function cleanSlugCandidate(raw: string): string {
   let s = (raw || "").toLowerCase().trim();
@@ -443,11 +444,15 @@ export const Route = createFileRoute("/producto/$slug")({
     }
   },
   loader: async ({ params }) => {
-    const product = await getProductBySlug({ data: { slug: params.slug } }).catch(() => null);
-    return { product };
+    const [product, settings] = await Promise.all([
+      getProductBySlug({ data: { slug: params.slug } }).catch(() => null),
+      getSettings().catch(() => null),
+    ]);
+    return { product, settings };
   },
   head: ({ loaderData }) => {
     const p = loaderData?.product as any;
+    const settings = (loaderData as any)?.settings as any;
     if (!p) {
       return {
         meta: [
@@ -461,20 +466,23 @@ export const Route = createFileRoute("/producto/$slug")({
     const description = buildProductMetaDescription(p);
     const productUrl = `${SITE_URL}/producto/${p.slug}`;
     const imageUrl = p?.image_url || DEFAULT_OG_IMAGE;
+    const ids = getProductIdentifiers(p, settings?.category_images);
 
     const scripts: Array<{ type: string; children: string }> = [];
 
     if (p) {
-      // Schema.org Product + Offer JSON-LD
+      // Schema.org Product + Offer JSON-LD (con SKU, MPN y GTIN/EAN-13 real si está cargado)
       const categoryLabel =
         (Array.isArray(p.categories) && p.categories.length ? p.categories[0] : p.category) || "";
-      const productJsonLd = {
+      const productJsonLd: Record<string, unknown> = {
         "@context": "https://schema.org",
         "@type": "Product",
         name: fullName,
         description: p.description ? formatDescription(p.description) : `Neumático ${fullName}.`,
         image: imageUrl,
-        sku: p.slug,
+        sku: ids.sku,
+        mpn: ids.mpn || ids.sku,
+        ...(ids.hasValidGtin && ids.gtin ? { [getSchemaGtinProperty(ids.gtin)]: ids.gtin } : {}),
         brand: {
           "@type": "Brand",
           name: p.brand,
@@ -560,10 +568,15 @@ function ProductDetail() {
     queryFn: () => fetchP({ data: { slug } }),
     initialData: initial?.product as any,
   });
-  const { data: s } = useQuery({ queryKey: ["settings"], queryFn: () => fetchS() });
+  const { data: s } = useQuery({
+    queryKey: ["settings"],
+    queryFn: () => fetchS(),
+    initialData: (initial as any)?.settings ?? undefined,
+  });
   const cart = useCart();
   const [selectedQty, setSelectedQty] = useState(1);
   const [activePhotoTab, setActivePhotoTab] = useState<"tire" | "vehicle">("tire");
+  const [copiedSku, setCopiedSku] = useState(false);
 
   if (!p) {
     const wa = (s?.whatsapp || "5491178292980").replace(/[^0-9]/g, "");
@@ -599,14 +612,24 @@ function ProductDetail() {
   const phone = s?.phone ?? "";
   const wa = s?.whatsapp ?? "";
   const fullName = getCleanFullName(p);
+  const ids = getProductIdentifiers(p, s?.category_images);
   const isImportacion =
     Boolean(p.slug?.startsWith("importacion-")) ||
     String((p as any).vehicle_tag || "").toLowerCase().includes("importaci");
   const msg = encodeURIComponent(
     isImportacion
-      ? `Hola! Estoy interesado en ${fullName} (Importación a pedido — entrega 2 semanas).`
-      : `Hola! Estoy interesado en ${fullName}.`,
+      ? `Hola! Estoy interesado en ${fullName} (Código: ${ids.sku} — Importación a pedido, entrega 2 semanas).`
+      : `Hola! Estoy interesado en ${fullName} (Código: ${ids.sku}).`,
   );
+  function handleCopySku() {
+    try {
+      navigator.clipboard?.writeText(ids.sku);
+      setCopiedSku(true);
+      setTimeout(() => setCopiedSku(false), 2000);
+    } catch {
+      // ignore clipboard errors on older browsers
+    }
+  }
   const rawCatalog = cleanText(p.catalog_url);
   const catalogUrl = /^https?:\/\//i.test(rawCatalog) ? rawCatalog : "";
   const autoBackdrop = resolveVehicleBackdrop(p);
@@ -628,7 +651,13 @@ function ProductDetail() {
         : p.category) as string
     ] ||
     tireCar;
-  const tireSpecs = buildRichTireSpecs({ ...p, vehicle_tag: vehicleLabel });
+  const tireSpecs = buildRichTireSpecs({
+    ...p,
+    sku: ids.sku,
+    gtin: ids.gtin,
+    mpn: ids.mpn,
+    vehicle_tag: vehicleLabel,
+  });
   const displayDescription = isWeakOrMissingDescription(p.description)
     ? buildRichTireDescription(p)
     : p.description;
@@ -773,6 +802,35 @@ function ProductDetail() {
             <h1 className="mt-2 text-3xl font-black text-secondary md:text-4xl">
               {cleanText(p.model)}
             </h1>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-neutral-100/90 px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-neutral-700">
+                <span className="text-neutral-500 font-sans text-[10px] font-bold uppercase tracking-wider">SKU</span>
+                {ids.sku}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopySku}
+                className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-bold text-neutral-700 hover:bg-neutral-100 active:scale-95 transition cursor-pointer"
+                title="Copiar código de producto"
+              >
+                {copiedSku ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <span className="text-emerald-700">¡Copiado!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5 text-neutral-500" />
+                    <span>Copiar código</span>
+                  </>
+                )}
+              </button>
+              {ids.gtin && (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-neutral-200 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-neutral-500">
+                  EAN: {ids.gtin}
+                </span>
+              )}
+            </div>
             {p.size ? (
               <p className="mt-2 text-lg text-muted-foreground">
                 Medida: <strong>{cleanText(p.size)}</strong>
@@ -907,6 +965,7 @@ function ProductDetail() {
                     cart.add(
                       {
                         id: p.id,
+                        sku: ids.sku,
                         brand: cleanText(p.brand),
                         model: cleanText(p.model),
                         size: cleanText(p.size),
@@ -929,6 +988,7 @@ function ProductDetail() {
                     cart.add(
                       {
                         id: p.id,
+                        sku: ids.sku,
                         brand: cleanText(p.brand),
                         model: cleanText(p.model),
                         size: cleanText(p.size),
@@ -979,6 +1039,9 @@ function ProductDetail() {
                       openPrintableCatalogSheet(
                         {
                           ...p,
+                          sku: ids.sku,
+                          gtin: ids.gtin,
+                          mpn: ids.mpn,
                           image_url: p.image_url || tireDisplaySrc,
                           vehicle_image_url: vehicleImg,
                           vehicle_tag: vehicleLabel,
