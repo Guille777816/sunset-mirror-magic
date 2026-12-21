@@ -184,7 +184,7 @@ export function SunsetStoreView({
     if (onSearchQueryChange) onSearchQueryChange(q);
   };
 
-  // Extract unique widths, aspects, rims, and brands from products
+  // Extract unique widths, aspects, rims, and brands scoped to the active category (so Camiones never lists 145 or Aro 12)
   const { availableWidths, availableAspects, availableRims, availableBrands, minCatalogPrice, maxCatalogPrice } = useMemo(() => {
     const widths = new Set<string>();
     const aspects = new Set<string>();
@@ -193,7 +193,16 @@ export function SunsetStoreView({
     let minP = Infinity;
     let maxP = 0;
 
-    products.forEach((p) => {
+    const normSelectedCat =
+      selectedCategory && selectedCategory !== "todas"
+        ? NORMALIZE_CAT[selectedCategory.toLowerCase().trim()] || selectedCategory.toLowerCase().trim()
+        : null;
+
+    const scopedProducts = normSelectedCat
+      ? products.filter((p) => getProductCategories(p).includes(normSelectedCat))
+      : products;
+
+    scopedProducts.forEach((p) => {
       const price = Number(p.price_ars) || 0;
       if (price > 0 && price < minP) minP = price;
       if (price > maxP) maxP = price;
@@ -208,16 +217,22 @@ export function SunsetStoreView({
         aspects.add(m[2]);
         rims.add(m[3]);
       } else {
-        // Implement and agro sizing (ej: 11L-15, 11L 15, 12.5L-15, 14.9-28)
-        const mAgroL = s.match(/([0-9]{1,2}(?:\.[0-9]+)?L)\s*(?:-|x|\/|\s)\s*([0-9]{1,2}(?:\.[0-9]+)?)/i);
-        if (mAgroL) {
-          widths.add(mAgroL[1].toUpperCase());
-          rims.add(mAgroL[2]);
+        // Implement and agro sizing (ej: 11L-15, 11L 15, 12.5L-15, 14.9-28, 11R22.5, 10.00R20)
+        const mTruckRad = s.match(/\b([0-9]{1,2}(?:\.[0-9]+)?)\s*R\s*([0-9]{2}(?:\.5)?)\b/i);
+        if (mTruckRad) {
+          widths.add(mTruckRad[1]);
+          rims.add(mTruckRad[2]);
         } else {
-          const mAgroStd = s.match(/([0-9]{1,2}(?:\.[0-9]+)?)\s*(?:-|\/)\s*([0-9]{1,2}(?:\.[0-9]+)?)/i);
-          if (mAgroStd && parseFloat(mAgroStd[2]) >= 12) {
-            widths.add(mAgroStd[1]);
-            rims.add(mAgroStd[2]);
+          const mAgroL = s.match(/([0-9]{1,2}(?:\.[0-9]+)?L)\s*(?:-|x|\/|\s)\s*([0-9]{1,2}(?:\.[0-9]+)?)/i);
+          if (mAgroL) {
+            widths.add(mAgroL[1].toUpperCase());
+            rims.add(mAgroL[2]);
+          } else {
+            const mAgroStd = s.match(/([0-9]{1,2}(?:\.[0-9]+)?)\s*(?:-|\/)\s*([0-9]{1,2}(?:\.[0-9]+)?)/i);
+            if (mAgroStd && parseFloat(mAgroStd[2]) >= 12) {
+              widths.add(mAgroStd[1]);
+              rims.add(mAgroStd[2]);
+            }
           }
         }
       }
@@ -231,7 +246,7 @@ export function SunsetStoreView({
       minCatalogPrice: minP === Infinity ? 0 : minP,
       maxCatalogPrice: maxP === 0 ? 500000 : maxP,
     };
-  }, [products]);
+  }, [products, selectedCategory]);
 
   // Count products by category
   const categoryCounts = useMemo(() => {

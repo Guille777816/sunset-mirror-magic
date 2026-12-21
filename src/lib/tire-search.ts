@@ -258,17 +258,20 @@ export function isAgroItem(p: { brand?: string | null; model?: string | null; si
     return true;
   }
 
-  // Aros agrícolas >= 26 (ningún auto, camioneta, SUV ni camión usa aro 26+)
-  const parts = parseSizeParts(sizeText);
-  if (parts.r) {
-    const rNum = parseFloat(parts.r);
-    if (!Number.isNaN(rNum) && rNum >= 26) {
+  // Aros agrícolas >= 26 (excepto neumáticos SUV/deportivos de perfil bajo como 295/30R26 o 305/30R26)
+  const isPassengerLowProfileBigRim = /^\s*(?:P)?\d{3}\/(?:25|30|35|40|45)\s*Z?R\s*(?:26|28)\b/i.test(sizeText);
+  if (!isPassengerLowProfileBigRim) {
+    const parts = parseSizeParts(sizeText);
+    if (parts.r) {
+      const rNum = parseFloat(parts.r);
+      if (!Number.isNaN(rNum) && rNum >= 26) {
+        return true;
+      }
+    }
+    const mBigRim = sizeText.match(/(?:R|-)\s*(26|28|30|32|34|36|38|40|42|44|46|48|50|52|54)\b/i);
+    if (mBigRim) {
       return true;
     }
-  }
-  const mBigRim = sizeText.match(/(?:R|-)\s*(26|28|30|32|34|36|38|40|42|44|46|48|50|52|54)\b/i);
-  if (mBigRim) {
-    return true;
   }
 
   // Medidas agrícolas clásicas con L o tractoras en aro 14-24 (11L-15, 12.5L-16, 16.9-24, 14.9-24, 13.6-24, 12.4-24, 19.5L-24)
@@ -291,49 +294,124 @@ export function isAgroItem(p: { brand?: string | null; model?: string | null; si
 }
 
 const REAL_TRUCK_MODEL_RE =
-  /\b(cargo|van\b|vancontact|transporter|1[468]pr|2[02]pr|direccional|tracci[oó]n|liso|robusto|ecomix|ecocity|cami[oó]n|acoplado|regional|steers?|drive)\b/i;
+  /\b(1[468]pr|2[02]pr|direccional|tracci[oó]n|liso|robusto|ecomix|ecocity|cami[oó]n|acoplado|regional|steers?|drive|v-?steel|mpt81)\b/i;
+const VAN_CARGO_OVERRIDE_RE =
+  /\b(van\b|vancontact|vancofourseason|cargo\s*4|super\s*2000|super\s*5000|transporter|agilis|chrono|duravis|vantra|portran)\b/i;
 const PICKUP_OVERRIDE_RE =
-  /\b(a\/t|at\b|m\/t|mt\b|all[\s-]*terrain|mud|wrangler|destination|open\s*country|travia|grabber|ko2|ko3)\b/i;
+  /\b(a\/t|at\b|m\/t|mt\b|all[\s-]*terrain|mud|wrangler|destination|open\s*country|travia|rebok|versant\s*at|grabber|ko2|ko3)\b/i;
 const SUV_OVERRIDE_RE =
   /\b(suv|h\/t|ht\b|scorpion|crugen|crosscontact|dueler|alenza|verde|st3|stx)\b/i;
+const TRUCK_AGRO_OVERRIDE_RE =
+  /\b(agr[ií]cola|trator|tractor|implemento|reypro|tm95|f-?2\b|f-?3\b|r-?1w?\b)\b/i;
+const TRUCK_INDUSTRIAL_OVERRIDE_RE =
+  /\b(otr|empilhadeira|carretillas|macizo|autoelevador|cl619|r-?4\b|g-?2\/l-?2|mr48|s501)\b/i;
 
 /**
- * Corrige neumáticos deportivos / auto / SUV de aro grande (ej. 245/35R20, 295/30R19, 265/50R20)
- * que algunos importadores clasificaron por error como "camiones" por tener aro >= 20.
- * Devuelve la categoría correcta ("autos" | "suv" | "camionetas") o null si corresponde mantenerla.
+ * Corrige reclasificaciones evidentes de categoría en el catálogo:
+ * - Autos / SUV / camionetas 4x4 / utilitarios / agrícolas / viales que quedaron en "camiones"
+ * - Cubiertas de camión real (R17.5 / R19.5 / R22.5 / R24.5) que quedaron en "camionetas"
+ * - Cubiertas chicas de auto (R12–R16) que quedaron por error en "agricolas" o "suv"
+ * Devuelve la categoría correcta o null si corresponde mantenerla.
  */
 export function reclassifyMisclassifiedTruck(p?: {
   brand?: string | null;
   model?: string | null;
   size?: string | null;
+  slug?: string | null;
   category?: string | null;
   categories?: string[] | null;
-} | null): "autos" | "suv" | "camionetas" | null {
+} | null): "autos" | "suv" | "camionetas" | "camiones" | "agricolas" | "industriales" | null {
   if (!p) return null;
   const catLow = String(p.category || "").toLowerCase().trim();
   const catsLow = Array.isArray(p.categories) ? p.categories.map((c) => String(c || "").toLowerCase().trim()) : [];
+  const sizeClean = cleanTireSize(p.size).toUpperCase().trim();
+  const sizeCompact = sizeClean.replace(/\s+/g, "");
+  const model = String(p.model || "");
+  const slug = String(p.slug || "");
+  const combined = `${model} ${sizeClean} ${slug}`;
+
   const markedAsTruck =
     catLow === "camiones" || catLow === "camion" || catsLow.includes("camiones") || catsLow.includes("camion");
-  if (!markedAsTruck) return null;
 
-  const sizeCompact = cleanTireSize(p.size).toUpperCase().replace(/\s+/g, "");
-  const model = String(p.model || "");
-  if (REAL_TRUCK_MODEL_RE.test(model)) return null;
+  if (markedAsTruck) {
+    // 1. Agrícolas atrapadas en camiones (ej: Agrícola F2, 11.L.16, 12.4.24 R1, 24.5-32 TM95)
+    if (
+      TRUCK_AGRO_OVERRIDE_RE.test(model) ||
+      /(?:11\.?L\.?16|12\.4\.24|210\.00-16|211\.00-16|24\.5-32)/i.test(combined)
+    ) {
+      return "agricolas";
+    }
 
-  // Medida métrica de pasajero/SUV/deportivo en aro entero 13..24 (nunca .5 como R17.5/R19.5/R22.5, nunca C ni LT)
-  const mMetric = sizeCompact.match(/^(?:P)?(\d{3})\/(\d{2})Z?R(\d{2})(?:XL)?$/);
-  if (!mMetric) return null;
+    // 2. Industriales / autoelevadores / OTR atrapados en camiones (7.50-15 macizo, 700X12, 19.5L-24 R-4, 1300X24 OTR)
+    if (
+      TRUCK_INDUSTRIAL_OVERRIDE_RE.test(combined) ||
+      /^(?:19\.5L-24|700X12|7\.00-12|7\.50-15|750R15)$/i.test(sizeCompact)
+    ) {
+      return "industriales";
+    }
 
-  const w = parseInt(mMetric[1], 10);
-  const h = parseInt(mMetric[2], 10);
-  const rim = parseInt(mMetric[3], 10);
-  if (rim < 13 || rim > 24 || h > 65 || w > 345) return null;
+    // 3. Camionetas 4x4 M/T con medida rota (ej: Travia M/T / Open Country M/T / Rebok M/T con size "250R20"/"550R20")
+    if (PICKUP_OVERRIDE_RE.test(model) && !/R(?:17\.5|19\.5|22\.5|24\.5)/i.test(sizeCompact)) {
+      return "camionetas";
+    }
 
-  if (PICKUP_OVERRIDE_RE.test(model)) return "camionetas";
-  if (SUV_OVERRIDE_RE.test(model) || (rim >= 19 && h >= 45 && w >= 235) || (rim >= 21 && h >= 40)) {
-    return "suv";
+    // 4. Utilitarios / furgones comerciales (VanContact, VancoFourSeason, Super 2000/5000, Cargo 4 en R15/R16/R17)
+    if (
+      VAN_CARGO_OVERRIDE_RE.test(model) &&
+      !/R(?:17\.5|19\.5|22\.5|24\.5)/i.test(sizeCompact)
+    ) {
+      return "camionetas";
+    }
+
+    if (REAL_TRUCK_MODEL_RE.test(model)) return null;
+
+    // 5. Medida métrica de pasajero/SUV/deportivo en aro entero 12..26 (nunca .5 como R17.5/R19.5/R22.5)
+    const mMetric = sizeCompact.match(/^(?:P)?(\d{3})\/(\d{2})Z?R(\d{2})(?:C|XL)?$/);
+    if (!mMetric) return null;
+
+    const w = parseInt(mMetric[1], 10);
+    const h = parseInt(mMetric[2], 10);
+    const rim = parseInt(mMetric[3], 10);
+    // Excluir 365/80R20 de camión/militar
+    if (w >= 355 && h >= 75 && rim === 20) return null;
+    if (rim < 12 || rim > 26 || w > 345) return null;
+
+    if (sizeCompact.endsWith("C")) return "camionetas";
+    if (PICKUP_OVERRIDE_RE.test(model) || (h >= 70 && rim >= 16 && w >= 225)) return "camionetas";
+    if (SUV_OVERRIDE_RE.test(model) || (rim >= 19 && h >= 45 && w >= 235) || (rim >= 21 && h >= 30)) {
+      return "suv";
+    }
+    return "autos";
   }
-  return "autos";
+
+  // 6. Cubiertas de camión real (R17.5 / R19.5 / R22.5 / R24.5) mal puestas en camionetas/suv/autos
+  if (
+    (catLow === "camionetas" || catLow === "suv" || catLow === "autos") &&
+    /R(?:17\.5|19\.5|22\.5|24\.5)\b/i.test(sizeCompact) &&
+    !/^(?:600|500|550|400)\//i.test(sizeCompact)
+  ) {
+    return "camiones";
+  }
+
+  // 7. Cubiertas chicas de auto mal puestas en agrícolas (ej: 185/55R15, 195/55R16)
+  if (
+    catLow === "agricolas" &&
+    /^(?:135|145|155|165|175|185|195|205|215|225)\/(?:35|40|45|50|55|60|65|70|75|80)R(?:12|13|14|15|16|17|18)$/i.test(sizeCompact)
+  ) {
+    return "autos";
+  }
+
+  // 8. Cubiertas chicas de auto urbano (ancho <= 195, aro 12-15) mal puestas en SUV
+  if (
+    catLow === "suv" &&
+    /^(?:135|145|155|165|175|185|195)\/(?:45|50|55|60|65|70)R(?:12|13|14|15)$/i.test(sizeCompact) &&
+    !PICKUP_OVERRIDE_RE.test(model) &&
+    !SUV_OVERRIDE_RE.test(model)
+  ) {
+    return "autos";
+  }
+
+  return null;
 }
 
 export function matchesNumericBoundary(haystack: string, token: string): boolean {

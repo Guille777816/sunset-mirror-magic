@@ -93,7 +93,7 @@ export function FeaturedWhiteSection({ products }: FeaturedWhiteSectionProps) {
     const tireImg = p.image_url || (isPickup
       ? "/images/continental-crosscontact-atr.webp"
       : isTruck
-      ? "/images/continental-vancontact-ultra.webp"
+      ? "/images/tire-truck.jpg"
       : "/images/continental-premiumcontact-7.webp");
 
     const customVehicleBg = (p as any).vehicle_image_url || settings?.category_images?.[`vehicle:${p.id}`] || (p.slug ? settings?.category_images?.[`vehicle:${p.slug}`] : null);

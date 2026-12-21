@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { getEffectiveSizeText, isAgroItem, parseSizeParts } from "@/lib/tire-search";
+import { getEffectiveSizeText, isAgroItem, parseSizeParts, reclassifyMisclassifiedTruck } from "@/lib/tire-search";
 
 interface AllSizesBrowserProps {
   products: Array<{
@@ -13,8 +13,8 @@ interface AllSizesBrowserProps {
   selectedSize?: string | null;
 }
 
-// Common standard Mercosur tire sizes to complement database inventory
-const STANDARD_SIZES: Record<string, string[]> = {
+// Common standard Mercosur passenger/SUV/pickup tire sizes
+const STANDARD_PASSENGER_SIZES: Record<string, string[]> = {
   "12": ["145/70 R12", "155/70 R12"],
   "13": ["165/65 R13", "165/70 R13", "165/80 R13", "175/70 R13", "175/75 R13", "185/70 R13"],
   "14": [
@@ -43,26 +43,33 @@ const STANDARD_SIZES: Record<string, string[]> = {
   "20": [
     "245/45 R20", "255/50 R20", "275/40 R20", "275/55 R20", "285/50 R20"
   ],
-  "22.5": [
-    "275/80 R22.5", "295/80 R22.5", "385/65 R22.5"
-  ]
+};
+
+const STANDARD_TRUCK_SIZES: Record<string, string[]> = {
+  "17.5": ["215/75 R17.5", "235/75 R17.5"],
+  "19.5": ["265/70 R19.5", "285/70 R19.5"],
+  "22.5": ["275/80 R22.5", "295/80 R22.5", "315/80 R22.5", "385/65 R22.5"],
 };
 
 export function AllSizesBrowser({ products, onSelectSize, selectedSize }: AllSizesBrowserProps) {
-  const [activeGroup, setActiveGroup] = useState<"vehiculos" | "agricolas">("vehiculos");
+  const [activeGroup, setActiveGroup] = useState<"vehiculos" | "camiones" | "agricolas">("vehiculos");
 
-  // Separar limpiamente medidas de Autos/Camionetas/Camiones vs Agrícolas/Industriales
-  const { vehicleRims, agroRims } = useMemo(() => {
+  // Separar limpiamente medidas de Autos/SUV/Camionetas vs Camiones vs Agrícolas/Industriales
+  const { vehicleRims, truckRims, agroRims } = useMemo(() => {
     const vehMap = new Map<string, Set<string>>();
+    const truckMap = new Map<string, Set<string>>();
     const agroMap = new Map<string, Set<string>>();
 
-    // 1. Add standard passenger/truck sizes
-    Object.entries(STANDARD_SIZES).forEach(([rim, sizes]) => {
+    Object.entries(STANDARD_PASSENGER_SIZES).forEach(([rim, sizes]) => {
       if (!vehMap.has(rim)) vehMap.set(rim, new Set<string>());
       sizes.forEach((s) => vehMap.get(rim)!.add(s));
     });
 
-    // 2. Classify product sizes cleanly
+    Object.entries(STANDARD_TRUCK_SIZES).forEach(([rim, sizes]) => {
+      if (!truckMap.has(rim)) truckMap.set(rim, new Set<string>());
+      sizes.forEach((s) => truckMap.get(rim)!.add(s));
+    });
+
     (products || []).forEach((p) => {
       const s = getEffectiveSizeText(p);
       if (!s || /^est[aá]ndar$/i.test(s) || /R$/i.test(s)) return;
@@ -72,18 +79,28 @@ export function AllSizesBrowser({ products, onSelectSize, selectedSize }: AllSiz
       const rimNum = parseFloat(rim);
       if (Number.isNaN(rimNum) || rimNum < 8 || rimNum > 54) return;
 
-      const catStr = String(p.category || "").toLowerCase();
-      const catsArr = Array.isArray(p.categories) ? p.categories.map((c) => String(c).toLowerCase()) : [];
+      const fixedCat = reclassifyMisclassifiedTruck(p);
+      const catStr = (fixedCat || String(p.category || "")).toLowerCase();
+      const catsArr = fixedCat
+        ? [fixedCat]
+        : Array.isArray(p.categories)
+          ? p.categories.map((c) => String(c).toLowerCase())
+          : [];
       const isAgroOrInd =
         isAgroItem(p) ||
         catStr === "agricolas" ||
         catStr === "industriales" ||
         catsArr.includes("agricolas") ||
         catsArr.includes("industriales") ||
-        rimNum >= 24;
+        (rimNum >= 26 && !/^\d{3}\/(?:25|30|35|40|45)/i.test(s));
+      const isTruck =
+        !isAgroOrInd &&
+        (catStr === "camiones" ||
+          catsArr.includes("camiones") ||
+          /R(?:17\.5|19\.5|22\.5|24\.5)\b/i.test(s));
 
       const formatted = s.replace(/([0-9]+)\/([0-9]+)R([0-9]+(?:\.[0-9]+)?)/i, "$1/$2 R$3");
-      const targetMap = isAgroOrInd ? agroMap : vehMap;
+      const targetMap = isAgroOrInd ? agroMap : isTruck ? truckMap : vehMap;
       if (!targetMap.has(rim)) targetMap.set(rim, new Set<string>());
       targetMap.get(rim)!.add(formatted);
     });
@@ -102,20 +119,26 @@ export function AllSizesBrowser({ products, onSelectSize, selectedSize }: AllSiz
 
     return {
       vehicleRims: sortMap(vehMap),
+      truckRims: sortMap(truckMap),
       agroRims: sortMap(agroMap),
     };
   }, [products]);
 
-  const sizesByRim = activeGroup === "agricolas" ? agroRims : vehicleRims;
+  const sizesByRim =
+    activeGroup === "agricolas" ? agroRims : activeGroup === "camiones" ? truckRims : vehicleRims;
   const totalVehicleCount = useMemo(
     () => vehicleRims.reduce((acc, curr) => acc + curr.sizes.length, 0),
     [vehicleRims]
+  );
+  const totalTruckCount = useMemo(
+    () => truckRims.reduce((acc, curr) => acc + curr.sizes.length, 0),
+    [truckRims]
   );
   const totalAgroCount = useMemo(
     () => agroRims.reduce((acc, curr) => acc + curr.sizes.length, 0),
     [agroRims]
   );
-  const totalSizesCount = totalVehicleCount + totalAgroCount;
+  const totalSizesCount = totalVehicleCount + totalTruckCount + totalAgroCount;
 
   return (
     <section id="todas-las-medidas" className="w-full bg-neutral-50/70 py-16 text-neutral-900 border-t border-neutral-200/70">
@@ -145,7 +168,18 @@ export function AllSizesBrowser({ products, onSelectSize, selectedSize }: AllSiz
                   : "text-neutral-700 hover:text-neutral-950"
               }`}
             >
-              Autos, Camionetas y Camiones ({totalVehicleCount})
+              Autos, SUV y Camionetas ({totalVehicleCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveGroup("camiones")}
+              className={`rounded-xl px-4 py-2 text-xs sm:text-sm font-extrabold uppercase tracking-wide transition cursor-pointer ${
+                activeGroup === "camiones"
+                  ? "bg-amber-700 text-white shadow-sm"
+                  : "text-neutral-700 hover:text-neutral-950"
+              }`}
+            >
+              Camiones ({totalTruckCount})
             </button>
             <button
               type="button"

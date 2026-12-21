@@ -3,7 +3,7 @@
  * in Le Radial's catalog, APIs, sitemap, settings, or social automation.
  */
 
-const BLOCKED_BRAND_RE = /\b(xbri|sunset)\b/i;
+const BLOCKED_BRAND_RE = /(xbri|sunset)/i;
 const BLOCKED_URL_RE = /(xbri\.com\.py|sunset\.com\.py|\/xbri[-_./]|\/sunset[-_./]|brutus|fastway|xcurve|cargoplus)/i;
 
 export function isBlockedBrandName(value?: string | null): boolean {

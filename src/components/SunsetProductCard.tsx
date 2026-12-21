@@ -51,7 +51,7 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
   const fallbackImg = isPickup
     ? "/images/continental-crosscontact-atr.webp"
     : isTruck
-    ? "/images/continental-vancontact-ultra.webp"
+    ? "/images/tire-truck.jpg"
     : isIndustrial
     ? "/images/tire-truck.jpg"
     : isAgro
