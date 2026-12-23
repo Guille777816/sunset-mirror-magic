@@ -855,14 +855,8 @@ function MayoristasPage() {
                           {p.size || "—"}
                         </td>
                         <td className="py-2.5 px-2 text-center">
-                          <span
-                            className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                              stock > 0
-                                ? "bg-emerald-100 text-emerald-800"
-                                : "bg-slate-100 text-slate-500"
-                            }`}
-                          >
-                            {stock > 0 ? stock : "Cons."}
+                          <span className="inline-block rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
+                            STOCK
                           </span>
                         </td>
                         <td className="py-2.5 px-2 text-right text-xs text-slate-400 line-through whitespace-nowrap">
@@ -954,12 +948,8 @@ function MayoristasPage() {
                         <p className="text-xs text-slate-600">{p.model || "—"}</p>
                       </div>
                       <div className="text-right">
-                        <span
-                          className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                            stock > 0 ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-500"
-                          }`}
-                        >
-                          {stock > 0 ? `Stock: ${stock}` : "A consultar"}
+                        <span className="inline-block rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
+                          STOCK
                         </span>
                         <div className="mt-1 text-[11px] text-slate-400 line-through">
                           Lista: {formatArs(listPrice)}

@@ -1341,9 +1341,14 @@ function ProductCard({ p, eager = false }: { p: any; eager?: boolean }) {
           </div>
           <h3 className="mt-1 line-clamp-2 text-sm font-bold text-secondary hover:text-primary">{p.model}</h3>
           <p className="mt-1 text-xs text-muted-foreground">{cleanTireSize(p.size)}</p>
-          <p className="mt-1 font-mono text-[10px] font-bold tracking-wider text-neutral-400">
-            CÓD: {getProductSku(p)}
-          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white shadow-xs">
+              STOCK
+            </span>
+            <span className="font-mono text-[10px] font-bold tracking-wider text-neutral-400">
+              CÓD: {getProductSku(p)}
+            </span>
+          </div>
         </Link>
         <div className="mt-auto pt-4">
           {promoDiscount && promoRefPrice && (

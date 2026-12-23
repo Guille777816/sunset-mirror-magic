@@ -498,8 +498,7 @@ export const Route = createFileRoute("/producto/$slug")({
           priceCurrency: "ARS",
           price: Number(p.price_ars),
           itemCondition: "https://schema.org/NewCondition",
-          availability:
-            p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          availability: "https://schema.org/InStock",
           seller: {
             "@type": "Organization",
             name: "Le Radial SRL",
@@ -621,6 +620,7 @@ function ProductDetail() {
   const isImportacion =
     Boolean(p.slug?.startsWith("importacion-")) ||
     String((p as any).vehicle_tag || "").toLowerCase().includes("importaci");
+  const isBrasil = Boolean(p.slug?.startsWith("brasil-"));
   const msg = encodeURIComponent(
     isImportacion
       ? `Hola! Estoy interesado en ${fullName} (Código: ${ids.sku} — Importación a pedido, entrega 2 semanas).`
@@ -808,6 +808,15 @@ function ProductDetail() {
               {cleanText(p.model)}
             </h1>
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-white shadow-xs">
+                <Check className="h-3.5 w-3.5 stroke-[3]" />
+                STOCK
+              </span>
+              {isBrasil && (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-yellow-400/70 bg-emerald-950 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-yellow-300 shadow-xs">
+                  🇧🇷 Brasil
+                </span>
+              )}
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-neutral-100/90 px-2.5 py-1 font-mono text-xs font-bold tracking-wider text-neutral-700">
                 <span className="text-neutral-500 font-sans text-[10px] font-bold uppercase tracking-wider">SKU</span>
                 {ids.sku}
@@ -1083,9 +1092,17 @@ function ProductDetail() {
               selectedQty={selectedQty}
             />
 
-            <p className="mt-3 text-sm text-muted-foreground">
-              {p.stock > 0 ? `Stock disponible: ${p.stock}` : "Sin stock — consultar"}
-            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-black uppercase tracking-wider text-white shadow-xs">
+                <Check className="h-3.5 w-3.5 stroke-[3]" />
+                STOCK
+              </span>
+              {isBrasil && (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-yellow-400/70 bg-emerald-950 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-yellow-300 shadow-xs">
+                  🇧🇷 Brasil
+                </span>
+              )}
+            </div>
 
             {/* Ficha técnica estructurada automática */}
             <div className="mt-6 rounded-2xl border border-neutral-200 bg-white overflow-hidden">

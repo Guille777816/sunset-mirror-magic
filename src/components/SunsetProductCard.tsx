@@ -191,13 +191,12 @@ export function SunsetProductCard({ product: p, eager = false }: SunsetProductCa
 
         {/* Badge de stock / importación */}
         <div className="pt-1 flex items-center justify-center md:justify-start gap-2 flex-wrap">
-          {isImportacion ? (
+          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-white shadow-xs">
+            <CheckCircle className="h-3.5 w-3.5" /> STOCK
+          </span>
+          {isImportacion && (
             <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-800 border border-blue-200">
               <Plane className="h-3.5 w-3.5 text-blue-600" /> Importación · Entrega 2 semanas
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 border border-emerald-200">
-              <Package className="h-3.5 w-3.5" /> En stock
             </span>
           )}
           {p.is_featured && (

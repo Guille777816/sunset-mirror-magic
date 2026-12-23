@@ -200,9 +200,14 @@ export function FeaturedWhiteSection({ products }: FeaturedWhiteSectionProps) {
             <p className="mt-1 line-clamp-1 text-sm font-semibold text-neutral-600 transition-colors group-hover:text-neutral-300">
               {p.brand} {p.model}
             </p>
-            <p className="mt-1 font-mono text-[10px] font-bold tracking-wider text-neutral-400 transition-colors group-hover:text-neutral-300">
-              CÓD: {sku}
-            </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white shadow-xs">
+                STOCK
+              </span>
+              <span className="font-mono text-[10px] font-bold tracking-wider text-neutral-400 transition-colors group-hover:text-neutral-300">
+                CÓD: {sku}
+              </span>
+            </div>
           </Link>
 
           <div className="mt-4 flex items-baseline justify-between border-t border-neutral-200/60 pt-3 transition-colors group-hover:border-white/20">
