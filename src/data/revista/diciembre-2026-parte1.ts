@@ -2,6 +2,149 @@ import type { RevistaArticle } from "@/data/revista-articulos";
 
 export const DICIEMBRE_2026_PARTE_1: RevistaArticle[] = [
   {
+    slug: "pirelli-scorpion-winter-3-suv-invierno-laponia-elect-pncs",
+    editionNumber: "22",
+    category: "lanzamientos",
+    kicker: "Lanzamientos · SUV e Invierno",
+    title:
+      "Pirelli presenta el nuevo Scorpion Winter 3 para SUV: etiqueta 'A' en mojado, dientes guardanieves y ensayos en Laponia",
+    subtitle:
+      "Con 30 medidas de 18 a 22 pulgadas y versiones con tecnologías ELECT, PNCS y Seal Inside, la marca italiana completa la renovación total de su línea invernal junto al P Zero Winter 2 y el Cinturato Winter 3.",
+    excerpt:
+      "Pensado específicamente para el mayor peso y centro de gravedad alto de los SUV modernos —incluidos eléctricos e híbridos—, mantiene su agarre constante en nieve y lluvia a medida que se desgasta el dibujo.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Lanzamientos y Pruebas · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "6 min de lectura",
+    coverImage: "/images/revista/articulos/pirelli-scorpion-winter-3-4.jpg",
+    coverAlt:
+      "SUV blanca acelerando sobre pista de nieve en Laponia equipada con neumáticos Pirelli Scorpion Winter 3",
+    coverCaption:
+      "Ensayado en el Pirelli Sottozero Center de Laponia (Suecia), el Scorpion Winter 3 cierra dos años de renovación integral de la oferta invernal de Pirelli.",
+    introParagraphs: [
+      "Los SUV ya representan más de la mitad de las ventas mundiales de vehículos, pero exigen mucha más ingeniería en las ruedas que un sedán tradicional: pesan más, son más altos y tienen un centro de gravedad elevado que multiplica las transferencias de carga al frenar o doblar en piso resbaladizo.",
+      "Para responder a ese desafío en climas fríos, Pirelli presentó el nuevo Scorpion Winter 3, una cubierta invernal desarrollada desde cero para SUV modernos que alcanza calificación 'A' en adherencia sobre mojado en sus medidas de lanzamiento, notas 'A–B' en ruido exterior y compatibilidad específica para modelos híbridos y eléctricos.",
+    ],
+    sections: [
+      {
+        id: "ingenieria-suv-desgaste-constante",
+        heading: "Huella rediseñada para SUV pesados y agarre que no cae con los kilómetros",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "El punto de partida del Scorpion Winter 3 fue analizar cómo trabaja la pisada bajo cargas elevadas. Pirelli rediseñó la huella de contacto para suavizar los picos de presión, logrando un desgaste mucho más parejo y una innovación clave: a medida que la goma se gasta, los bordes activos del dibujo mantienen su eficacia en agua y nieve.",
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/pirelli-scorpion-winter-3-2.jpg",
+            alt: "Detalle lateral del neumático Pirelli Scorpion Winter 3 medida 235/60 R18 montado en una SUV sobre nieve compactada",
+            caption:
+              "Carcasa reforzada y flanco diseñado específicamente para las cargas elevadas de SUV y crossovers de nueva generación (en la foto, 235/60 R18).",
+          },
+          {
+            type: "paragraph",
+            text: "A nivel químico, el compuesto hereda lo aprendido en el deportivo P Zero Winter 2 y suma polímeros avanzados como el Dual-Core Polymer, combinados con plastificantes que amplían el rango de temperatura útil para responder igual de bien bajo heladas intensas que en asfalto frío y húmedo.",
+          },
+        ],
+      },
+      {
+        id: "snow-keeper-teeth-y-laponia",
+        heading: "Dientes guardanieves, simuladores en Milán y pista helada en Laponia",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "La geometría de la banda adopta soluciones probadas en el Cinturato Winter 3 —reciente ganador de pruebas independientes del club alemán ADAC— y las adapta al formato SUV con bloques más robustos y laminillas calibradas para no perder precisión en piso seco.",
+          },
+          {
+            type: "bullets",
+            items: [
+              {
+                lead: "Ranura central en zig-zag:",
+                text: "acelera la evacuación de agua y mejora el apoyo lateral al doblar sobre nieve.",
+              },
+              {
+                lead: "Snow Keeper Teeth (dientes guardanieves):",
+                text: "tecnología patentada que retiene nieve dentro de los surcos para aprovechar el principio físico de tracción «nieve sobre nieve».",
+              },
+              {
+                lead: "Alta tasa de vacío y bloques sólidos:",
+                text: "retrasa el aquaplaning bajo lluvia intensa y resiste mejor el desgaste bajo alto torque.",
+              },
+            ],
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/pirelli-scorpion-winter-3-3.jpg",
+            alt: "Primer plano de la banda de rodadura direccional del Pirelli Scorpion Winter 3 mostrando la ranura en zig-zag y laminillas invernales sobre nieve",
+            caption:
+              "Banda direccional con ranura central en zig-zag, alta densidad de laminillas y tecnología Snow Keeper Teeth para traccionar en nieve y frenar en mojado.",
+          },
+          {
+            type: "paragraph",
+            text: "El ajuste fino combinó desarrollo virtual y simuladores dinámicos en la sede de Bicocca (Milán) con exigentes pruebas reales sobre hielo y nieve —tanto al aire libre como en instalaciones cubiertas— en el Pirelli Sottozero Center de la Laponia sueca.",
+          },
+        ],
+      },
+      {
+        id: "30-medidas-elect-pncs-seal-inside",
+        heading: "30 medidas de 18 a 22 pulgadas y paquete completo de tecnologías Pirelli",
+        blocks: [
+          {
+            type: "table",
+            headers: ["Característica / Tecnología", "Qué aporta en el Scorpion Winter 3"],
+            rows: [
+              ["Gama de lanzamiento", "30 medidas para llantas de 18 a 22 pulgadas."],
+              ["Etiqueta europea", "Clase 'A' en adherencia sobre mojado · Clase 'A–B' en ruido exterior."],
+              ["ELECT (medidas seleccionadas)", "Optimizado para SUV eléctricos e híbridos: puede sumar hasta +10 % de autonomía."],
+              ["PNCS (Noise Cancelling System)", "Esponja acústica interior que absorbe vibraciones y reduce el ruido en cabina."],
+              ["Seal Inside", "Tecnología antipinchazos que mantiene la presión ante perforaciones externas."],
+              ["Herencia Scorpion (desde 1986)", "Nacida con el Lamborghini LM002, suma más de 1.200 homologaciones OE (Porsche, Audi, BMW, Lamborghini, Land Rover y más)."],
+            ],
+          },
+          {
+            type: "callout",
+            tone: "info",
+            title: "Trilogía invernal renovada en dos años",
+            text: "Con el Scorpion Winter 3 para SUV, Pirelli completa la renovación total de su gama de invierno iniciada con el P Zero Winter 2 (alta performance) y el Cinturato Winter 3 (autos y crossovers).",
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "El Scorpion Winter 3 confirma que manejar una SUV pesada en invierno ya no obliga a resignar silencio ni respuesta en asfalto mojado o seco: el salto en polímeros, simulación virtual y diseño de huella logra un equilibrio inédito.",
+      "Para quienes recorren la Patagonia, la Cordillera o destinos de montaña en temporada fría, la familia Scorpion sigue siendo una de las referencias más sólidas del mercado.",
+    ],
+    keyTakeaways: [
+      "El nuevo Pirelli Scorpion Winter 3 debuta con 30 medidas de 18 a 22 pulgadas diseñadas a medida para SUV.",
+      "Alcanza nota 'A' en adherencia en mojado y 'A–B' en ruido, incorporando Snow Keeper Teeth y polímeros Dual-Core.",
+      "Ofrece variantes con tecnologías ELECT (hasta +10 % autonomía en EV), PNCS (silencio interior) y Seal Inside (antipinchazos).",
+      "Completa la renovación invernal de Pirelli junto al P Zero Winter 2 y el Cinturato Winter 3.",
+    ],
+    faqs: [
+      {
+        question: "¿Qué son los «Snow Keeper Teeth» del Pirelli Scorpion Winter 3?",
+        answer:
+          "Son microdientes diseñados dentro de las ranuras para retener una fina capa de nieve en el dibujo y aprovechar la fricción nieve-sobre-nieve, que brinda mucha más tracción que la goma lisa sobre nieve compactada.",
+      },
+      {
+        question: "¿Cómo funciona la tecnología Seal Inside de Pirelli?",
+        answer:
+          "Es una capa sellante especial dentro del neumático que envuelve instantáneamente el clavo o tornillo que perfora la banda de rodadura e impide la pérdida de aire, permitiendo seguir circulando con seguridad.",
+      },
+      {
+        question: "¿Qué diferencia aporta el marcado ELECT en una SUV híbrida o eléctrica?",
+        answer:
+          "Aporta carcasa preparada para el peso de las baterías, respuesta frente al torque instantáneo, menor ruido de rodadura y menor resistencia para estirar la autonomía hasta en un 10 %.",
+      },
+    ],
+    ctaTitle: "¿Buscás neumáticos Pirelli Scorpion para tu SUV o camioneta?",
+    ctaText:
+      "En Le Radial SRL tenemos medidas de 16 a 22 pulgadas en Pirelli Scorpion y primeras marcas, con 15% OFF por transferencia o 6 cuotas fijas y envío gratis a todo el país desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota del nuevo Pirelli Scorpion Winter 3 en la Revista y quiero consultar por cubiertas Pirelli para mi SUV.",
+  },
+  {
     slug: "michelin-xdr-wide-body-truck-dumpers-gran-anchura-16-00r25",
     editionNumber: "21",
     category: "camiones-y-clasicos",
