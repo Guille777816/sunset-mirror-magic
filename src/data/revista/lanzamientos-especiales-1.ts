@@ -2,6 +2,127 @@ import type { RevistaArticle } from "@/data/revista-articulos";
 
 export const LANZAMIENTOS_ESPECIALES_1: RevistaArticle[] = [
   {
+    slug: "continental-conti-hybrid-ht-5-transporte-regional-remolques-conticonnect",
+    editionNumber: "43",
+    category: "camiones-y-clasicos",
+    kicker: "Transporte Regional · Generación 5 Continental",
+    title:
+      "Continental completa su familia regional con el nuevo Conti Hybrid HT 5 para remolques: +15 % de kilometraje, ruido Clase A y sensor ContiConnect",
+    subtitle:
+      "Pensado para distribución regional con frenadas frecuentes, giros cerrados y carga variable, llega en 385/65 R22.5 y 385/55 R22.5 con etiqueta B en lluvia, RFID y carcasa lista para recauchutado.",
+    excerpt:
+      "En una flota de 80 semirremolques que recorren 110.000 km al año, el salto de 15 % en duración permite ahorrar unas 32 cubiertas anuales sin sacrificar agarre sobre mojado ni silencio de rodadura.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Especialistas en Transporte y Flotas · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "5 min de lectura",
+    coverImage: "/images/revista/articulos/conti-hybrid-ht5-3.jpg",
+    coverAlt:
+      "Semirremolque de distribución regional en ruta asfaltada equipado con neumáticos Continental Conti Hybrid HT 5",
+    coverCaption:
+      "Con el Conti Hybrid HT 5, Continental ofrece una solución coordinada de quinta generación para los tres ejes del transporte regional.",
+    introParagraphs: [
+      "El reparto regional y las rutas interurbanas de carga son el escenario más castigado para las cubiertas de semirremolque: frenadas constantes, maniobras en calles estrechas, rotondas y cargas que cambian viaje tras viaje. Para responder a ese ritmo exigente, Continental lanzó el nuevo Conti Hybrid HT 5, cerrando la quinta generación de su gama Hybrid junto al direccional HS 5 y el motriz HD 5.",
+      "El salto frente a su antecesor (el Conti Hybrid HT 3+) va directo a la planilla de costos de cualquier transportista: suma un 15 % más de kilometraje, alcanza calificación B en adherencia sobre mojado y nota máxima A en ruido exterior, e integra conectividad digital desde fábrica.",
+    ],
+    sections: [
+      {
+        id: "ahorro-flotas-y-trilogia-hybrid-5",
+        heading: "Cuánto ahorra un 15 % extra de kilometraje en una flota real",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "Según los cálculos operativos de Continental, en una flota regional típica de 80 semirremolques que promedian 110.000 kilómetros anuales por unidad, lograr un 15 % más de vida útil se traduce en ahorrar alrededor de 32 neumáticos de remolque cada año —además de menos horas de gomería, menos stock inmovilizado y menor huella de CO₂.",
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/conti-hybrid-ht5-1.jpg",
+            alt: "Familia completa Continental Conti Hybrid Generación 5: HS 5 (dirección), HD 5 (tracción) y HT 5 (remolque)",
+            caption:
+              "La familia Conti Hybrid Gen 5 coordina HS 5 (dirección), HD 5 (tracción) y HT 5 (remolque) bajo carcasas preparadas para múltiples vidas mediante recauchutado.",
+          },
+          {
+            type: "callout",
+            tone: "info",
+            title: "El peso real del neumático en el costo operativo",
+            text: "Entre combustible, mantenimiento y recambios, los neumáticos inciden en hasta el 53 % de los costos operativos de una flota comercial. Por eso optimizar resistencia a la rodadura y duración en el remolque impacta de lleno en la rentabilidad.",
+          },
+        ],
+      },
+      {
+        id: "banda-zigzag-rfid-y-conticonnect",
+        heading: "Canales en zigzag, etiqueta A en ruido y sensor inteligente de fábrica",
+        blocks: [
+          {
+            type: "image",
+            src: "/images/revista/articulos/conti-hybrid-ht5-2.jpg",
+            alt: "Vista de estudio del Continental Conti Hybrid HT 5 385/65 R22.5 mostrando sus canales en zigzag y el sensor ContiConnect interior",
+            caption:
+              "Todos los Conti Hybrid HT 5 incorporan chip RFID y sensor inteligente preinstalado compatible con la plataforma ContiConnect.",
+          },
+          {
+            type: "bullets",
+            items: [
+              {
+                lead: "Canales centrales en zigzag y laminillas 2D:",
+                text: "sostienen la mordida en lluvia y piso frío incluso cuando el dibujo ya perdió profundidad, respaldando su etiqueta europea B en mojado.",
+              },
+              {
+                lead: "Ruido exterior Clase A:",
+                text: "cumple las exigencias acústicas más estrictas para operaciones urbanas y corredores nocturnos.",
+              },
+              {
+                lead: "Inteligente de fábrica (RFID + ContiConnect):",
+                text: "permite monitorear presión, temperatura y trazabilidad digital de cada carcasa en tiempo real.",
+              },
+              {
+                lead: "Carcasa recauchutable Gen 5:",
+                text: "construida para soportar múltiples ciclos de recapado de alta calidad.",
+              },
+            ],
+          },
+          {
+            type: "table",
+            headers: ["Especificación", "Continental Conti Hybrid HT 5"],
+            rows: [
+              ["Posición y uso", "Eje de semirremolque / acoplado · Transporte regional y larga distancia"],
+              ["Mejora de kilometraje", "+15 % frente al Conti Hybrid HT 3+"],
+              ["Etiqueta europea", "Mojado Clase B · Ruido exterior Clase A"],
+              ["Medidas de lanzamiento", "385/65 R22.5 y 385/55 R22.5 (más medidas en 2027)"],
+              ["Conectividad y vida útil", "Chip RFID + sensor ContiConnect de serie · Carcasa recauchutable"],
+            ],
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "Con el Conti Hybrid HT 5, Continental completa una oferta de quinta generación difícil de igualar en distribución regional: más kilómetros por cubierta, frenado estable bajo lluvia, silencio Clase A y control digital inteligente desde el primer día.",
+    ],
+    keyTakeaways: [
+      "El Conti Hybrid HT 5 completa la familia regional Gen 5 junto al HS 5 (dirección) y HD 5 (tracción).",
+      "Ofrece +15 % de kilometraje frente al HT 3+, etiqueta B en mojado y calificación máxima A en ruido exterior.",
+      "Llega en 385/65 R22.5 y 385/55 R22.5 con RFID, sensor ContiConnect de fábrica y carcasa lista para recauchutado.",
+    ],
+    faqs: [
+      {
+        question: "¿Qué diferencia hay entre Conti Eco HT 5 y Conti Hybrid HT 5?",
+        answer:
+          "El Conti Eco HT 5 prioriza la mínima resistencia a la rodadura y el máximo ahorro de combustible en rutas largas constantes, mientras que el Conti Hybrid HT 5 está optimizado para transporte regional exigente con más frenadas, curvas, maniobras y desgaste abrasivo.",
+      },
+      {
+        question: "¿Para qué sirve el sensor ContiConnect integrado en la cubierta?",
+        answer:
+          "Permite leer presión y temperatura en forma digital desde el patio o en ruta, detectando pérdidas lentas o recalentamientos antes de dañar la carcasa.",
+      },
+    ],
+    ctaTitle: "¿Cotizás neumáticos Continental de camión y semirremolque para tu flota?",
+    ctaText:
+      "En Le Radial SRL atendemos transportistas en toda la Argentina con factura A y B, asesoramiento técnico y envío gratis desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota del Continental Conti Hybrid HT 5 en la Revista y quiero cotizar cubiertas para semirremolque.",
+  },
+  {
     slug: "dunlop-blue-response-tg-nueva-era-sumitomo-sri-99-medidas",
     editionNumber: "42",
     category: "lanzamientos",
