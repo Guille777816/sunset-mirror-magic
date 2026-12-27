@@ -554,7 +554,7 @@ export function NasserSyncBanner({
             description: descParts.join("\n\n"),
             is_active: true,
             is_featured: false,
-            free_shipping: false,
+            free_shipping: true,
             slug,
           };
         });

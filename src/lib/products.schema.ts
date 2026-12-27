@@ -31,7 +31,7 @@ export const productSchema = z
     catalog_url: z.string().max(2000).nullable().optional(),
     is_active: z.boolean(),
     is_featured: z.boolean(),
-    free_shipping: z.boolean().default(false),
+    free_shipping: z.boolean().default(true),
   })
   .transform((p) => ({
     ...p,

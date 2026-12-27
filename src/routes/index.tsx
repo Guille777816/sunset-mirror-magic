@@ -599,8 +599,8 @@ function Index() {
   );
   // Productos de Oferta y Envío Gratis para el carrusel en movimiento
   const ofertasYEnvio = useMemo(
-    () => products.filter((p) => p.is_featured || p.free_shipping),
-    [products]
+    () => (featured.length > 0 ? featured : products.slice(0, 14)),
+    [featured, products]
   );
   // Carruseles auto-scroll por categoría
   const autos = useMemo(() => products.filter((p) => inCategory(p, "autos")), [products]);
@@ -654,7 +654,7 @@ function Index() {
         <div className="container mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-medium">
             <span className="font-bold bg-[#E3151A] text-white px-2 py-0.5 rounded text-[10px] tracking-wider uppercase">Le Radial</span>
-            <span><strong>15% OFF</strong> por transferencia bancaria · <strong>Envíos a toda la Argentina</strong> · Primeras marcas con garantía.</span>
+            <span><strong>15% OFF</strong> por transferencia bancaria · <strong>🚚 Envío GRATIS a toda la Argentina desde 1 unidad</strong> · Primeras marcas con garantía.</span>
           </div>
           <a
             href={whatsappHref}
@@ -992,7 +992,7 @@ function Index() {
           </div>
           <div className="flex items-center justify-center gap-2 md:justify-start">
             <Truck className="h-4 w-4 shrink-0" />
-            <span>Envíos a todo el país · <strong>Venta directa online</strong>.</span>
+            <span><strong>Envío GRATIS a todo el país</strong> desde 1 cubierta · Venta directa online.</span>
           </div>
         </div>
       </section>
@@ -1033,8 +1033,8 @@ function Index() {
                     <p className="mt-1 text-xs text-neutral-700">O pagá en 6 cuotas fijas con todas las tarjetas a través de Mercado Pago.</p>
                   </div>
                   <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
-                    <div className="text-xs font-extrabold uppercase tracking-wider text-neutral-950">Envíos a toda Argentina</div>
-                    <p className="mt-1 text-xs text-neutral-700">Despacho rápido a domicilio o sucursal y envío gratis llevando el juego de 4.</p>
+                    <div className="text-xs font-extrabold uppercase tracking-wider text-neutral-950">Envío GRATIS a toda Argentina</div>
+                    <p className="mt-1 text-xs text-neutral-700">Envío bonificado desde 1 unidad, con despacho rápido a domicilio o sucursal.</p>
                   </div>
                 </div>
                 <div className="pt-2 flex flex-wrap items-center justify-center md:justify-start gap-3">
@@ -1158,7 +1158,7 @@ function Index() {
       {/* Beneficios */}
       <section className="container mx-auto grid gap-6 px-4 py-16 md:grid-cols-3">
         {[
-          { icon: Truck, title: "Envíos a toda la Argentina", desc: "Coordinamos con transportadoras de confianza a cualquier provincia." },
+          { icon: Truck, title: "Envío GRATIS a toda la Argentina", desc: "Llevando 1, 2, 3 o 4 neumáticos el envío es sin cargo a cualquier provincia." },
           { icon: ShoppingCart, title: "Compra 100% online", desc: "Reservá tu cubierta en minutos y retirá en local o recibí en tu domicilio." },
           { icon: Users, title: "Plan revendedores", desc: "Precios mayoristas y soporte dedicado para gomerías y talleres." },
         ].map((b) => (
@@ -1900,7 +1900,7 @@ function FaqSection({ whatsappHref }: { whatsappHref: string }) {
     },
     {
       q: "¿Cómo es el envío y qué respaldo tengo si se demora o no llega?",
-      a: "Realizamos envíos a toda la Argentina a través de transportes y empresas de encomienda de primera línea. Apenas se despachan tus cubiertas, te enviamos por WhatsApp el número de guía y remito para el seguimiento en tiempo real. En el caso eventual de cualquier demora o inconveniente con la empresa transportista, contás tanto con nuestro soporte personalizado por WhatsApp para resolverlo o gestionar el reenvío, como con el respaldo del reclamo en Mercado Pago.",
+      a: "El envío es GRATIS a toda la Argentina desde 1 unidad a través de transportes y empresas de encomienda de primera línea. Apenas se despachan tus cubiertas, te enviamos por WhatsApp el número de guía y remito para el seguimiento en tiempo real. En el caso eventual de cualquier demora o inconveniente con la empresa transportista, contás tanto con nuestro soporte personalizado por WhatsApp para resolverlo o gestionar el reenvío, como con el respaldo del reclamo en Mercado Pago.",
     },
     {
       q: "¿Tienen garantía oficial de fábrica y factura?",

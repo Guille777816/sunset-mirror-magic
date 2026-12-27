@@ -2,14 +2,13 @@ import { useState } from "react";
 import { createFileRoute, Link, useParams, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Phone, ArrowLeft, ShoppingCart, MessageCircle, Download, CreditCard, Minus, Plus, Plane, Copy, Check } from "lucide-react";
+import { Phone, ArrowLeft, ShoppingCart, MessageCircle, Download, CreditCard, Minus, Plus, Plane, Copy, Check, Truck } from "lucide-react";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { getSettings } from "@/lib/settings.functions";
 import { useCart } from "@/lib/cart";
 import { PaymentMethodsWidget } from "@/components/PaymentMethodsWidget";
-import { ProductShippingCalculator } from "@/components/ProductShippingCalculator";
 import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo.constants";
 import tireCar from "@/assets/tire-car.jpg";
 import tireSuv from "@/assets/tire-suv.jpg";
@@ -499,6 +498,22 @@ export const Route = createFileRoute("/producto/$slug")({
           price: Number(p.price_ars),
           itemCondition: "https://schema.org/NewCondition",
           availability: "https://schema.org/InStock",
+          ...(p.free_shipping
+            ? {
+                shippingDetails: {
+                  "@type": "OfferShippingDetails",
+                  shippingRate: {
+                    "@type": "MonetaryAmount",
+                    value: 0,
+                    currency: "ARS",
+                  },
+                  shippingDestination: {
+                    "@type": "DefinedRegion",
+                    addressCountry: "AR",
+                  },
+                },
+              }
+            : {}),
           seller: {
             "@type": "Organization",
             name: "Le Radial SRL",
@@ -812,6 +827,12 @@ function ProductDetail() {
                 <Check className="h-3.5 w-3.5 stroke-[3]" />
                 STOCK
               </span>
+              {p.free_shipping && (
+                <span className="inline-flex items-center gap-1 rounded-lg bg-green-600 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-white shadow-xs">
+                  <Truck className="h-3.5 w-3.5" />
+                  Envío gratis
+                </span>
+              )}
               {isBrasil && (
                 <span className="inline-flex items-center gap-1 rounded-lg border border-yellow-400/70 bg-emerald-950 px-2.5 py-1 text-xs font-black uppercase tracking-wider text-yellow-300 shadow-xs">
                   🇧🇷 Brasil
@@ -942,6 +963,7 @@ function ProductDetail() {
                 {[
                   { label: "1 cubierta", q: 1 },
                   { label: "2 cubiertas (par)", q: 2 },
+                  { label: "3 cubiertas", q: 3 },
                   { label: "4 cubiertas (juego completo)", q: 4 },
                 ].map((item) => (
                   <button
@@ -958,6 +980,13 @@ function ProductDetail() {
                   </button>
                 ))}
               </div>
+
+              {p.free_shipping && (
+                <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-2 text-xs font-bold text-emerald-800">
+                  <Truck className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <span>Envío GRATIS a todo el país llevando 1, 2, 3 o 4 cubiertas.</span>
+                </div>
+              )}
 
               {selectedQty > 1 && (
                 <div className="border-t border-neutral-200/80 pt-2 flex items-baseline justify-between text-xs">
@@ -1086,11 +1115,22 @@ function ProductDetail() {
               />
             )}
 
-            {/* Cuadro de Medidas y Cotizador de Envíos */}
-            <ProductShippingCalculator
-              size={p.size}
-              selectedQty={selectedQty}
-            />
+            {/* Envío GRATIS a todo el país (cotizador oculto) */}
+            {p.free_shipping && (
+              <div className="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 shadow-2xs">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white shadow-xs">
+                  <Truck className="h-5 w-5" />
+                </div>
+                <div className="text-xs sm:text-sm leading-snug">
+                  <p className="font-black uppercase tracking-wider text-emerald-900">
+                    Envío GRATIS a toda la Argentina desde 1 unidad
+                  </p>
+                  <p className="mt-1 text-emerald-800/90">
+                    Sin costo adicional llevando 1, 2, 3 o 4 neumáticos. Despacho rápido a domicilio o sucursal con número de seguimiento por WhatsApp.
+                  </p>
+                </div>
+              </div>
+            )}
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-black uppercase tracking-wider text-white shadow-xs">

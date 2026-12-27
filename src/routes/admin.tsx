@@ -90,7 +90,7 @@ function setOpenForm(v: any | null) {
 const empty: Product = {
   brand: "", model: "", size: "", categories: ["autos"],
   price_ars: 0, stock: 0, image_url: null, description: null, catalog_url: null,
-  is_active: true, is_featured: false, free_shipping: false,
+  is_active: true, is_featured: false, free_shipping: true,
 };
 
 const NORMALIZE_CAT: Record<string, string> = {

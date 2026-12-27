@@ -421,6 +421,10 @@ function CartDrawer() {
                       <span>+{format(ivaAmount)}</span>
                     </div>
                   )}
+                  <div className="flex justify-between font-bold text-emerald-700">
+                    <span>🚚 Envío a todo el país</span>
+                    <span>GRATIS</span>
+                  </div>
                   <div className="flex items-baseline justify-between border-t border-neutral-200/80 pt-2 text-sm">
                     <span className="font-black uppercase tracking-wider text-secondary">Total a abonar</span>
                     <span className="text-xl font-black text-emerald-600">
@@ -443,7 +447,7 @@ function CartDrawer() {
                     <span>Compra directa segura · Le Radial SRL</span>
                   </div>
                   <p className="text-[10.5px] text-emerald-900/90 leading-snug">
-                    CUIT 20-32103312-2 · Parque Industrial Ezeiza · <strong>Factura A y B</strong> · Garantía oficial 5 años · Envío a todo el país.
+                    CUIT 20-32103312-2 · Parque Industrial Ezeiza · <strong>Factura A y B</strong> · Garantía oficial 5 años · <strong>Envío GRATIS a todo el país desde 1 unidad</strong>.
                   </p>
                   <p className="text-[10px] text-emerald-800/80">
                     6 cuotas sin interés con Visa, Mastercard y tarjetas bancarias (American Express no aplica sin interés). ¿Querés pagar con 2 tarjetas o seña? Coordinamos por WhatsApp.
