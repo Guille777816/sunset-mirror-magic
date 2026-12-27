@@ -2,6 +2,135 @@ import type { RevistaArticle } from "@/data/revista-articulos";
 
 export const LANZAMIENTOS_ESPECIALES_1: RevistaArticle[] = [
   {
+    slug: "michelin-primacy-5-energy-y-pilot-sport-5-energy-triple-a",
+    editionNumber: "41",
+    category: "lanzamientos",
+    kicker: "Lanzamientos · Eficiencia y Alta Performance",
+    title:
+      "Michelin estrena los nuevos Primacy 5 energy™ y Pilot Sport 5 energy™: calificación Triple A y eficiencia energética sin resignar agarre",
+    subtitle:
+      "Las dos nuevas gamas de verano rompen la vieja disyuntiva entre frenar corto, durar más kilómetros y bajar el consumo —en autos nafteros, híbridos o 100 % eléctricos.",
+    excerpt:
+      "El Primacy 5 energy™ logra Triple A en la etiqueta europea (frenado en lluvia, consumo y ruido) con hasta +70 km extra de autonomía en EV, mientras el Pilot Sport 5 energy™ fue validado a 300 km/h constantes durante casi ocho días.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Lanzamientos y Pruebas · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "6 min de lectura",
+    coverImage: "/images/revista/articulos/michelin-energy-5-3.jpg",
+    coverAlt:
+      "Vehículo deportivo gris rodando sobre asfalto mojado equipado con el nuevo Michelin Pilot Sport 5 energy",
+    coverCaption:
+      "Con Primacy 5 energy™ y Pilot Sport 5 energy™, Michelin une bajo consumo, larga vida útil y frenado de referencia tanto en autos a combustión como eléctricos.",
+    introParagraphs: [
+      "Durante décadas, elegir neumáticos de verano obligaba a resignar algo: si buscabas máximo agarre y frenada deportiva, sacrificabas consumo y duración; si priorizabas una cubierta ecológica ahorradora, perdías mordida en lluvia o tacto de volante. Con el lanzamiento doble de Michelin Primacy 5 energy™ y Michelin Pilot Sport 5 energy™, la casa francesa busca cerrar definitivamente esa brecha.",
+      "El verano sigue concentrando cerca del 80 % de las ventas mundiales de neumáticos, y ambas novedades fueron pensadas desde cero para rendir por igual en autos nafteros, diésel, híbridos y 100 % eléctricos.",
+    ],
+    sections: [
+      {
+        id: "primacy-5-energy-triple-a",
+        heading: "Michelin Primacy 5 energy™: etiqueta Triple A y hasta +70 km por carga en eléctricos",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "Pensado para autos familiares, sedanes y SUV de uso diario, el Primacy 5 energy™ se destaca por alcanzar la codiciada calificación Triple A en la etiqueta europea: A en frenado sobre mojado, A en eficiencia energética y A en ruido exterior.",
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/michelin-energy-5-4.jpg",
+            alt: "Auto eléctrico enchufado a cargador mostrando el neumático Michelin Primacy 5 energy en primer plano",
+            caption:
+              "La baja resistencia a la rodadura del Primacy 5 energy™ suma hasta un 10 % de autonomía (hasta +70 km por carga) en autos eléctricos y hasta 6 % menos de combustible en térmicos.",
+          },
+          {
+            type: "bullets",
+            items: [
+              {
+                lead: "Frenado en lluvia 8 % más corto (nuevo y usado):",
+                text: "todas sus 33 medidas llevan etiqueta A en mojado y mejoran un 8 % la frenada frente a su antecesor tanto recién estrenado como desgastado hasta los 2 mm.",
+              },
+              {
+                lead: "Tecnología Energy Passive 2.0:",
+                text: "combina elastómeros de última generación y nueva resina para liderar la duración kilométrica de su categoría en Europa, incluso en eléctricos pesados.",
+              },
+              {
+                lead: "Ahorro medible:",
+                text: "hasta 6 % menos de combustible (equivalente a unos € 169 y 327 kg de CO₂ ahorrados) y hasta +10 % / +70 km de autonomía en EV.",
+              },
+              {
+                lead: "Silencio Clase A:",
+                text: "reduce hasta cuatro veces el nivel de ruido percibido frente a un neumático de clasificación C.",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "pilot-sport-5-energy-300kmh",
+        heading: "Michelin Pilot Sport 5 energy™: espíritu deportivo validado a 300 km/h constantes",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "Para quienes no quieren renunciar a una conducción precisa y enérgica pero valoran la eficiencia y el kilometraje, el nuevo Pilot Sport 5 energy™ combina tecnologías de pista con calificación A en resistencia a la rodadura —algo rarísimo en el segmento deportivo.",
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/michelin-energy-5-1.jpg",
+            alt: "Neumático Michelin Pilot Sport 5 energy sobre ruta de montaña con curvas",
+            caption:
+              "Disponible en 19 medidas de 18 a 21 pulgadas, el Pilot Sport 5 energy™ une tecnología Dynamic Response, compuesto Grip Adaptive y MaxTouch®.",
+          },
+          {
+            type: "paragraph",
+            text: "Su capacidad extrema se puso a prueba en el récord mundial del Mercedes-AMG GT XX, manteniendo una velocidad media constante de 300 km/h durante casi ocho días seguidos gracias a la arquitectura Dynamic Response, el compuesto Grip Adaptive, la huella uniforme MaxTouch® y el compuesto Energy Passive integrado en los hombros.",
+          },
+        ],
+      },
+      {
+        id: "comparativa-ambas-gamas",
+        heading: "Comparativa rápida: ¿cuál te conviene elegir?",
+        blocks: [
+          {
+            type: "table",
+            headers: ["Característica", "Michelin Primacy 5 energy™", "Michelin Pilot Sport 5 energy™"],
+            rows: [
+              ["Perfil de conductor", "Confort, familia, ruta larga y máxima eficiencia", "Conducción deportiva precisa con bajo consumo"],
+              ["Medidas y rodados", "33 medidas · 16 a 19 pulgadas", "19 medidas · 18 a 21 pulgadas"],
+              ["Eficiencia energética", "Clase A (-6 % combustible / +10 % autonomía EV)", "Clase A (compuesto Energy Passive en hombros)"],
+              ["Frenado en mojado", "Clase A (-8 % distancia, nuevo y a 2 mm)", "Compuesto Grip Adaptive de máxima adherencia"],
+              ["Tecnologías clave", "Energy Passive 2.0 · Ruido Clase A", "Dynamic Response · MaxTouch® · Validado a 300 km/h"],
+            ],
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "Con estas dos gamas —52 medidas iniciales en total—, Michelin demuestra que la próxima década de los neumáticos premium no obliga a elegir entre seguridad bajo tormenta, autonomía y duración kilométrica.",
+    ],
+    keyTakeaways: [
+      "Michelin Primacy 5 energy™ (33 medidas, 16\"–19\") logra Triple A europea, -8 % de frenada en lluvia (incluso desgastado a 2 mm) y hasta +70 km de autonomía EV.",
+      "Michelin Pilot Sport 5 energy™ (19 medidas, 18\"–21\") une ADN deportivo (Dynamic Response, MaxTouch®) con etiqueta A en resistencia a la rodadura.",
+      "El Pilot Sport 5 energy™ fue validado en el récord del Mercedes-AMG GT XX rodando a 300 km/h promedio durante casi 8 días.",
+    ],
+    faqs: [
+      {
+        question: "¿Qué significa que un neumático sea «Triple A» en la etiqueta europea?",
+        answer:
+          "Significa que obtuvo la calificación máxima (A) en los tres rubros evaluados simultáneamente: adherencia/frenado sobre mojado, eficiencia energética (baja resistencia a la rodadura) y nivel mínimo de ruido exterior.",
+      },
+      {
+        question: "¿Tienen cubiertas Michelin Primacy y Pilot Sport en Le Radial?",
+        answer:
+          "Sí, contamos con líneas Michelin Primacy y Pilot Sport en amplio abanico de medidas, con 15% OFF por transferencia o 6 cuotas fijas y envío gratis a todo el país desde 1 unidad.",
+      },
+    ],
+    ctaTitle: "¿Buscás Michelin Primacy o Pilot Sport para tu auto o SUV?",
+    ctaText:
+      "Consultanos tu medida en Le Radial SRL y recibí asesoramiento directo con envío gratis a toda la Argentina desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota de los nuevos Michelin Primacy 5 energy y Pilot Sport 5 energy en la Revista y quiero consultar mi medida.",
+  },
+  {
     slug: "bkt-multimax-mp-527-manipuladores-telescopicos-cargadoras-4000-horas",
     editionNumber: "40",
     category: "camiones-y-clasicos",
