@@ -356,7 +356,8 @@ export function RevistaHomeView() {
                     : "text-stone-700 hover:bg-stone-200/80"
                 }`}
               >
-                {REVISTA_CATEGORY_META[cat].label}
+                {REVISTA_CATEGORY_META[cat].label} (
+                {REVISTA_ARTICLES.filter((a) => a.category === cat).length})
               </button>
             ))}
           </nav>
@@ -485,10 +486,14 @@ export function RevistaHomeView() {
                         />
                       </div>
                     </Link>
-                    <div className="mt-3 flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary">
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-primary">
                       <span>Edición N° {art.editionNumber}</span>
                       <span>·</span>
                       <span>{REVISTA_CATEGORY_META[art.category].shortLabel}</span>
+                      <span className="text-stone-400">·</span>
+                      <span className="font-semibold text-stone-500 normal-case tracking-normal">
+                        {art.publishedLabel}
+                      </span>
                     </div>
                     <Link
                       to="/revista/$marca"
@@ -849,7 +854,7 @@ export function RevistaArticleView({ article }: { article: RevistaArticle }) {
                   Seguí leyendo en Revista Le Radial
                 </h3>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  {otherArticles.slice(0, 2).map((other) => (
+                  {otherArticles.slice(0, 4).map((other) => (
                     <Link
                       key={other.slug}
                       to="/revista/$marca"

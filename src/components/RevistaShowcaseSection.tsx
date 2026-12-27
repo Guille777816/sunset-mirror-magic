@@ -8,6 +8,7 @@ import {
 export function RevistaShowcaseSection() {
   const lead = REVISTA_ARTICLES[0];
   if (!lead) return null;
+  const recentHeadlines = REVISTA_ARTICLES.slice(1, 4);
 
   return (
     <section
@@ -20,18 +21,39 @@ export function RevistaShowcaseSection() {
           <div className="lg:col-span-5 space-y-5 text-center lg:text-left">
             <span className="inline-flex items-center gap-2 border border-stone-900/20 bg-white px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.22em] text-primary">
               <Newspaper className="h-3.5 w-3.5" />
-              Revista Le Radial · Edición N° {lead.editionNumber}
+              Revista Le Radial · {REVISTA_ARTICLES.length} Notas Publicadas
             </span>
 
             <h2 className="font-editorial text-4xl font-bold tracking-tight text-stone-950 sm:text-5xl leading-[1.06]">
-              El diario técnico para entender tus neumáticos
+              Actualidad, técnica y seguridad en neumáticos
             </h2>
 
             <p className="text-sm sm:text-base text-stone-700 leading-relaxed max-w-xl mx-auto lg:mx-0">
-              Informes a fondo, guías de taller y seguridad vial explicados con
-              claridad y fotos reales. Aprendé a cuidar tus cubiertas, evitar
-              riesgos y elegir con criterio técnico.
+              Novedades globales del rubro, lanzamientos, mantenimiento de taller
+              y seguridad vial explicados con claridad por nuestro equipo técnico.
             </p>
+
+            {recentHeadlines.length > 0 && (
+              <div className="border-t border-stone-300 pt-3.5 text-left space-y-2">
+                <div className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-stone-500">
+                  También en la edición de diciembre
+                </div>
+                <ul className="space-y-1.5">
+                  {recentHeadlines.map((art) => (
+                    <li key={art.slug}>
+                      <Link
+                        to="/revista/$marca"
+                        params={{ marca: art.slug }}
+                        className="group flex items-start gap-2 text-xs sm:text-[13px] font-bold text-stone-800 hover:text-primary transition leading-snug"
+                      >
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                        <span className="line-clamp-1">{art.title}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
               <Link
@@ -46,7 +68,7 @@ export function RevistaShowcaseSection() {
                 to="/revista"
                 className="inline-flex items-center gap-2 border border-stone-900 bg-white px-6 py-3.5 text-xs font-extrabold uppercase tracking-[0.16em] text-stone-900 transition hover:bg-stone-900 hover:text-white"
               >
-                Abrir la Revista
+                Ver las {REVISTA_ARTICLES.length} notas
               </Link>
             </div>
           </div>

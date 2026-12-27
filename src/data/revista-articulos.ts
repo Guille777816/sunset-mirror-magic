@@ -1,4 +1,9 @@
+import { DICIEMBRE_2026_PARTE_1 } from "@/data/revista/diciembre-2026-parte1";
+import { DICIEMBRE_2026_PARTE_2 } from "@/data/revista/diciembre-2026-parte2";
+
 export type RevistaCategory =
+  | "actualidad"
+  | "lanzamientos"
   | "seguridad-vial"
   | "guias-tecnicas"
   | "mantenimiento"
@@ -8,12 +13,14 @@ export const REVISTA_CATEGORY_META: Record<
   RevistaCategory,
   { label: string; shortLabel: string }
 > = {
+  actualidad: { label: "Actualidad del Sector", shortLabel: "Actualidad" },
+  lanzamientos: { label: "Lanzamientos", shortLabel: "Lanzamientos" },
   "seguridad-vial": { label: "Seguridad Vial", shortLabel: "Seguridad" },
   "guias-tecnicas": { label: "Guías Técnicas", shortLabel: "Técnica" },
   mantenimiento: { label: "Mantenimiento", shortLabel: "Mantenimiento" },
   "camiones-y-clasicos": {
-    label: "Camiones y Clásicos",
-    shortLabel: "Camiones y Clásicos",
+    label: "Camiones, Agro y 4x4",
+    shortLabel: "Camiones y 4x4",
   },
 };
 
@@ -72,7 +79,7 @@ export interface RevistaArticle {
   ctaWhatsappText: string;
 }
 
-export const REVISTA_ARTICLES: RevistaArticle[] = [
+const EDICION_BASE: RevistaArticle[] = [
   {
     slug: "son-peligrosas-las-llantas-partidas",
     editionNumber: "01",
@@ -602,10 +609,16 @@ export const REVISTA_ARTICLES: RevistaArticle[] = [
     ],
     ctaTitle: "¿Estás renovando las cubiertas de tu camioneta, SUV o camión?",
     ctaText:
-      "En Le Radial SRL te asesoramos con medidas reales para autos, pickups, utilitarios, camiones y maquinaria agrícola, con stock en primeras marcas y envíos a todo el país.",
+      "En Le Radial SRL te asesoramos con medidas reales para autos, pickups, utilitarios, camiones y maquinaria agrícola, con stock en primeras marcas y envío gratis a todo el país desde 1 unidad.",
     ctaWhatsappText:
       "Hola Le Radial, leí la nota sobre llantas partidas en la Revista y quiero consultar por cubiertas para mi vehículo.",
   },
+];
+
+export const REVISTA_ARTICLES: RevistaArticle[] = [
+  ...DICIEMBRE_2026_PARTE_1,
+  ...DICIEMBRE_2026_PARTE_2,
+  ...EDICION_BASE,
 ];
 
 export function getRevistaArticle(slug: string): RevistaArticle | undefined {
