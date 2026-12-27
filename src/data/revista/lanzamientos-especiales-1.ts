@@ -2,6 +2,118 @@ import type { RevistaArticle } from "@/data/revista-articulos";
 
 export const LANZAMIENTOS_ESPECIALES_1: RevistaArticle[] = [
   {
+    slug: "dunlop-blue-response-tg-nueva-era-sumitomo-sri-99-medidas",
+    editionNumber: "42",
+    category: "lanzamientos",
+    kicker: "Lanzamientos · Nueva Era Dunlop",
+    title:
+      "Dunlop abre una nueva etapa bajo Sumitomo (SRI) con el BLUE RESPONSE TG: 99 medidas Touring para autos, SUV y eléctricos",
+    subtitle:
+      "Primer modelo diseñado conjuntamente por los equipos de Dunlop en Alemania y Japón tras la adquisición de la marca en 2025, llega en rodados de 15 a 21 pulgadas con foco en frenado en lluvia, silencio y larga duración.",
+    excerpt:
+      "Con banda inteligente de tres nervios, cadenas de polímeros más largas contra la abrasión y canales conectados que suavizan el flujo de aire para bajar el ruido interior, marca el relanzamiento europeo de Dunlop.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Lanzamientos e Industria · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "5 min de lectura",
+    coverImage: "/images/revista/articulos/dunlop-blue-response-tg-1.jpg",
+    coverAlt:
+      "Neumático Dunlop BLUE RESPONSE TG sobre fondo oscuro con estelas doradas simbolizando su nueva etapa industrial",
+    coverCaption:
+      "Presentado oficialmente en Sevilla, el BLUE RESPONSE TG inaugura la etapa de Dunlop bajo la conducción de Sumitomo Rubber Industries (SRI).",
+    introParagraphs: [
+      "El mercado mundial del neumático vivió un hito histórico en 2025 cuando Sumitomo Rubber Industries (SRI) adquirió los derechos de la icónica marca Dunlop para turismos en Europa. Ahora llega el primer fruto concreto de esa nueva etapa: el Dunlop BLUE RESPONSE TG, un neumático premium de verano diseñado para autos y SUV —compatibles con motores nafteros, diésel, híbridos y 100 % eléctricos.",
+      "Las siglas «TG» responden a «Touring», reflejando su misión principal: ofrecer seguridad en frenado bajo lluvia, alta estabilidad en ruta y confort silencioso durante miles de kilómetros.",
+    ],
+    sections: [
+      {
+        id: "diseno-tres-nervios-y-hombros",
+        heading: "Tres nervios centrales contra el agua y hombros rígidos para curvas precisas",
+        blocks: [
+          {
+            type: "image",
+            src: "/images/revista/articulos/dunlop-blue-response-tg-2.jpg",
+            alt: "Primer plano lateral del neumático Dunlop BLUE RESPONSE TG mostrando el marcaje y los surcos del hombro",
+            caption:
+              "Desarrollado por ingenieros en Alemania y Japón y fabricado en la moderna planta de SRI en Turquía.",
+          },
+          {
+            type: "bullets",
+            items: [
+              {
+                lead: "Banda inteligente de tres nervios:",
+                text: "expulsa rápidamente el agua fuera de la huella de contacto, manteniendo firmeza a velocidad de autopista y seguridad al cambiar de carril bajo lluvia.",
+              },
+              {
+                lead: "Hombro con surcos en ángulo preciso:",
+                text: "incrementa la rigidez estructural para evitar que los bloques se deformen bajo carga, logrando una transferencia uniforme de fuerzas al frenar o doblar.",
+              },
+              {
+                lead: "Cadenas de polímeros más largas:",
+                text: "el nuevo compuesto combate la abrasión y ralentiza el desgaste, estirando el kilometraje sin sacrificar agarre.",
+              },
+              {
+                lead: "Flujo de aire suavizado (menos ruido):",
+                text: "la conexión entre surcos laterales y canales continuos amortigua vibraciones y reduce el zumbido dentro del habitáculo.",
+              },
+            ],
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/dunlop-blue-response-tg-5.jpg",
+            alt: "Detalle macro de la banda asimétrica, los tres nervios y el flanco con marcaje EV y Extra Load del Dunlop BLUE RESPONSE TG",
+            caption:
+              "El diseño asimétrico con marcaje EV y Extra Load en flanco responde al mayor peso y torque de los autos modernos y electrificados.",
+          },
+        ],
+      },
+      {
+        id: "gama-99-medidas-dunlop",
+        heading: "99 medidas de 15 a 21 pulgadas para cubrir todo el parque Touring",
+        blocks: [
+          {
+            type: "table",
+            headers: ["Característica", "Dunlop BLUE RESPONSE TG"],
+            rows: [
+              ["Categoría", "Verano Touring premium para autos y SUV"],
+              ["Cantidad de medidas", "99 dimensiones en lanzamiento"],
+              ["Llantas y perfiles", "De 15 a 21 pulgadas · Series 40 a 65"],
+              ["Códigos de velocidad", "H (210 km/h), V (240 km/h) y W (270 km/h)"],
+              ["Motorizaciones", "Apto combustión interna, híbridos y 100 % eléctricos (EV)"],
+              ["Ingeniería y origen", "Desarrollado en Alemania y Japón · Fabricado por SRI en Turquía"],
+            ],
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "Arrancar su nueva etapa bajo Sumitomo con 99 medidas listas desde el primer día deja claro que Dunlop apunta a recuperar protagonismo fuerte en el segmento Touring, uniendo la tradición deportiva europea de la marca con la ingeniería química japonesa de SRI.",
+    ],
+    keyTakeaways: [
+      "Es el primer neumático Dunlop desarrollado bajo la propiedad de Sumitomo Rubber Industries (SRI) tras la adquisición de 2025.",
+      "Llega con 99 medidas (15 a 21 pulgadas, perfiles 40 a 65, códigos H, V y W) aptas para autos térmicos, híbridos y eléctricos.",
+      "Combina diseño de tres nervios en mojado, cadenas de polímeros más largas contra el desgaste y canales insonorizantes.",
+    ],
+    faqs: [
+      {
+        question: "¿Qué significa la sigla TG en el Dunlop BLUE RESPONSE TG?",
+        answer:
+          "TG es la abreviatura de «Touring», destacando su enfoque en confort de marcha, bajo ruido, estabilidad en ruta y larga duración kilométrica para uso diario y viajes.",
+      },
+      {
+        question: "¿Quién fabrica actualmente los neumáticos Dunlop?",
+        answer:
+          "Desde 2025, Sumitomo Rubber Industries (SRI) adquirió los derechos de Dunlop para turismos en Europa (sumándolos a su operación histórica en otros mercados), combinando ingeniería alemana y japonesa.",
+      },
+    ],
+    ctaTitle: "¿Buscás neumáticos Dunlop para tu auto, SUV o camioneta?",
+    ctaText:
+      "En Le Radial SRL tenemos medidas Dunlop y primeras marcas en stock, con 15% OFF por transferencia o 6 cuotas fijas y envío gratis a todo el país desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota del nuevo Dunlop BLUE RESPONSE TG en la Revista y quiero consultar por cubiertas Dunlop en mi medida.",
+  },
+  {
     slug: "michelin-primacy-5-energy-y-pilot-sport-5-energy-triple-a",
     editionNumber: "41",
     category: "lanzamientos",
