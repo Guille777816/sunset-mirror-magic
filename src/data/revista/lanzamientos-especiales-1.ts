@@ -1,0 +1,708 @@
+import type { RevistaArticle } from "@/data/revista-articulos";
+
+export const LANZAMIENTOS_ESPECIALES_1: RevistaArticle[] = [
+  {
+    slug: "yokohama-geolandar-ht4-highway-terrain-grandes-suv-pickups",
+    editionNumber: "38",
+    category: "lanzamientos",
+    kicker: "Lanzamientos · SUV y Pick-ups",
+    title:
+      "Yokohama lanza el GEOLANDAR H/T4: nueva generación Highway Terrain para grandes SUV y pick-ups con doble diseño de flanco",
+    subtitle:
+      "Sucesor del exitoso H/T G056, debuta en 51 medidas con mayor confort acústico, mejor frenado en mojado, marcaje M+S y sello E+ para camionetas híbridas y eléctricas.",
+    excerpt:
+      "Con bloques centrales amplios, hombros de alta rigidez, secuencia de 5 pasos para bajar el ruido y dos estilos distintos de flanco a elección, el GEOLANDAR H/T4 marca la cuarta generación rutera de la familia.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Especialistas en SUV y Pick-ups · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "5 min de lectura",
+    coverImage: "/images/revista/articulos/yokohama-geolandar-ht4-1.jpg",
+    coverAlt:
+      "Neumático Yokohama GEOLANDAR H/T4 Highway Terrain para grandes SUV y camionetas pick-up",
+    coverCaption:
+      "Cuarta generación de la familia GEOLANDAR H/T (nacida en 1996): pensada para sumar kilómetros en ruta y ciudad con agarre en lluvia y bajo ruido.",
+    introParagraphs: [
+      "Yokohama Rubber puso en marcha el desembarco internacional del nuevo GEOLANDAR H/T4, la cuarta generación de su clásica línea Highway Terrain (H/T) creada en 1996 para grandes SUV y camionetas pick-up. El lanzamiento comenzó en Tailandia y Australia —dos mercados clave de pick-ups medianas y grandes— con un despliegue global progresivo que abarcará 51 medidas.",
+      "Diseñado para reemplazar al reconocido GEOLANDAR H/T G056, el nuevo H/T4 apunta al conductor de camioneta que pasa la mayor parte de su tiempo en autopista, ruta y ciudad y exige larga duración, frenado seguro bajo lluvia y un andar silencioso.",
+    ],
+    sections: [
+      {
+        id: "tecnologia-banda-geolandar-ht4",
+        heading: "Qué cambia frente al G056: más silencio, agarre en mojado y doble flanco",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "El GEOLANDAR H/T4 estrena una banda de rodadura específica con bloques centrales robustos, hombros exteriores de alta rigidez y una secuencia de dibujo en 5 pasos que cancela frecuencias de resonancia para lograr una cabina notablemente más silenciosa.",
+          },
+          {
+            type: "table",
+            headers: ["Característica", "Aporte del Yokohama GEOLANDAR H/T4"],
+            rows: [
+              ["Cobertura de gama", "51 medidas para grandes SUV y pick-ups"],
+              ["Dibujo de banda", "Grandes bloques centrales + hombros rígidos + variación de 5 pasos"],
+              ["Estética personalizable", "Diseño de doble flanco: un estilo distinto en cada costado para elegir al montar"],
+              ["Marcajes en flanco", "M+S (barro y nieve ligera) + distintivo propio E+ (apto híbridos y eléctricos)"],
+              ["Posicionamiento", "Sucesor del H/T G056; convive con GEOLANDAR X-CV y CV G058"],
+            ],
+          },
+          {
+            type: "callout",
+            tone: "info",
+            title: "Ideal para pickups que hacen mucha ruta en Argentina",
+            text: "Si usás tu Hilux, Amarok, Ranger, Frontier o SW4 principalmente en asfalto y autopista, un neumático H/T (Highway Terrain) te da mejor frenado en lluvia, menor consumo y menos zumbido que un taco agresivo de barro.",
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "Enmarcado en la estrategia global de Yokohama de potenciar sus líneas de alto valor agregado —ADVAN, GEOLANDAR y rodados de 18 pulgadas o superiores—, el nuevo H/T4 actualiza uno de los nombres más confiables del universo SUV y pick-up.",
+    ],
+    keyTakeaways: [
+      "El Yokohama GEOLANDAR H/T4 sucede al G056 como cuarta generación Highway Terrain en 51 medidas.",
+      "Mejora resistencia al desgaste, agarre en lluvia, eficiencia de combustible y silencio de marcha.",
+      "Suma doble diseño de flanco (dos estilos a elección), marcaje M+S y sello E+ para vehículos electrificados.",
+    ],
+    faqs: [
+      {
+        question: "¿Qué significa H/T (Highway Terrain) en una cubierta de camioneta?",
+        answer:
+          "Significa que está optimizada para uso predominante en ruta, autopista y ciudad (80–90 % asfalto), priorizando silencio, frenado sobre mojado y larga vida útil frente a una A/T o M/T.",
+      },
+      {
+        question: "¿Qué indica el símbolo E+ de Yokohama en el flanco?",
+        answer:
+          "Es el distintivo propio de Yokohama Rubber para identificar neumáticos preparados para las mayores cargas, torque y exigencias de silencio de los vehículos híbridos y eléctricos.",
+      },
+    ],
+    ctaTitle: "¿Buscás Yokohama GEOLANDAR para tu camioneta o SUV?",
+    ctaText:
+      "En Le Radial SRL tenemos stock real en Yokohama GEOLANDAR H/T, A/T y CV con 15% OFF por transferencia o 6 cuotas fijas y envío gratis desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota del nuevo Yokohama GEOLANDAR H/T4 en la Revista y quiero consultar stock en mi medida.",
+  },
+  {
+    slug: "goodyear-vector-all-season-4-cuatro-estaciones-weatherready",
+    editionNumber: "37",
+    category: "lanzamientos",
+    kicker: "Lanzamientos · Cuatro Estaciones Premium",
+    title:
+      "Goodyear Vector All Season 4: cuatro años de ingeniería y WeatherReady Technology™ para eliminar concesiones todo el año",
+    subtitle:
+      "Desarrollado por más de 70 ingenieros optimizando 50 indicadores de rendimiento, estrena nuevo dibujo en V, lamelillas Diapasón y flanco de alto contraste grabado con láser desde rodado 19.",
+    excerpt:
+      "La marca que inventó el primer neumático cuatro estaciones en 1977 renueva su familia estrella pasando de Vector 4Seasons a Vector All Season 4, buscando máxima consistencia en seco, lluvia y nieve.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Lanzamientos y Pruebas · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "6 min de lectura",
+    coverImage: "/images/revista/articulos/goodyear-vector-as4-1.jpg",
+    coverAlt:
+      "Goodyear Vector All Season 4 en movimiento mostrando su propuesta para las cuatro estaciones",
+    coverCaption:
+      "Tras dedicar el 75 % del desarrollo al refinamiento fino de 50 parámetros, Goodyear renueva su referente cuatro estaciones con foco en consistencia real.",
+    introParagraphs: [
+      "Durante años, muchos automovilistas miraron a las cubiertas cuatro estaciones con cierta desconfianza, creyendo que servían «más o menos bien» pero siempre cedían terreno en algún extremo. Con el nuevo Goodyear Vector All Season 4, la compañía que creó la categoría en 1977 busca enterrar definitivamente ese prejuicio.",
+      "El desarrollo demandó cuatro años de trabajo de más de 70 ingenieros, quienes dedicaron cerca del 75 % del tiempo de investigación y desarrollo al ajuste fino simultáneo de casi 50 indicadores —evitando el clásico dilema donde mejorar frenado en lluvia empeoraba el kilometraje o subía el ruido.",
+    ],
+    sections: [
+      {
+        id: "weatherready-technology",
+        heading: "WeatherReady Technology™ y la evolución de la firma en V",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "El núcleo del Vector All Season 4 es la plataforma WeatherReady Technology™, que integra tres pilares coordinados: agarre multiestación, evacuación activa de agua y eficiencia de rodadura con larga duración.",
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/goodyear-vector-as4-2.jpg",
+            alt: "Vista de estudio del neumático Goodyear Vector All Season 4 mostrando su dibujo direccional en V y flanco de alto contraste",
+            caption:
+              "Dibujo direccional en V patentado con bloques centrales rígidos, lamelillas Diapasón y flanco de alto contraste grabado por láser en rodados de 19 pulgadas o más.",
+          },
+          {
+            type: "bullets",
+            items: [
+              {
+                lead: "Bloques centrales longitudinales rígidos:",
+                text: "sostienen la precisión de dirección y el frenado firme en asfalto seco y caluroso.",
+              },
+              {
+                lead: "Alta densidad de lamelillas Diapasón:",
+                text: "múltiples bordes activos que muerden la calzada húmeda o nevada.",
+              },
+              {
+                lead: "Matriz polimérica con sistema de resinas:",
+                text: "reduce la abrasión y la resistencia a la rodadura sin perder elasticidad en frío.",
+              },
+              {
+                lead: "Flanco de Alto Contraste (19\"+):",
+                text: "nanotextura láser que logra un negro ultra profundo pensado para autos y SUV premium.",
+              },
+            ],
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/goodyear-vector-as4-3.jpg",
+            alt: "Detalle del perfil y la banda direccional en V del Goodyear Vector All Season 4",
+            caption:
+              "La transición de nombre de Vector 4Seasons a Vector All Season refleja el nuevo estándar de consistencia de Goodyear ante climas cambiantes.",
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "Al pasar del histórico nombre Vector 4Seasons al nuevo Vector All Season 4, Goodyear refuerza su liderazgo en un segmento que no para de crecer entre conductores que quieren un solo juego de cubiertas confiable los 12 meses del año.",
+    ],
+    keyTakeaways: [
+      "Desarrollado durante 4 años por más de 70 ingenieros optimizando cerca de 50 parámetros de rendimiento.",
+      "Estrena WeatherReady Technology™, dibujo direccional en V patentado y lamelillas Diapasón.",
+      "A partir de 19 pulgadas incorpora Flanco de Alto Contraste con nanotextura láser de acabado negro profundo.",
+    ],
+    faqs: [
+      {
+        question: "¿Por qué Goodyear cambió el nombre de Vector 4Seasons a Vector All Season?",
+        answer:
+          "Para unificar su posicionamiento global y subrayar un estándar técnico más exigente en consistencia frente a amplias variaciones de temperatura y peso de los autos modernos.",
+      },
+      {
+        question: "¿Para qué sirve el dibujo direccional en V de la línea Vector?",
+        answer:
+          "El patrón en V canaliza el agua desde el centro hacia los laterales de forma continua, elevando la resistencia al aquaplaning en rutas bajo lluvia intensa.",
+      },
+    ],
+    ctaTitle: "¿Querés consultar cubiertas Goodyear para tu auto o SUV?",
+    ctaText:
+      "En Le Radial SRL tenemos Goodyear en stock real con 15% OFF por transferencia o 6 cuotas fijas y envío gratis a todo el país desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota del nuevo Goodyear Vector All Season 4 en la Revista y quiero consultar medidas Goodyear.",
+  },
+  {
+    slug: "general-tire-grabber-at3-plus-todoterreno-all-season-3pmsf",
+    editionNumber: "36",
+    category: "camiones-y-clasicos",
+    kicker: "4x4 y Pick-ups · Lanzamiento All Terrain",
+    title:
+      "General Tire renueva su referente 4x4 con el nuevo Grabber AT3 Plus: más agarre en lluvia y nieve, y medidas de 15 a 22 pulgadas",
+    subtitle:
+      "Con certificación 3PMSF en toda la gama, tecnologías TracGen, Comfort Balance y Duragen, y versiones LT reforzadas (LRD y LRE), sube la vara para pick-ups y SUV todoterreno.",
+    excerpt:
+      "La marca del grupo Continental perfecciona al exitoso Grabber AT3 sumando mayor tracción invernal, mejor frenado sobre mojado y confort en viajes largos de ruta sin perder dureza fuera de camino.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Especialistas en 4x4 y Camionetas · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "5 min de lectura",
+    coverImage: "/images/revista/articulos/general-grabber-at3-plus-5.jpg",
+    coverAlt:
+      "Neumático todoterreno General Tire Grabber AT3 Plus montado en vehículo 4x4",
+    coverCaption:
+      "El nuevo Grabber AT3 Plus combina aspecto robusto de hombro marcado con mejoras simultáneas en lluvia, nieve (3PMSF) y silencio en autopista.",
+    introParagraphs: [
+      "El General Tire Grabber AT3 es desde hace años uno de los neumáticos All Terrain más elegidos por dueños de pick-ups y SUV que combinan trabajo rural, ruta y aventura. Ahora, la firma perteneciente al grupo Continental presenta su evolución directa: el nuevo General Tire Grabber AT3 Plus.",
+      "Pensado como una solución todoterreno para las cuatro estaciones —con símbolo de montaña y copo de nieve 3PMSF en el 100 % de sus medidas—, el AT3 Plus mejora la tracción sobre nieve y el agarre en asfalto mojado respecto de su antecesor, manteniendo la durabilidad y el confort en viajes largos.",
+    ],
+    sections: [
+      {
+        id: "tecnologias-4x4-general-tire",
+        heading: "Las 3 tecnologías clave que equipan al Grabber AT3 Plus",
+        blocks: [
+          {
+            type: "bullets",
+            items: [
+              {
+                lead: "TracGen:",
+                text: "bloques grandes y abiertos con múltiples aristas de agarre que traccionan firme en ripio, tierra suelta y barro, conservando precisión en el asfalto.",
+              },
+              {
+                lead: "Comfort Balance:",
+                text: "compuesto y distribución de tacos diseñados para amortiguar la rodadura y reducir el ruido interior en viajes extensos de ruta.",
+              },
+              {
+                lead: "Duragen:",
+                text: "goma resistente a cortes y astillamientos, bloques reforzados y expulsores de piedras integrados para proteger la carcasa en piedra filosa.",
+              },
+            ],
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/general-grabber-at3-plus-6.jpg",
+            alt: "Vista detallada del diseño todoterreno y hombros agresivos del General Tire Grabber AT3 Plus",
+            caption:
+              "Diseño de flanco robusto con hombros protectores marcados, pensado para resistir roces laterales en huellas de piedra y barro.",
+          },
+        ],
+      },
+      {
+        id: "rango-de-medidas-y-lt",
+        heading: "Cobertura de 15 a 22 pulgadas y versiones reforzadas LT",
+        blocks: [
+          {
+            type: "table",
+            headers: ["Especificación", "Detalle del General Tire Grabber AT3 Plus"],
+            rows: [
+              ["Llantas cubiertas", "De 15 a 22 pulgadas"],
+              ["Anchos y perfiles", "Anchos de 195 a 315 mm · Perfiles de 80 % a 40 %"],
+              ["Versiones de carga pesada", "Opciones LT (Light Truck) con especificaciones LRD y LRE"],
+              ["Velocidad máxima", "Hasta 240 km/h según medida"],
+              ["Certificación y etiqueta", "3PMSF en toda la gama · Mojado C · Ruido B · Rodadura D (típico)"],
+            ],
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/general-grabber-at3-plus-4.jpg",
+            alt: "Vista de estudio del dibujo All Terrain del General Tire Grabber AT3 Plus",
+            caption:
+              "Banda funcional con protectores contra piedras y canales abiertos para evacuar agua, barro y nieve.",
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "Con versiones reforzadas LT (LRD y LRE) para pickups cargadas y medidas hasta 22 pulgadas para SUV modernos, el Grabber AT3 Plus llega listo para sostener el legado todoterreno de General Tire con un plus claro de seguridad en lluvia y frío.",
+    ],
+    keyTakeaways: [
+      "Evolución directa del Grabber AT3 con mayor tracción en nieve, mejor agarre en mojado y símbolo 3PMSF en toda la gama.",
+      "Integra tecnologías TracGen (tracción), Comfort Balance (bajo ruido en ruta) y Duragen (anticortes y expulsores de piedras).",
+      "Cubre de 15 a 22 pulgadas (195 a 315 mm), incluyendo medidas LT reforzadas LRD y LRE.",
+    ],
+    faqs: [
+      {
+        question: "¿Qué significan las siglas LT, LRD y LRE en un neumático 4x4?",
+        answer:
+          "LT (Light Truck) identifica construcción reforzada para camionetas y pickups; LRD (8 telas equivalentes) y LRE (10 telas equivalentes) indican rangos de carga superiores ideales para trabajo pesado, ripio y carga en caja.",
+      },
+      {
+        question: "¿General Tire pertenece al grupo Continental?",
+        answer:
+          "Sí. General Tire es una histórica marca estadounidense con más de un siglo de trayectoria que forma parte de Continental, compartiendo ingeniería y estándares de calidad alemanes.",
+      },
+    ],
+    ctaTitle: "¿Buscás General Tire Grabber para tu camioneta o 4x4?",
+    ctaText:
+      "En Le Radial SRL tenemos General Tire Grabber y las mejores líneas A/T en stock, con 15% OFF por transferencia o 6 cuotas fijas y envío gratis desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota del nuevo General Tire Grabber AT3 Plus en la Revista y quiero consultar por cubiertas para mi 4x4.",
+  },
+  {
+    slug: "cooper-amplia-gama-all-season-autos-suv-furgonetas-3pmsf",
+    editionNumber: "35",
+    category: "lanzamientos",
+    kicker: "Lanzamientos · Autos, SUV y Utilitarios",
+    title:
+      "Cooper refuerza su gama All-Season con 102 medidas certificadas 3PMSF y listas para autos y furgonetas eléctricas",
+    subtitle:
+      "Con 84 referencias en Cooper All-Season (14 a 20\") y 18 en Cooper All-Season Van (15 a 17\"), la histórica marca alcanza un 89 % de cobertura de mercado con foco en durabilidad real.",
+    excerpt:
+      "Apoyada en más de 100 años de trayectoria, Cooper apuesta por la simplicidad y la robustez con laminado 3D, desgaste uniforme y carcasas reforzadas para utilitarios de trabajo diario.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Lanzamientos y Flotas · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "4 min de lectura",
+    coverImage: "/images/revista/articulos/cooper-all-season-1.jpg",
+    coverAlt:
+      "Neumático Cooper All-Season para autos y SUV con diseño cuatro estaciones certificado 3PMSF",
+    coverCaption:
+      "La renovada oferta Cooper All-Season cubre el 89 % del parque de autos, SUV y furgonetas con certificación invernal 3PMSF y aptitud EV.",
+    introParagraphs: [
+      "Con más de un siglo fabricando neumáticos reconocidos por su carácter robusto y sin vueltas, Cooper Tires dio un paso fuerte en el segmento cuatro estaciones al ampliar su cartera con los modelos Cooper All-Season (autos y SUV) y Cooper All-Season Van (utilitarios y furgonetas).",
+      "La ampliación permite alcanzar una cobertura de mercado del 89 %, ofreciendo a conductores particulares y flotas comerciales una sola cubierta confiable para enfrentar lluvia, calor de verano y mañanas heladas sin cambios estacionales.",
+    ],
+    sections: [
+      {
+        id: "cooper-all-season-y-van",
+        heading: "Dos líneas complementarias: autos/SUV y utilitarios de reparto",
+        blocks: [
+          {
+            type: "table",
+            headers: ["Modelo", "Vehículos", "Referencias y rodados", "Claves técnicas"],
+            rows: [
+              [
+                "Cooper All-Season",
+                "Autos compactos, sedanes y SUV",
+                "84 referencias · 14 a 20 pulgadas",
+                "Laminado 3D para frenado todo el año, huella de desgaste parejo, 3PMSF y apto EV.",
+              ],
+              [
+                "Cooper All-Season Van",
+                "Furgonetas y utilitarios comerciales",
+                "18 referencias · 15 a 17 pulgadas",
+                "Carcasa reforzada para cargas pesadas, surcos profundos de alto kilometraje, 3PMSF y apto EV.",
+              ],
+            ],
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/cooper-all-season-3.jpg",
+            alt: "Neumático Cooper All-Season Van reforzado para furgonetas y utilitarios de carga",
+            caption:
+              "El Cooper All-Season Van combina carcasa de carga intensiva y gran densidad de laminillas para garantizar seguridad en flotas de reparto los 365 días.",
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "Tanto en autos familiares como en furgonetas de reparto que no pueden frenar por mal clima, la apuesta de Cooper reúne tres atributos muy buscados: cobertura de medidas real, sello 3PMSF y compatibilidad con vehículos eléctricos.",
+    ],
+    keyTakeaways: [
+      "Cooper amplía su familia cuatro estaciones a 102 referencias totales (89 % de cobertura de mercado).",
+      "Cooper All-Season suma 84 medidas (14 a 20\") y Cooper All-Season Van ofrece 18 medidas de carga (15 a 17\").",
+      "Ambos modelos llevan certificación 3PMSF y están preparados para vehículos eléctricos.",
+    ],
+    faqs: [
+      {
+        question: "¿Por qué una furgoneta necesita una cubierta específica tipo Van y no una de auto?",
+        answer:
+          "Porque los utilitarios trabajan con cargas mucho mayores y frenadas urbanas constantes; las cubiertas Van traen carcasas y talones reforzados para evitar deformaciones y sobrecalentamiento.",
+      },
+      {
+        question: "¿Qué aporta la tecnología de laminado 3D en un neumático cuatro estaciones?",
+        answer:
+          "Permite que las laminillas se entrelacen bajo carga, dando rigidez y frenado firme en seco sin perder flexibilidad en mojado o nieve.",
+      },
+    ],
+    ctaTitle: "¿Necesitás cubiertas para tu auto, SUV o utilitario de trabajo?",
+    ctaText:
+      "En Le Radial SRL tenemos medidas de carga para Sprinter, Master, Boxer, Ducato, Kangoo, Partner y todo tipo de vehículos, con envío gratis desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota sobre la gama All-Season de Cooper en la Revista y quiero consultar cubiertas para mi vehículo.",
+  },
+  {
+    slug: "hankook-winter-icept-evo-4-eficiencia-confort-kilometraje",
+    editionNumber: "34",
+    category: "lanzamientos",
+    kicker: "Lanzamientos · Invierno UHP y SUV",
+    title:
+      "Hankook Winter i*cept evo 4: 15 % más de kilometraje, menos consumo y 168 medidas para autos y SUV",
+    subtitle:
+      "Gracias a una menor temperatura de vulcanización y mejor dispersión de sílice, la cuarta generación invernal de Hankook recorta la resistencia a la rodadura y baja el ruido interior.",
+    excerpt:
+      "Disponible en 93 medidas para autos y 75 para SUV, el nuevo Winter i*cept evo 4 amplía la superficie de apoyo en el asfalto para lograr que un compuesto blando de invierno dure mucho más.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Lanzamientos y Tecnología · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "4 min de lectura",
+    coverImage: "/images/revista/articulos/hankook-icept-evo4-4.jpg",
+    coverAlt:
+      "Neumático Hankook Winter i*cept evo 4 circulando en condiciones invernales",
+    coverCaption:
+      "La cuarta generación del Winter i*cept evo prioriza eficiencia energética, silencio en cabina y un 15 % extra de vida útil.",
+    introParagraphs: [
+      "Hankook renovó una de sus líneas invernales más premiadas con la presentación simultánea del Winter i*cept evo 4 (para autos particulares) y el Winter i*cept evo 4 SUV. El desarrollo puso tres objetivos en el centro: bajar la resistencia a la rodadura, reducir el ruido dentro de la cabina y estirar la duración del dibujo.",
+      "El resultado más llamativo está en el kilometraje: el nuevo Winter i*cept evo 4 ofrece un 15 % más de duración que su generación anterior, un salto importante en cubiertas de invierno cuyos compuestos suelen ser naturalmente más blandos.",
+    ],
+    sections: [
+      {
+        id: "claves-tecnicas-icept-evo4",
+        heading: "Vulcanización a menor temperatura y banda optimizada contra el ruido",
+        blocks: [
+          {
+            type: "bullets",
+            items: [
+              {
+                lead: "Menor consumo de combustible:",
+                text: "al reducir la temperatura de vulcanización y optimizar la dispersión de sílice en la goma, disminuye la resistencia a la rodadura.",
+              },
+              {
+                lead: "Silencio en cabina:",
+                text: "bloques diagonales revisados y nuevos surcos centrales atenúan notablemente el zumbido sobre asfalto.",
+              },
+              {
+                lead: "+15 % de kilometraje:",
+                text: "una mayor superficie de contacto reparte mejor la presión y reduce la abrasión del compuesto blando invernal.",
+              },
+            ],
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/hankook-icept-evo4-2.jpg",
+            alt: "Detalle del diseño de banda del Hankook Winter i*cept evo 4 en ruta invernal",
+            caption:
+              "Bloques diagonales y surcos centrales optimizados para mejorar el frenado en nieve y reducir el ruido de rodadura.",
+          },
+          {
+            type: "table",
+            headers: ["Versión", "Cantidad de medidas", "Vehículos destino"],
+            rows: [
+              ["Hankook Winter i*cept evo 4", "93 medidas", "Autos compactos, sedanes y deportivos"],
+              ["Hankook Winter i*cept evo 4 SUV", "75 medidas", "Crossovers y SUV medianos y grandes"],
+            ],
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "Con 168 referencias totales entre autos y SUV, Hankook consolida una generación invernal más eficiente, silenciosa y duradera, demostrando que el agarre en frío extremo ya no tiene por qué penalizar el consumo ni el confort.",
+    ],
+    keyTakeaways: [
+      "Hankook lanza el Winter i*cept evo 4 en 93 medidas para autos y 75 medidas específicas para SUV (168 totales).",
+      "Logra un 15 % más de kilometraje frente a la generación anterior gracias a una pisada más amplia.",
+      "Reduce consumo y ruido mediante menor temperatura de vulcanización, mejor distribución de sílice y bloques diagonales.",
+    ],
+    faqs: [
+      {
+        question: "¿Por qué los neumáticos de invierno suelen durar menos que los de verano si no están bien diseñados?",
+        answer:
+          "Porque usan compuestos más blandos para no endurecerse con el frío; ampliar la superficie de contacto y optimizar la sílice —como hizo Hankook en el evo 4— permite frenar ese desgaste.",
+      },
+      {
+        question: "¿Tienen neumáticos Hankook en Le Radial?",
+        answer:
+          "Sí, trabajamos la línea Hankook (Ventus, Kinergy, Dynapro) para autos, camionetas y SUV con 15% OFF por transferencia o 6 cuotas fijas y envío gratis desde 1 unidad.",
+      },
+    ],
+    ctaTitle: "¿Buscás cubiertas Hankook para tu auto o SUV?",
+    ctaText:
+      "Consultanos tu medida y te cotizamos Hankook en stock con envío gratis a toda la Argentina desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota del nuevo Hankook Winter i*cept evo 4 en la Revista y quiero consultar cubiertas Hankook.",
+  },
+  {
+    slug: "yokohama-bluearth-allseason2-haicolab-ia-cold-tech-islandia",
+    editionNumber: "33",
+    category: "lanzamientos",
+    kicker: "Lanzamientos · Inteligencia Artificial y All Season",
+    title:
+      "Yokohama presenta en Islandia el BluEarth-AllSeason2: diseñado con inteligencia artificial HAICoLab y disponible en 74 medidas",
+    subtitle:
+      "Combina diseño asistido por IA (+5 % de área de contacto), dispersión de sílice A.R.T. Mixing y tecnología COLD TECH para autos premium, SUV y eléctricos de batería (BEV).",
+    excerpt:
+      "Puesto a prueba ante el clima impredecible de Islandia, el nuevo cuatro estaciones de Yokohama apuesta por un dibujo simétrico en V y laminillas 3D para rendir con seguridad los doce meses.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Innovación y Lanzamientos · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "5 min de lectura",
+    coverImage: "/images/revista/articulos/yokohama-bluearth-as2-4.jpg",
+    coverAlt:
+      "Vehículo equipado con Yokohama BluEarth-AllSeason2 en paisaje rutero de clima cambiante en Islandia",
+    coverCaption:
+      "Presentado en Islandia ante más de 100 periodistas y especialistas, el BluEarth-AllSeason2 refuerza la ofensiva all-season de Yokohama.",
+    introParagraphs: [
+      "Para demostrar de qué es capaz una cubierta cuatro estaciones cuando el clima cambia tres veces en una misma tarde, Yokohama eligió Islandia como escenario de lanzamiento del nuevo BluEarth-AllSeason2. El modelo llega en 74 medidas pensadas para autos premium, SUV y vehículos eléctricos de batería (BEV).",
+      "El desarrollo refleja la nueva generación de ingeniería japonesa de la marca, sumando al trabajo humano su plataforma propia de inteligencia artificial HAICoLab (Humans and AI ColLab).",
+    ],
+    sections: [
+      {
+        id: "ia-haicolab-y-cold-tech",
+        heading: "Qué logra la combinación de IA (HAICoLab), sílice A.R.T. y COLD TECH",
+        blocks: [
+          {
+            type: "bullets",
+            items: [
+              {
+                lead: "HAICoLab (+5 % de superficie de contacto):",
+                text: "modelos de inteligencia artificial optimizaron la huella para repartir mejor la presión y ganar un 5 % extra de apoyo efectivo sobre el asfalto.",
+              },
+              {
+                lead: "Dibujo simétrico en V + laminillas 3D:",
+                text: "mejora el drenaje contra aquaplaning y limita la deformación de los bloques en frenadas y curvas exigentes.",
+              },
+              {
+                lead: "A.R.T. Mixing Technology:",
+                text: "mezclado exclusivo de goma enriquecida con sílice que mantiene la elasticidad y el agarre en un rango muy amplio de temperaturas.",
+              },
+              {
+                lead: "COLD TECH:",
+                text: "optimiza la mordida y el contacto en superficies frías o nevadas durante el invierno.",
+              },
+            ],
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/yokohama-bluearth-as2-1.jpg",
+            alt: "Detalle del Yokohama BluEarth-AllSeason2 y su banda simétrica en V para todo el año",
+            caption:
+              "Con 74 medidas disponibles, acompaña lanzamientos recientes como ADVAN Sport V107, ADVAN Sport EV y ADVAN Winter.",
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "El BluEarth-AllSeason2 muestra cómo la inteligencia artificial ya dejó de ser teoría para meterse directamente en la forma de la pisada de un neumático, logrando más estabilidad en seco, menos riesgo bajo lluvia y mayor tranquilidad en climas fríos.",
+    ],
+    keyTakeaways: [
+      "Yokohama lanzó en Islandia el BluEarth-AllSeason2 en 74 medidas para autos, SUV y eléctricos (BEV).",
+      "Su plataforma de IA HAICoLab logró aumentar un 5 % el área de contacto uniforme con el suelo.",
+      "Suma dibujo en V, laminillas 3D, compuesto de sílice A.R.T. Mixing y tecnología invernal COLD TECH.",
+    ],
+    faqs: [
+      {
+        question: "¿Qué es la tecnología HAICoLab de Yokohama?",
+        answer:
+          "Es el sistema «Humans and AI ColLab» de Yokohama que combina el criterio de sus ingenieros con simulaciones de inteligencia artificial para optimizar huella, dibujo y compuestos.",
+      },
+      {
+        question: "¿El BluEarth-AllSeason2 sirve para vehículos eléctricos?",
+        answer:
+          "Sí, fue desarrollado explícitamente contemplando turismos premium, SUV y vehículos 100 % eléctricos de batería (BEV).",
+      },
+    ],
+    ctaTitle: "¿Buscás neumáticos Yokohama BluEarth para tu auto o SUV?",
+    ctaText:
+      "Consultanos tu medida en Le Radial SRL: tenemos amplio catálogo Yokohama con 15% OFF por transferencia o 6 cuotas fijas y envío gratis desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota del nuevo Yokohama BluEarth-AllSeason2 en la Revista y quiero consultar por cubiertas Yokohama.",
+  },
+  {
+    slug: "bridgestone-duravis-camper-all-season-motorhomes-autocaravanas",
+    editionNumber: "32",
+    category: "lanzamientos",
+    kicker: "Motorhomes y Viajes · Especial Campers",
+    title:
+      "Bridgestone entra al mundo motorhome con el nuevo Duravis Camper All Season: marcaje CP, etiqueta 'A' en lluvia y tecnología ENLITEN",
+    subtitle:
+      "Diseñado específicamente para soportar pesos elevados, largos períodos estacionados y viajes en las cuatro estaciones, debuta en 15 y 16 pulgadas con protección lateral reforzada.",
+    excerpt:
+      "El auge de los viajes en motorhome y camper —un mercado que proyecta superar los 32.500 millones de euros en Europa hacia 2031— exige cubiertas distintas a las de un furgón común.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Viajes, Utilitarios y Técnica · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "5 min de lectura",
+    coverImage: "/images/revista/articulos/bridgestone-duravis-camper-7.jpg",
+    coverAlt:
+      "Autocaravana y camper equipada con los nuevos neumáticos Bridgestone Duravis Camper All Season",
+    coverCaption:
+      "Desarrollado en el centro de I+D de Bridgestone en Roma, el Duravis Camper All Season responde al crecimiento explosivo de las casas rodantes y motorhomes.",
+    introParagraphs: [
+      "El turismo en motorhome y furgoneta camperizada dejó de ser un nicho aislado para transformarse en un fenómeno masivo que une a familias, jubilados viajeros y nómadas digitales —y en Argentina las rutas patagónicas y del norte lo confirman cada temporada—. Pero estos vehículos tienen un desafío mecánico muy particular: cargan mucho peso permanente (tanques de agua, muebles, baterías) y a menudo pasan semanas detenidos en el mismo punto.",
+      "Para resolver exactamente esas exigencias, Bridgestone lanzó el Duravis Camper All Season, su primer neumático creado a medida para autocaravanas y campers, con cuatro medidas iniciales en rodados 15 y 16 pulgadas.",
+    ],
+    sections: [
+      {
+        id: "por-que-necesita-marcaje-cp",
+        heading: "Por qué un motorhome necesita marcaje CP y no cualquier cubierta de carga",
+        blocks: [
+          {
+            type: "table",
+            headers: ["Atributo del Duravis Camper All Season", "Qué resuelve en el viaje"],
+            rows: [
+              ["Marcaje específico CP (Camping Pneu)", "Carcasa preparada para soportar cargas altas constantes y menor deformación al quedar estacionado."],
+              ["Etiqueta europea 'A' en mojado", "Máxima seguridad de frenado bajo tormentas en ruta con vehículo pesado."],
+              ["Certificaciones 3PMSF y M+S", "Rendimiento homologado para viajar los 12 meses, incluso en pasos fríos o con nieve."],
+              ["Rib protector lateral", "Cordón de goma extra en el flanco contra cordones, piedras y maniobras en campings."],
+              ["Tecnología ENLITEN + apto EV", "Menor resistencia a la rodadura, mayor eficiencia y compatibilidad con campers eléctricos."],
+            ],
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/bridgestone-duravis-camper-1.jpg",
+            alt: "Detalle del Bridgestone Duravis Camper All Season preparado para rutas y campings todo el año",
+            caption:
+              "La estructura reforzada CP previene el achatamiento por estacionamiento prolongado y mejora la estabilidad con viento lateral en ruta.",
+          },
+          {
+            type: "callout",
+            tone: "warning",
+            title: "Consejo de taller para dueños de motorhomes",
+            text: "Si tu motorhome pasa varios meses guardado entre viajes, controlá siempre la presión antes de salir y mové el vehículo unos metros cada tanto para que el peso no descanse siempre sobre el mismo punto del talón.",
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "Con calificación 'A' sobre mojado, certificación 3PMSF y marcaje CP, el Duravis Camper All Season llena un vacío técnico fundamental para quienes convierten su vehículo en su casa sobre ruedas.",
+    ],
+    keyTakeaways: [
+      "Bridgestone ingresa al segmento motorhome con el Duravis Camper All Season en 4 medidas de 15 y 16 pulgadas.",
+      "Incluye marcaje CP específico para campers, etiqueta 'A' en mojado, certificaciones 3PMSF/M+S y protector lateral.",
+      "Incorpora plataforma ENLITEN para mayor eficiencia y compatibilidad con motorhomes electrificados.",
+    ],
+    faqs: [
+      {
+        question: "¿Qué significa la sigla CP en un neumático para motorhome?",
+        answer:
+          "CP (Camping Pneu) es una norma europea específica para autocaravanas que exige mayor resistencia de carcasa ante cargas desiguales, presiones más elevadas en el eje trasero y largos períodos estacionados.",
+      },
+      {
+        question: "¿En Le Radial tienen cubiertas de carga para furgones y motorhomes en rodado 15 y 16?",
+        answer:
+          "Sí, contamos con líneas reforzadas C (8 telas) de primeras marcas en 195/70R15C, 215/70R15C, 225/70R15C, 225/65R16C, 235/65R16C y más, con envío gratis a todo el país desde 1 unidad.",
+      },
+    ],
+    ctaTitle: "¿Equipando tu motorhome, casilla o furgón camperizado?",
+    ctaText:
+      "Te asesoramos con el índice de carga exacto para viajar seguro a cualquier provincia, con envío gratis desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota del Bridgestone Duravis Camper en la Revista y quiero consultar cubiertas reforzadas para mi motorhome/furgón.",
+  },
+  {
+    slug: "lanvigator-nueva-generacion-fabricados-en-vietnam-auto-4x4-camion",
+    editionNumber: "31",
+    category: "actualidad",
+    kicker: "Actualidad del Sector · Industria 4.0 en Vietnam",
+    title:
+      "Lanvigator da un salto industrial desde su nueva planta 4.0 de Vietnam y renueva toda su gama de autos, 4x4 y camiones",
+    subtitle:
+      "Con una inversión inicial de US$ 500 millones —y ampliación en marcha hasta 24,4 millones de cubiertas anuales en 2027—, la marca presenta los nuevos Fastone HP, Excite UHP, Flavia y la familia 4x4 Valiant.",
+    excerpt:
+      "El fenómeno de las fábricas inteligentes en Vietnam suma un actor fuerte en el segmento económico-calidad, con líneas dedicadas desde sedanes y furgonetas hasta Mud Terrain y camiones regionales.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Mercado Global del Neumático · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "5 min de lectura",
+    coverImage: "/images/revista/articulos/lanvigator-vietnam-2.jpg",
+    coverAlt:
+      "Gama completa de nuevos modelos Lanvigator fabricados en planta automatizada de Vietnam",
+    coverCaption:
+      "La nueva planta inteligente en Vietnam produce cubiertas para autos, SUV, utilitarios, 4x4 y 2,4 millones de neumáticos de camión al año.",
+    introParagraphs: [
+      "El mapa fabril mundial del neumático sigue desplazándose hacia polos ultraautomatizados del sudeste asiático. Un ejemplo concreto es la nueva generación de neumáticos Lanvigator producidos en una moderna planta 4.0 de Vietnam, operativa desde fines de 2024 tras una inversión inicial cercana a los 500 millones de dólares.",
+      "Con una capacidad actual de 14,4 millones de cubiertas anuales y una segunda fase presupuestada en 280 millones de dólares para llevar el techo a 24,4 millones en 2027, la marca renovó por completo su portafolio —presentado en Europa junto a Top Recambios— abarcando autos, SUV, utilitarios, 4x4 extremos y transporte pesado.",
+    ],
+    sections: [
+      {
+        id: "familia-autos-suv-4x4-lanvigator",
+        heading: "Qué ofrece cada nuevo modelo: de autos urbanos a 4x4 Rugged y Mud Terrain",
+        blocks: [
+          {
+            type: "table",
+            headers: ["Línea / Modelo Lanvigator", "Segmento", "Diferencial técnico principal"],
+            rows: [
+              ["Fastone HP", "Autos compactos y sedanes", "Dibujo asimétrico con elastómero NBR para alta durabilidad y rodaje silencioso."],
+              ["Excite UHP", "Sedanes deportivos y SUV rápidos", "Drenaje optimizado en lluvia, altos códigos de velocidad y resistencia a la abrasión."],
+              ["Flavia", "SUV y crossovers (CUV)", "Hombro semicerrado insonorizante, microrranuras antideslizamiento y nervadura central rígida."],
+              ["Van Trek Pro / Catchfors Van A/S", "Utilitarios y furgonetas", "Estructura reforzada para reparto intensivo; versión All Season con 3PMSF y M+S."],
+              ["Valiant AT / RTX / MTX", "4x4 y pick-ups", "AT (50/50 con 3PMSF), RTX Rugged Terrain (50/50 barro/arena/piedra) y MTX Mud Terrain (20/80)."],
+            ],
+          },
+          {
+            type: "paragraph",
+            text: "A esta oferta se suma la división de camión y ómnibus —con 2,4 millones de unidades fabricadas al año en Vietnam y certificación 3PMSF en múltiples medidas—, cubriendo larga distancia (SL101, DL011, TL003), regional (SL102, DV002, DV211, TL002), mixto (DM311, AM001, AM201) y off-road de volteo (DM325).",
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "El desembarco de fábricas 4.0 en Vietnam muestra por qué el segmento budget-quality mejoró tanto su estándar constructivo en los últimos años: automatización, mejores elastómeros y gamas cada vez más específicas para cada tipo de vehículo.",
+    ],
+    keyTakeaways: [
+      "Lanvigator fabrica su nueva generación en una planta 4.0 de Vietnam (US$ 500M de inversión inicial, rumbo a 24,4M de unidades/año en 2027).",
+      "Renueva autos y SUV con Fastone HP, Excite UHP y Flavia, y suma la familia 4x4 Valiant (AT, RTX y MTX).",
+      "Produce además 2,4 millones de neumáticos de camión y bus al año para larga distancia, regional y off-road.",
+    ],
+    faqs: [
+      {
+        question: "¿Qué diferencia hay entre una cubierta Rugged Terrain (RT) y una All Terrain (AT)?",
+        answer:
+          "La Rugged Terrain (RT) se ubica en el punto intermedio entre una All Terrain (AT) y una Mud Terrain (MT): ofrece tacos más marcados y mejor defensa en barro y piedra que una AT, pero con menos ruido en ruta que una MT.",
+      },
+      {
+        question: "¿Por qué tantas marcas de neumáticos están abriendo fábricas en Vietnam y Tailandia?",
+        answer:
+          "Por cercanía directa con el caucho natural, menores costos logísticos, parques industriales automatizados de última generación y ventajas arancelarias para exportar a Europa y América.",
+      },
+    ],
+    ctaTitle: "¿Buscás la mejor relación precio-calidad para tu auto, 4x4 o camión?",
+    ctaText:
+      "En Le Radial SRL comparás al instante opciones económicas y primeras marcas en tu medida, con envío gratis a todo el país desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota sobre los nuevos neumáticos fabricados en Vietnam y quiero consultar opciones calidad-precio en mi medida.",
+  },
+];

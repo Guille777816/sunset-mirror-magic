@@ -1,5 +1,7 @@
 import { DICIEMBRE_2026_PARTE_1 } from "@/data/revista/diciembre-2026-parte1";
 import { DICIEMBRE_2026_PARTE_2 } from "@/data/revista/diciembre-2026-parte2";
+import { LANZAMIENTOS_ESPECIALES_1 } from "@/data/revista/lanzamientos-especiales-1";
+import { LANZAMIENTOS_ESPECIALES_2 } from "@/data/revista/lanzamientos-especiales-2";
 
 export type RevistaCategory =
   | "actualidad"
@@ -616,6 +618,8 @@ const EDICION_BASE: RevistaArticle[] = [
 ];
 
 export const REVISTA_ARTICLES: RevistaArticle[] = [
+  ...LANZAMIENTOS_ESPECIALES_1,
+  ...LANZAMIENTOS_ESPECIALES_2,
   ...DICIEMBRE_2026_PARTE_1,
   ...DICIEMBRE_2026_PARTE_2,
   ...EDICION_BASE,
