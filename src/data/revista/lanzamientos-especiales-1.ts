@@ -2,6 +2,101 @@ import type { RevistaArticle } from "@/data/revista-articulos";
 
 export const LANZAMIENTOS_ESPECIALES_1: RevistaArticle[] = [
   {
+    slug: "pirelli-scorpion-tercera-generacion-suv-verano-tuv-elect",
+    editionNumber: "44",
+    category: "lanzamientos",
+    kicker: "Lanzamientos · Verano para SUV",
+    title:
+      "Pirelli estrena la tercera generación del Scorpion para SUV: sello TÜV, etiqueta 'A' en lluvia y tecnología ELECT",
+    subtitle:
+      "Líder en frenada en seco y maniobrabilidad sobre mojado en pruebas independientes de TÜV, llega en 16 medidas iniciales de 18 a 22 pulgadas y hereda materiales de la nueva línea Cinturato.",
+    excerpt:
+      "Nacida en 1986 para el legendario Lamborghini LM002, la familia Scorpion da un salto técnico desarrollado con simuladores virtuales en Milán para responder al mayor peso y torque de los SUV modernos.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Lanzamientos y Pruebas SUV · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "5 min de lectura",
+    coverImage: "/images/revista/articulos/pirelli-scorpion-gen3-3.jpg",
+    coverAlt:
+      "SUV blanca circulando sobre asfalto mojado bajo lluvia equipada con el nuevo Pirelli Scorpion tercera generación",
+    coverCaption:
+      "El nuevo Pirelli Scorpion (tercera generación) alcanza nota 'A' en agarre en mojado en toda su gama de lanzamiento y el sello Premium Quality Mark de TÜV.",
+    introParagraphs: [
+      "Pocas familias de neumáticos cargan tanta historia en el universo de las camionetas y SUV como Pirelli Scorpion: nació en 1986 como desarrollo a medida para el mítico Lamborghini LM002 y hoy supera las 300 homologaciones de equipo original en todo el mundo. Ahora la marca italiana presenta la tercera generación del Scorpion de verano, afinada específicamente para el peso elevado y el centro de gravedad alto de los SUV actuales.",
+      "El debut llega avalado por el instituto independiente TÜV —que le otorgó el sello Premium Quality Mark—, logrando el primer puesto en frenado sobre asfalto seco y liderando la maniobrabilidad en piso mojado, además de ubicarse en los primeros lugares en frenada húmeda y resistencia al aquaplaning en recta.",
+    ],
+    sections: [
+      {
+        id: "simulacion-virtual-y-materiales-cinturato",
+        heading: "Más de 20 variantes simuladas en Milán y materiales heredados del nuevo Cinturato",
+        blocks: [
+          {
+            type: "image",
+            src: "/images/revista/articulos/pirelli-scorpion-gen3-1.jpg",
+            alt: "Neumático Pirelli Scorpion tercera generación medida 255/45 R20 exhibido en exterior",
+            caption:
+              "Con herramientas propias de predicción de kilometraje, el centro de I+D de Pirelli en Milán evaluó virtualmente más de 20 combinaciones de compuesto y banda antes de fabricar los prototipos.",
+          },
+          {
+            type: "paragraph",
+            text: "El nuevo Scorpion incorpora compuestos avanzados provenientes de la última generación del Cinturato —ganador en pruebas europeas de cubiertas de verano— para evitar el clásico tironeo entre durabilidad y eficiencia energética. El resultado se refleja directamente en su etiqueta europea: Clase A en adherencia en mojado, Clase A–B en silencio exterior y Clase B en resistencia a la rodadura.",
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/pirelli-scorpion-gen3-2.jpg",
+            alt: "Detalle tres cuartos del Pirelli Scorpion tercera generación montado en una SUV blanca mostrando sus bloques centrales anchos",
+            caption:
+              "Bloques centrales más anchos, carcasa reforzada y nueva geometría de surcos para repartir mejor la presión y evitar deformaciones en los hombros.",
+          },
+        ],
+      },
+      {
+        id: "medidas-elect-y-homologaciones",
+        heading: "16 medidas iniciales de 18 a 22 pulgadas y paquete ELECT para SUV electrificados",
+        blocks: [
+          {
+            type: "table",
+            headers: ["Aspecto clave", "Pirelli Scorpion (3ª generación)"],
+            rows: [
+              ["Categoría", "Verano premium específico para SUV (térmicos, híbridos y eléctricos)"],
+              ["Gama inicial", "16 medidas para llantas de 18 a 22 pulgadas"],
+              ["Etiqueta europea", "Mojado Clase A · Ruido Clase A–B · Rodadura Clase B"],
+              ["Validación independiente", "Sello TÜV Premium Quality Mark (1° en frenada seco y manejo mojado)"],
+              ["Tecnología ELECT", "Disponible en medidas seleccionadas: hasta +10 % de autonomía en EV/PHEV"],
+              ["Respaldo de automotrices", "Más de 300 homologaciones en la línea (40 ya en desarrollo sobre Gen 3)"],
+            ],
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "Sumar la máxima calificación en lluvia, liderar el frenado en seco según TÜV y mantener un desgaste parejo en vehículos pesados de 18 a 22 pulgadas confirma a la tercera generación del Pirelli Scorpion como una de las cubiertas de verano más equilibradas para SUV modernos.",
+    ],
+    keyTakeaways: [
+      "El nuevo Pirelli Scorpion (3ª generación) obtuvo el sello TÜV Premium Quality Mark liderando frenada en seco y manejo en mojado.",
+      "El 100 % de sus 16 medidas iniciales (18 a 22 pulgadas) lleva etiqueta A en mojado, A–B en ruido y B en resistencia a la rodadura.",
+      "Suma carcasa reforzada, bloques centrales más anchos, desarrollo virtual en Milán y versiones ELECT (+10 % autonomía en eléctricos e híbridos).",
+    ],
+    faqs: [
+      {
+        question: "¿Qué diferencia hay entre el Pirelli Scorpion de verano y el Scorpion Winter 3?",
+        answer:
+          "El nuevo Scorpion (tercera generación) es un neumático de verano diseñado para máximo agarre en asfalto seco y lluvia intensa a temperaturas templadas y cálidas, mientras que el Scorpion Winter 3 está pensado para nieve, hielo y frío extremo.",
+      },
+      {
+        question: "¿En Le Radial trabajan neumáticos Pirelli Scorpion para SUV y camionetas?",
+        answer:
+          "Sí, contamos con amplio stock de la familia Pirelli Scorpion en múltiples rodados con 15% OFF por transferencia o 6 cuotas fijas y envío gratis a todo el país desde 1 unidad.",
+      },
+    ],
+    ctaTitle: "¿Buscás Pirelli Scorpion para tu SUV?",
+    ctaText:
+      "En Le Radial SRL te cotizamos tu medida exacta en Pirelli Scorpion y primeras marcas con envío gratis a toda la Argentina desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota del nuevo Pirelli Scorpion tercera generación en la Revista y quiero consultar por mi SUV.",
+  },
+  {
     slug: "continental-conti-hybrid-ht-5-transporte-regional-remolques-conticonnect",
     editionNumber: "43",
     category: "camiones-y-clasicos",
