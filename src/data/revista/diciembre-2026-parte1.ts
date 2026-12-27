@@ -2,6 +2,133 @@ import type { RevistaArticle } from "@/data/revista-articulos";
 
 export const DICIEMBRE_2026_PARTE_1: RevistaArticle[] = [
   {
+    slug: "michelin-workxbib-neumatico-remolques-agricolas-600-55r26-5",
+    editionNumber: "23",
+    category: "camiones-y-clasicos",
+    kicker: "Agro y Contratistas · Lanzamiento Michelin",
+    title:
+      "Michelin presenta el nuevo WORKXBIB para remolques e implementos agrícolas: hasta 80 % más de vida útil y 6.500 kg por rueda",
+    subtitle:
+      "Pensado para acoplados volcadores, cisternas y equipos rurales que alternan caminos de campo con traslados veloces por asfalto (hasta 65 km/h), llega primero en 600/55 R26.5 y suma tres medidas más en 2027.",
+    excerpt:
+      "Con cima plana reforzada con lonas de acero, hombros macizos dentados para no perder estabilidad en pendientes y excelente autolimpieza en barro, el WORKXBIB apunta a bajar las paradas de contratistas y productores.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Especialistas en Neumáticos Agrícolas e Implemento · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "5 min de lectura",
+    coverImage: "/images/revista/articulos/michelin-workxbib-2.jpg",
+    coverAlt:
+      "Ejes tándem de remolque agrícola sobre rastrojo dorado equipados con los nuevos neumáticos Michelin WORKXBIB",
+    coverCaption:
+      "El nuevo Michelin WORKXBIB complementa al TRAILXBIB y está diseñado para remolques pesados que combinan lotes rurales con rutas asfaltadas.",
+    introParagraphs: [
+      "El trabajo agrícola moderno ya no sucede únicamente adentro del lote: hoy las tolvas, acoplados volcadores, cisternas y esparcidores pasan cada vez más horas rodando cargados sobre caminos rurales consolidados y rutas de asfalto a alta velocidad. Esa combinación —peso extremo, calor en el pavimento y barro al entrar al campo— suele devorar las cubiertas convencionales de implemento.",
+      "Para atacar exactamente ese desgaste prematuro, Michelin amplió su catálogo agrícola con el nuevo Michelin WORKXBIB, un neumático polivalente capaz de soportar hasta 6.500 kilos de carga por rueda circulando a velocidades de hasta 65 km/h, complementando al conocido Michelin TRAILXBIB dentro de la oferta de la marca.",
+    ],
+    sections: [
+      {
+        id: "construccion-reforzada-y-80-mas-duracion",
+        heading: "Cima plana, lonas de acero y hasta un 80 % más de duración",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "A diferencia de los neumáticos agrícolas de perfil redondeado, el WORKXBIB estrena una cima plana combinada con hombros macizos, reforzados y dentados. Esa arquitectura ensancha la huella de contacto real, estabiliza el remolque en ruta cuando va a plena carga y evita el clásico balanceo en pendientes o laderas.",
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/michelin-workxbib-3.jpg",
+            alt: "Primer plano del flanco Michelin WORKXBIB 600/55 R26.5 IMP mostrando los tacos macizos y los hombros reforzados",
+            caption:
+              "Detalle de la medida de lanzamiento 600/55 R26.5 IMP: cima reforzada con lonas metálicas, talón robusto y bloques sólidos con alta capacidad de autolimpieza.",
+          },
+          {
+            type: "bullets",
+            items: [
+              {
+                lead: "Hasta 80 % más de vida útil:",
+                text: "según datos del fabricante, su nuevo compuesto y dibujo rinden hasta un 80 % más que la generación anterior de Michelin para remolques.",
+              },
+              {
+                lead: "Defensa contra pinchazos:",
+                text: "la cima con lonas metálicas y la zona del talón reforzada protegen contra rastrojos duros, piedras y escombros en obras civiles o caminos rurales.",
+              },
+              {
+                lead: "Autolimpieza de barro:",
+                text: "tacos macizos con canales abiertos que desprenden el barro rápidamente al salir del lote, evitando trasladar tierra pesada al asfalto.",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "prueba-real-50000-km-y-medidas",
+        heading: "Probado a campo real: más de 50.000 km con desgaste uniforme",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "En ensayos de uso intensivo con cisternas a plena carga en Europa —como el caso reportado por Agroalimentare Dittaino en Sicilia—, los equipos superaron los 50.000 kilómetros y 2.000 horas de trabajo manteniendo un desgaste llamativamente parejo, mejor absorción de pozos en ruta y firmeza sobre asfalto caliente y terrenos embarrados.",
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/michelin-workxbib-4.jpg",
+            alt: "Técnico rural controlando con manómetro la presión de aire de un neumático Michelin WORKXBIB 600/55 R26.5 en el campo",
+            caption:
+              "Controlar la presión según carga y velocidad es fundamental para aprovechar la máxima durabilidad de los neumáticos radiales de implemento.",
+          },
+          {
+            type: "table",
+            headers: ["Etapa de lanzamiento", "Medidas Michelin WORKXBIB", "Capacidad y uso"],
+            rows: [
+              ["Primera medida disponible", "600/55 R26.5", "Hasta 6.500 kg a 65 km/h · Remolques pesados y cisternas"],
+              ["Segundo trimestre de 2027", "650/55 R26.5", "Mayor flotación y soporte de carga en equipos tándem/trídem"],
+              ["Segundo trimestre de 2027", "600/60 R30.5", "Acoplados agrícolas y maquinaria de gran porte"],
+              ["Segundo trimestre de 2027", "560/60 R22.5", "Remolques versátiles, ganadería y obra civil"],
+            ],
+          },
+          {
+            type: "callout",
+            tone: "info",
+            title: "Equipo original en grandes fabricantes",
+            text: "El Michelin WORKXBIB ya sale montado de fábrica en remolques de marcas especializadas como Maupu, Deves y Sodimac, y seguirá sumando homologaciones a medida que se completen las cuatro dimensiones.",
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "En plena cosecha o campaña de siembra, parar un acoplado o una cisterna por un corte lateral cuesta mucho más que el neumático mismo. El salto de durabilidad (+80 %) y estabilidad rutera del WORKXBIB marca claramente el camino de los radiales agrícolas de nueva generación.",
+      "Para contratistas rurales, tambos, feedlots y productores argentinos que buscan confiabilidad en medidas de flotación e implemento, elegir carcasas radiales con refuerzo metálico paga rápido la inversión.",
+    ],
+    keyTakeaways: [
+      "El Michelin WORKXBIB soporta hasta 6.500 kg por neumático a velocidades de hasta 65 km/h.",
+      "Ofrece hasta un 80 % más de vida útil frente a la generación anterior de cubiertas Michelin para remolques.",
+      "Combina cima plana con lonas metálicas, hombros dentados para pendientes y bloques de autolimpieza.",
+      "Debuta en 600/55 R26.5 y suma 650/55 R26.5, 600/60 R30.5 y 560/60 R22.5 en el segundo trimestre de 2027.",
+    ],
+    faqs: [
+      {
+        question: "¿Qué diferencia hay entre el Michelin WORKXBIB y el TRAILXBIB?",
+        answer:
+          "Ambos son neumáticos radiales para remolques e implementos agrícolas, pero el WORKXBIB se enfoca en aplicaciones todavía más polivalentes e intensivas en asfalto, obra civil y cargas pesadas continuas hasta 65 km/h.",
+      },
+      {
+        question: "¿Qué significa la sigla IMP en la medida 600/55 R26.5 IMP?",
+        answer:
+          "IMP corresponde a Implemento: identifica neumáticos diseñados específicamente para ejes portantes de arrastre (acoplados, tolvas, cisternas y maquinaria remolcada) en lugar de ejes motrices de tractor.",
+      },
+      {
+        question: "¿En Le Radial trabajan medidas agrícolas de implemento y flotación?",
+        answer:
+          "Sí, contamos con un catálogo completo de neumáticos agrícolas, de implemento (como 11L-15, 400/60-15.5, 550/60-22.5 y radiales de flotación) y tractores, con envío gratis a todo el país desde 1 unidad.",
+      },
+    ],
+    ctaTitle: "¿Necesitás cubiertas agrícolas para tolvas, acoplados o tractores?",
+    ctaText:
+      "En Le Radial SRL te cotizamos medidas agrícolas, de flotación e implemento con factura A y B, precios directos y envío gratis a todo el país desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota del nuevo Michelin WORKXBIB en la Revista y quiero cotizar cubiertas agrícolas para mis equipos.",
+  },
+  {
     slug: "pirelli-scorpion-winter-3-suv-invierno-laponia-elect-pncs",
     editionNumber: "22",
     category: "lanzamientos",
