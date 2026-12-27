@@ -2,6 +2,153 @@ import type { RevistaArticle } from "@/data/revista-articulos";
 
 export const DICIEMBRE_2026_PARTE_1: RevistaArticle[] = [
   {
+    slug: "uniroyal-rainexpert-6-nueva-generacion-verano-2027-shark-skin",
+    editionNumber: "20",
+    category: "lanzamientos",
+    kicker: "Lanzamientos · Especialista en Lluvia",
+    title:
+      "Uniroyal presenta el RainExpert 6: etiqueta 'A' en mojado en toda la línea y tecnología Shark Skin 3.0",
+    subtitle:
+      "La histórica marca del paraguas rojo renueva su neumático de verano de cara a 2027 con 105 medidas (rodados 16 a 22), frenada más corta bajo lluvia, mayor kilometraje y compatibilidad total con autos eléctricos.",
+    excerpt:
+      "Con canales de drenaje ondulados inspirados en la piel de tiburón, hombros exteriores más firmes para secar mejor las curvas y una gama que llega hasta 22 pulgadas, el nuevo RainExpert 6 sube la vara del segmento verano.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Lanzamientos y Pruebas · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "5 min de lectura",
+    coverImage: "/images/revista/articulos/uniroyal-rainexpert-6-1.jpg",
+    coverAlt:
+      "SUV roja circulando sobre ruta mojada bajo lluvia intensa equipada con los nuevos neumáticos Uniroyal RainExpert 6",
+    coverCaption:
+      "El nuevo Uniroyal RainExpert 6 mantiene el ADN histórico de la marca bajo lluvia intensa y amplía su alcance hacia SUV modernos y rodados UHP.",
+    introParagraphs: [
+      "Cuando en el mundo del neumático se habla de manejar bajo tormentas fuertes, Uniroyal es una referencia inevitable. De cara a la temporada de verano 2027, la firma anunció la llegada del nuevo RainExpert 6, una generación completamente actualizada que conserva su obsesión por la seguridad sobre piso mojado pero da un salto grande en estabilidad sobre asfalto seco, duración en kilómetros y silencio dentro del habitáculo.",
+      "El dato que resume la ambición del proyecto es contundente: el 100 % de las medidas del nuevo RainExpert 6 obtuvo la máxima calificación europea ('A') en adherencia sobre mojado, sin excepciones dentro de la gama.",
+    ],
+    sections: [
+      {
+        id: "tecnologia-shark-skin-3",
+        heading: "Shark Skin 3.0: cómo evacua el agua para frenar el aquaplaning",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "El corazón técnico del RainExpert 6 combina un compuesto renovado de banda de rodadura con la evolución Shark Skin 3.0 —inspirada en la microestructura hidrodinámica de la piel del tiburón— y un nuevo canal longitudinal de drenaje de geometría ondulada.",
+          },
+          {
+            type: "paragraph",
+            text: "Ese canal reduce las turbulencias dentro de los surcos y acelera la expulsión del agua acumulada entre la goma y el pavimento, acortando la distancia de frenado bajo lluvia y retrasando el temido efecto aquaplaning cuando atravesás huellas o charcos en ruta.",
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/uniroyal-rainexpert-6-3.jpg",
+            alt: "Detalle en primer plano del Uniroyal RainExpert 6 evacuando agua a través de sus canales con tecnología Shark Skin",
+            caption:
+              "El diseño ondulado de los canales y la tecnología Shark Skin 3.0 canalizan el agua hacia el exterior con mínima turbulencia para mantener el contacto real con el asfalto.",
+          },
+        ],
+      },
+      {
+        id: "mas-alla-de-la-lluvia",
+        heading: "Más firmeza en seco, desgaste parejo y menos ruido en cabina",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "Históricamente, algunos conductores asociaban las cubiertas «de lluvia» con tacos más blandos o mayor rumorosidad en ruta seca. En el RainExpert 6, los ingenieros trabajaron exactamente sobre ese equilibrio para convertirlo en una cubierta de verano redonda para el uso diario.",
+          },
+          {
+            type: "bullets",
+            items: [
+              {
+                lead: "Hombro exterior reforzado:",
+                text: "bloques más rígidos en el borde externo y una huella de contacto ampliada aportan respuesta más precisa al volante, estabilidad en curvas rápidas y frenadas secas más cortas.",
+              },
+              {
+                lead: "Mayor kilometraje real:",
+                text: "el nuevo compuesto y la distribución de presión buscan un desgaste uniforme a lo largo de toda la vida útil del neumático.",
+              },
+              {
+                lead: "Confort acústico mejorado:",
+                text: "el patrón de la banda está afinado para reducir el zumbido de rodadura en el interior del vehículo, un punto clave en autos nuevos y eléctricos.",
+              },
+            ],
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/uniroyal-rainexpert-6-2.jpg",
+            alt: "Vista de estudio del neumático Uniroyal RainExpert 6 medida 245/40 R18 Y XL mostrando su dibujo asimétrico",
+            caption:
+              "Dibujo asimétrico del RainExpert 6 (en la foto, 245/40 R18 Y XL): hombros exteriores sólidos para apoyo en seco y anchos canales centrales para drenaje rápido.",
+          },
+          {
+            type: "callout",
+            tone: "info",
+            title: "El foco de Uniroyal para el conductor de todos los días",
+            text: "Desde el equipo de producto de Uniroyal destacaron que el desarrollo apuntó a los tres factores que más pesan en el manejo cotidiano de verano: frenar corto en mojado, sentirse firme en seco y sumar más kilómetros por juego.",
+          },
+        ],
+      },
+      {
+        id: "gama-105-medidas-y-electricos",
+        heading: "105 medidas de 16 a 22 pulgadas y compatibilidad total con autos eléctricos",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "Acompañando el crecimiento de los rodados grandes y el segmento UHP (Ultra High Performance), el RainExpert 6 se ofrecerá en 105 medidas pensadas para autos modernos, crossovers y SUV —desde compactos electrificados hasta SUV familiares como Volkswagen T-Roc, VW ID.4, Audi Q4 e-tron, Cupra Born, Renault 5 o Škoda Elroq—.",
+          },
+          {
+            type: "table",
+            headers: ["Característica de la gama", "Especificación del RainExpert 6"],
+            rows: [
+              ["Cantidad total de medidas", "105 referencias (35 medidas clave en la primera fase de lanzamiento)"],
+              ["Diámetros de llanta", "De 16 a 22 pulgadas"],
+              ["Anchos de banda", "De 195 mm a 285 mm"],
+              ["Índices de velocidad", "Desde T (190 km/h) hasta Y (300 km/h)"],
+              ["Etiqueta europea en mojado", "Clase A en el 100 % de la gama"],
+              ["Vehículos eléctricos (EV)", "Totalmente compatible con autos híbridos y 100 % eléctricos"],
+            ],
+          },
+          {
+            type: "paragraph",
+            text: "Mientras las primeras 35 medidas de mayor rotación realizan la transición hacia la nueva generación, los actuales RainExpert 5 y RainSport 5 continuarán conviviendo en el mercado para cubrir el resto del parque automotor.",
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "El RainExpert 6 ratifica por qué Uniroyal sigue siendo sinónimo de confianza cuando el cielo se cierra en la ruta: lograr etiqueta 'A' en lluvia en 105 medidas distintas —y sumar rigidez en seco, silencio y aptitud EV— lo posiciona como una de las novedades más completas de cara a 2027.",
+      "En nuestras rutas y autopistas, donde un chaparrón de verano puede formar espejos de agua en segundos, priorizar el desempeño en mojado sigue siendo la inversión más inteligente en seguridad.",
+    ],
+    keyTakeaways: [
+      "El nuevo Uniroyal RainExpert 6 alcanza calificación europea 'A' en mojado en el 100 % de sus 105 medidas.",
+      "Incorpora tecnología Shark Skin 3.0 y un nuevo canal de drenaje ondulado para evacuar agua y evitar aquaplaning.",
+      "Mejora frenada en seco, estabilidad con bloques exteriores más rígidos, kilometraje y confort acústico.",
+      "Cubre rodados de 16 a 22 pulgadas (anchos 195 a 285 mm, índices T a Y) con compatibilidad total para vehículos eléctricos.",
+    ],
+    faqs: [
+      {
+        question: "¿Qué es la tecnología Shark Skin 3.0 de Uniroyal?",
+        answer:
+          "Es una microestructura en el interior de los canales de la banda de rodadura inspirada en la piel de los tiburones, diseñada para reducir la turbulencia del agua y expulsarla más rápido debajo del neumático.",
+      },
+      {
+        question: "¿El Uniroyal RainExpert 6 sirve para autos eléctricos o híbridos?",
+        answer:
+          "Sí. Toda la nueva generación está preparada para soportar las exigencias de vehículos eléctricos, híbridos y a combustión, ofreciendo bajo ruido de rodadura y buena eficiencia.",
+      },
+      {
+        question: "¿Reemplaza de inmediato a los RainExpert 5 y RainSport 5?",
+        answer:
+          "La transición será gradual: en una primera etapa 35 medidas clave pasan al nuevo RainExpert 6, mientras los RainExpert 5 y RainSport 5 continúan disponibles en muchas medidas vigentes.",
+      },
+    ],
+    ctaTitle: "¿Buscás cubiertas con máximo agarre en lluvia para tu auto o SUV?",
+    ctaText:
+      "En Le Radial SRL te asesoramos con las mejores opciones de primeras marcas en tu medida exacta, con 15% OFF por transferencia o 6 cuotas fijas y envío gratis a todo el país desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota del nuevo Uniroyal RainExpert 6 en la Revista y quiero consultar opciones con excelente agarre en mojado para mi vehículo.",
+  },
+  {
     slug: "yokohama-amplia-produccion-neumaticos-auto-india-planta-vizag",
     editionNumber: "19",
     category: "actualidad",
