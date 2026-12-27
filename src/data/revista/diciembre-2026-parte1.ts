@@ -2,6 +2,145 @@ import type { RevistaArticle } from "@/data/revista-articulos";
 
 export const DICIEMBRE_2026_PARTE_1: RevistaArticle[] = [
   {
+    slug: "michelin-xdr-wide-body-truck-dumpers-gran-anchura-16-00r25",
+    editionNumber: "21",
+    category: "camiones-y-clasicos",
+    kicker: "Minería y Maquinaria Pesada · Lanzamiento Michelin",
+    title:
+      "Michelin lanza el XDR Wide Body Truck: su primer neumático específico para dumpers mineros de caja ancha",
+    subtitle:
+      "Desarrollado en menos de dos años para un segmento en pleno auge, soporta hasta 12 toneladas por rueda con solo 9 bares de presión —reduciendo el riesgo de reventón— y debuta en la medida 16.00 R25.",
+    excerpt:
+      "Los camiones volcadores de caja ancha (Wide Body Trucks) ganan terreno en minas y canteras de todo el mundo. Michelin desembarca en esta categoría con carcasa de acero reforzada, aptitud para flotas electrificadas y máxima tracción en barro y piedra.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Especialistas en Maquinaria Pesada y OTR · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "5 min de lectura",
+    coverImage: "/images/revista/articulos/michelin-xdr-wide-body-3.jpg",
+    coverAlt:
+      "Camión minero dumper de caja ancha descargando roca en cantera a cielo abierto equipado con neumáticos Michelin XDR Wide Body Truck",
+    coverCaption:
+      "El nuevo Michelin XDR Wide Body Truck lleva la ingeniería minera premium a los camiones volcadores de caja ancha, hasta ahora dominados por cubiertas económicas.",
+    introParagraphs: [
+      "En las grandes canteras y explotaciones mineras de todo el mundo hay un tipo de equipo que no deja de multiplicarse: los llamados Wide Body Trucks o dumpers de caja ancha. Su éxito se explica por una ecuación muy tentadora para los operadores —gran capacidad de carga, versatilidad en caminos exigentes y un costo de adquisición mucho más contenido que un camión rígido gigante tradicional.",
+      "Hasta ahora, este segmento estaba dominado casi por completo por neumáticos económicos (budget). Para cambiar ese escenario, Michelin presentó el nuevo Michelin XDR Wide Body Truck, su primer neumático desarrollado desde cero en menos de dos años específicamente para esta nueva generación de volcadores pesados.",
+    ],
+    sections: [
+      {
+        id: "ingenieria-para-flotas-mineras",
+        heading: "Del segmento económico al estándar premium —incluso en dumpers eléctricos",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "El desarrollo nació a partir de relevamientos directos en yacimientos y canteras, combinando el conocimiento histórico de Michelin en cubiertas mineras OTR con su experiencia en movilidad eléctrica. El resultado es un neumático preparado para el ritmo intenso de las operaciones actuales y para la transición hacia flotas mineras cada vez más electrificadas.",
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/michelin-xdr-wide-body-2.jpg",
+            alt: "Vista tres cuartos de un dumper minero amarillo de tres ejes equipado con cubiertas Michelin XDR Wide Body Truck en cantera",
+            caption:
+              "Concebido para ciclos de trabajo continuos, el XDR Wide Body Truck busca elevar la productividad y bajar los tiempos de parada en canteras y minas.",
+          },
+          {
+            type: "paragraph",
+            text: "Según destacó Kevin Maleterre, director de Mercados B2B OTR de la marca francesa, el protagonismo creciente de los dumpers de caja ancha exigía trasladar los estándares de seguridad y productividad del segmento minero mayor a este nuevo formato de camión.",
+          },
+        ],
+      },
+      {
+        id: "12-toneladas-con-9-bares",
+        heading: "12 toneladas por rueda a solo 9 bares: menos riesgo de reventón",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "En una mina a cielo abierto, la rotura súbita de una cubierta no implica solo perder un neumático: puede detener toda una línea de acarreo y poner en peligro al personal de operación y gomería. Por eso Michelin diseñó una carcasa completamente reforzada con cables de acero de gran calibre, capaz de resistir perforaciones, cortes y cargas extremas a velocidades sostenidas.",
+          },
+          {
+            type: "table",
+            headers: ["Parámetro técnico", "Michelin XDR Wide Body Truck"],
+            rows: [
+              ["Aplicación principal", "Dumpers mineros de caja ancha (Wide Body Trucks) y canteras"],
+              ["Capacidad de carga", "Hasta 12 toneladas por neumático"],
+              ["Presión de inflado recomendada", "9 bares (menor que el promedio habitual del segmento)"],
+              ["Estructura de carcasa", "Radial totalmente reforzada con cables de acero de gran grosor"],
+              ["Medida de lanzamiento", "16.00 R25 (con nuevas medidas planificadas en etapas siguientes)"],
+              ["Compatibilidad", "Flotas diésel y dumpers mineros electrificados"],
+            ],
+          },
+          {
+            type: "callout",
+            tone: "warning",
+            title: "Por qué importa trabajar a 9 bares en lugar de presiones más altas",
+            text: "Operar con 9 bares —significativamente por debajo de las presiones exigidas por otras cubiertas de esta categoría— reduce la tensión acumulada en la carcasa y disminuye drásticamente el riesgo de reventón ante impactos contra piedras filosas.",
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/michelin-xdr-wide-body-4.jpg",
+            alt: "Primer plano de las cubiertas Michelin XDR Wide Body Truck en ejes delantero y traseros duales sobre tierra roja minera",
+            caption:
+              "Banda de rodadura profunda y hombros reforzados para traccionar con firmeza en barro, ripio suelto y pistas mineras abrasivas.",
+          },
+        ],
+      },
+      {
+        id: "traccion-y-disponibilidad",
+        heading: "Tracción en barro, menor tiempo muerto y debut en 16.00 R25",
+        blocks: [
+          {
+            type: "bullets",
+            items: [
+              {
+                lead: "Agarre en suelos difíciles:",
+                text: "su dibujo profundo ofrece alta tracción en barro, tierra blanda y rampas cargadas sin sacrificar resistencia a los desgarros.",
+              },
+              {
+                lead: "Mayor disponibilidad de equipo:",
+                text: "menos pinchazos y mayor vida útil reducen los cambios imprevistos en plena jornada y optimizan las toneladas movidas por turno.",
+              },
+              {
+                lead: "Despliegue comercial:",
+                text: "el lanzamiento arrancó con la medida 16.00 R25 y Michelin ya adelantó que irá incorporando progresivamente nuevas dimensiones para cubrir toda la oferta de Wide Body Trucks.",
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "La llegada del Michelin XDR Wide Body Truck marca un punto de inflexión para canteras y proyectos mineros que incorporaron camiones volcadores de caja ancha buscando eficiencia: ahora pueden equiparlos con ingeniería de carcasa premium, menor presión de riesgo y mayor rendimiento por hora.",
+      "Para el sector minero y vial argentino —en pleno crecimiento en litio, cobre, oro y grandes obras—, contar con soluciones específicas en 16.00 R25 y medidas OTR marca la diferencia directa en seguridad y rentabilidad.",
+    ],
+    keyTakeaways: [
+      "Es el primer neumático de Michelin diseñado específicamente para dumpers mineros de caja ancha (Wide Body Trucks).",
+      "Soporta hasta 12 toneladas por rueda trabajando a 9 bares de presión, reduciendo el riesgo de reventón frente a opciones convencionales.",
+      "Cuenta con carcasa radial reforzada con cables de acero de gran grosor y aptitud para flotas mineras electrificadas.",
+      "Debuta en la medida 16.00 R25 y ampliará progresivamente su abanico de medidas.",
+    ],
+    faqs: [
+      {
+        question: "¿Qué es un dumper de caja ancha o Wide Body Truck?",
+        answer:
+          "Es un camión volcador fuera de carretera de tres ejes con caja reforzada más ancha que la de un camión vial convencional, muy usado en minas y canteras por su excelente relación entre capacidad de carga y costo operativo.",
+      },
+      {
+        question: "¿Por qué es una ventaja que trabaje a 9 bares soportando 12 toneladas por rueda?",
+        answer:
+          "Porque lograr esa capacidad de carga con menor presión interna reduce la fatiga por impactos contra rocas, mejora la pisada en terreno blando y disminuye el riesgo de explosión o reventón.",
+      },
+      {
+        question: "¿En qué medida se presentó inicialmente el Michelin XDR Wide Body Truck?",
+        answer:
+          "Su lanzamiento inicial es en la medida 16.00 R25, con nuevas medidas previstas para ampliar la línea en los próximos meses.",
+      },
+    ],
+    ctaTitle: "¿Cotizás neumáticos OTR, mineros, industriales o de camión pesado?",
+    ctaText:
+      "En Le Radial SRL atendemos flotas, constructoras y empresas mineras de toda la Argentina con factura A y B, asesoramiento técnico y envío gratis desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota del nuevo Michelin XDR Wide Body Truck en la Revista y quiero cotizar neumáticos OTR o industriales.",
+  },
+  {
     slug: "uniroyal-rainexpert-6-nueva-generacion-verano-2027-shark-skin",
     editionNumber: "20",
     category: "lanzamientos",
