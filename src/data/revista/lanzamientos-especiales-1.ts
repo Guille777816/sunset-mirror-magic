@@ -2,6 +2,119 @@ import type { RevistaArticle } from "@/data/revista-articulos";
 
 export const LANZAMIENTOS_ESPECIALES_1: RevistaArticle[] = [
   {
+    slug: "hankook-ventus-evo-z-superdeportivos-trackday-calle-hwa-evo",
+    editionNumber: "39",
+    category: "lanzamientos",
+    kicker: "Superdeportivos y Track Days · Lanzamiento Hankook",
+    title:
+      "Hankook regresa al mundo de los superdeportivos con el Ventus evo Z: nacido para Track Days y homologado para la calle",
+    subtitle:
+      "Puesto a punto sobre el legendario HWA EVO y pensado para Porsche 911, BMW M, Audi RS y Mercedes-AMG, suma cinturón de aramida, compuesto Liquid Resin y 25 medidas hasta 355 mm de ancho homologadas por encima de 300 km/h.",
+    excerpt:
+      "Tras más de una década fuera del segmento extremo calle-circuito, Hankook estrena el Ventus evo Z (Z001): más durabilidad y dibujo que un semi-slick puro, con la precisión de un neumático de pista.",
+    author: "Redacción Técnica Le Radial",
+    authorRole: "Alta Gama y Deportivos · Buenos Aires",
+    publishedIso: "2026-12-27",
+    publishedLabel: "27 de diciembre de 2026",
+    readingTime: "5 min de lectura",
+    coverImage: "/images/revista/articulos/hankook-ventus-evo-z-5.jpg",
+    coverAlt:
+      "BMW M deportivo apoyado en el piano de un circuito equipado con neumáticos superdeportivos Hankook Ventus evo Z",
+    coverCaption:
+      "Diseñado para entrar al autódromo en un Track Day y volver manejando a casa con homologación legal ECE.",
+    introParagraphs: [
+      "Después de más de diez años sin un representante dedicado en la categoría más extrema de neumáticos de calle y circuito, Hankook anunció su regreso oficial al segmento superdeportivo con el nuevo Hankook Ventus evo Z (código Z001). Su propuesta ocupa el punto exacto que buscan los fanáticos de los Track Days: ofrece mayor perfil útil y durabilidad que un semi-slick radical, pero con un nivel de agarre y precisión digno de autódromo.",
+      "Con homologación legal ECE para circular por la vía pública, el Ventus evo Z apunta directamente a dueños de deportivos de alto calibre —Porsche 911, BMW M, Audi RS, Mercedes-AMG— y categorías promocionales que exigen consistencia vuelta tras vuelta.",
+    ],
+    sections: [
+      {
+        id: "ensayo-general-hwa-evo",
+        heading: "Del automovilismo y el HWA EVO directamente a la versión de serie",
+        blocks: [
+          {
+            type: "paragraph",
+            text: "Antes de llegar a producción, el Ventus evo Z superó su prueba de fuego montado en el espectacular HWA EVO, la reinterpretación moderna del mítico Mercedes-Benz 190E 2.5-16 Evo II de los años 90. Toda la telemetría y puesta a punto recogida en pista pasó directamente a la especificación comercial.",
+          },
+          {
+            type: "image",
+            src: "/images/revista/articulos/hankook-ventus-evo-z-3.jpg",
+            alt: "HWA EVO sobre el piano de pista probando los neumáticos superdeportivos Hankook Ventus evo Z",
+            caption:
+              "El HWA EVO sirvió como banco de pruebas definitivo para calibrar la respuesta límite en curva y la estabilidad a alta velocidad del nuevo Ventus evo Z.",
+          },
+        ],
+      },
+      {
+        id: "aramida-liquid-resin-medidas",
+        heading: "Cinturón de aramida, resinas de competición y medidas hasta 355 mm",
+        blocks: [
+          {
+            type: "image",
+            src: "/images/revista/articulos/hankook-ventus-evo-z-6.jpg",
+            alt: "Vista de estudio del Hankook Ventus evo Z mostrando su dibujo asimétrico y ranuras Closed Cut Lateral Grooves en el hombro exterior",
+            caption:
+              "Banda asimétrica casi lisa en el hombro externo con ranuras transversales Closed Cut para maximizar el caucho en contacto durante apoyos fuertes.",
+          },
+          {
+            type: "bullets",
+            items: [
+              {
+                lead: "Cinturón reforzado con aramida:",
+                text: "mantiene la estabilidad geométrica de la huella incluso bajo fuerzas laterales extremas y velocidades por encima de los 300 km/h.",
+              },
+              {
+                lead: "Hombro con «Closed Cut Lateral Grooves»:",
+                text: "ranuras laterales cerradas diseñadas para endurecer el bloque externo y agrandar el parche de contacto al doblar fuerte.",
+              },
+              {
+                lead: "Compuesto con «Liquid Resin»:",
+                text: "mezcla de resinas resistentes a altísimas temperaturas heredadas del motorsport para evitar el recalentamiento en tandas de pista.",
+              },
+            ],
+          },
+          {
+            type: "table",
+            headers: ["Especificación técnica", "Hankook Ventus evo Z (Z001)"],
+            rows: [
+              ["Categoría", "Verano superdeportivo (calle + Track Day) con homologación ECE"],
+              ["Cantidad de medidas", "25 dimensiones en despliegue progresivo"],
+              ["Llantas cubiertas", "De 18 a 21 pulgadas"],
+              ["Anchos y perfiles", "Anchos de 225 a 355 mm · Perfiles de 25 a 45"],
+              ["Índice de velocidad", "Casi todas con código (Y) (>300 km/h); resto código Y (hasta 300 km/h)"],
+              ["Vehículos objetivo", "Porsche 911, BMW M, Audi RS, Mercedes-AMG y deportivos preparados"],
+            ],
+          },
+        ],
+      },
+    ],
+    conclusionParagraphs: [
+      "Con refuerzo de aramida, compuesto térmico de competición y anchos que trepan hasta unos bestiales 355 mm, el Hankook Ventus evo Z vuelve a poner a la marca surcoreana en la conversación grande de los neumáticos para deportivos puros.",
+    ],
+    keyTakeaways: [
+      "Hankook vuelve al segmento superdeportivo calle-pista tras más de una década con el Ventus evo Z (Z001).",
+      "Fue desarrollado y validado en pista sobre el HWA EVO, combinando precisión de circuito con homologación legal ECE.",
+      "Suma cinturón de aramida, resinas Liquid Resin de alta temperatura y ranuras Closed Cut en el hombro exterior.",
+      "Ofrece 25 medidas de 18 a 21 pulgadas (225 a 355 mm), casi todas homologadas por encima de los 300 km/h —código (Y)—.",
+    ],
+    faqs: [
+      {
+        question: "¿Qué diferencia hay entre el índice de velocidad Y y el (Y) entre paréntesis?",
+        answer:
+          "El código Y sin paréntesis homologa velocidades máximas de hasta 300 km/h. Cuando aparece entre paréntesis —(Y)— significa que el neumático está certificado para superar los 300 km/h.",
+      },
+      {
+        question: "¿Para qué sirve el refuerzo de aramida dentro de un neumático deportivo?",
+        answer:
+          "La aramida es una fibra sintética ultrarresistente y liviana que impide que la cubierta se deforme por fuerza centrífuga a altísima velocidad, manteniendo intacta la superficie de apoyo.",
+      },
+    ],
+    ctaTitle: "¿Buscás neumáticos deportivos UHP o semi-slick para tu auto de alta gama?",
+    ctaText:
+      "En Le Radial SRL conseguís medidas deportivas de 18 a 22 pulgadas (incluyendo anchos especiales y escalonados) con envío gratis a todo el país desde 1 unidad.",
+    ctaWhatsappText:
+      "Hola Le Radial, leí la nota del Hankook Ventus evo Z en la Revista y quiero consultar cubiertas deportivas para mi vehículo.",
+  },
+  {
     slug: "yokohama-geolandar-ht4-highway-terrain-grandes-suv-pickups",
     editionNumber: "38",
     category: "lanzamientos",
