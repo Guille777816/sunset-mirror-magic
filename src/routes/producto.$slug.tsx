@@ -1010,7 +1010,7 @@ function ProductDetail() {
                 <button
                   type="button"
                   onClick={() => {
-                    cart.add(
+                    cart.setItem(
                       {
                         id: p.id,
                         sku: ids.sku,
@@ -1033,7 +1033,7 @@ function ProductDetail() {
                 <button
                   type="button"
                   onClick={() => {
-                    cart.add(
+                    cart.setItem(
                       {
                         id: p.id,
                         sku: ids.sku,

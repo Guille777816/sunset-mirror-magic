@@ -25,6 +25,7 @@ type CartCtx = {
   count: number;
   total: number;
   add: (p: Omit<CartItem, "qty">, qty?: number) => void;
+  setItem: (p: Omit<CartItem, "qty">, qty?: number) => void;
   remove: (id: string) => void;
   setQty: (id: string, qty: number) => void;
   clear: () => void;
@@ -58,6 +59,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const ex = prev.find(x => x.id === p.id);
       if (ex) return prev.map(x => x.id === p.id ? { ...x, qty: Math.min(99, x.qty + qty) } : x);
       return [...prev, { ...p, qty }];
+    }),
+    setItem: (p, qty = 1) => setItems(prev => {
+      const clamped = Math.max(1, Math.min(99, qty));
+      const ex = prev.find(x => x.id === p.id);
+      if (ex) return prev.map(x => x.id === p.id ? { ...x, ...p, qty: clamped } : x);
+      return [...prev, { ...p, qty: clamped }];
     }),
     remove: (id) => setItems(prev => prev.filter(x => x.id !== id)),
     setQty: (id, qty) => setItems(prev => prev.map(x => x.id === id ? { ...x, qty: Math.max(1, Math.min(99, qty)) } : x)),
@@ -450,7 +457,7 @@ function CartDrawer() {
                     CUIT 20-32103312-2 · Parque Industrial Ezeiza · <strong>Factura A y B</strong> · Garantía oficial 5 años · <strong>Envío GRATIS a todo el país desde 1 unidad</strong>.
                   </p>
                   <p className="text-[10px] text-emerald-800/80">
-                    6 cuotas sin interés con Visa, Mastercard y tarjetas bancarias (American Express no aplica sin interés). ¿Querés pagar con 2 tarjetas o seña? Coordinamos por WhatsApp.
+                    6 cuotas sin interés con tarjetas de crédito (Visa, Mastercard, American Express, Naranja X y Cabal) vía Mercado Pago. ¿Querés pagar con 2 tarjetas o seña? Coordinamos por WhatsApp.
                   </p>
                 </div>
               )}
@@ -500,7 +507,7 @@ function CartDrawer() {
                 </a>
 
                 <p className="text-center text-[10px] text-muted-foreground">
-                  {!isTransfer ? "Visa, Mastercard y bancarias en 6 cuotas sin interés vía Mercado Pago" : "Transferí con 15% OFF directo al Alias oficial LERADIAL"}
+                  {!isTransfer ? "6 cuotas sin interés con tarjeta de crédito (Visa, Mastercard, Amex, Naranja X, Cabal) vía MP" : "Transferí con 15% OFF directo al Alias oficial LERADIAL"}
                 </p>
               </footer>
             )}
@@ -579,7 +586,7 @@ function CartDrawer() {
                 </div>
                 {!isTransfer ? (
                   <p className="text-[11px] font-semibold text-[#009EE3]">
-                    💳 Financiación: 6 cuotas sin interés de {format(Math.round(finalTotal / 6))}
+                    💳 Financiación: 6 cuotas sin interés de {format(Math.round(finalTotal / 6))} con tarjeta de crédito
                   </p>
                 ) : (
                   <p className="text-[11px] font-semibold text-emerald-700">
