@@ -145,8 +145,7 @@ export const createOrder = createServerFn({ method: "POST" })
           payment_methods: {
             installments: 6,
             default_installments: 6,
-            excluded_payment_types: [{ id: "digital_currency" }],
-            excluded_payment_methods: [{ id: "consumer_credits" }],
+            excluded_payment_types: [],
           },
           external_reference: orderId,
           statement_descriptor: "LE RADIAL",

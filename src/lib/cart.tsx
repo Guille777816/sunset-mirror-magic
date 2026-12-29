@@ -457,7 +457,7 @@ function CartDrawer() {
                     CUIT 20-32103312-2 · Parque Industrial Ezeiza · <strong>Factura A y B</strong> · Garantía oficial 5 años · <strong>Envío GRATIS a todo el país desde 1 unidad</strong>.
                   </p>
                   <p className="text-[10px] text-emerald-800/80">
-                    6 cuotas sin interés con tarjetas de crédito (Visa, Mastercard, American Express, Naranja X y Cabal) vía Mercado Pago. ¿Querés pagar con 2 tarjetas o seña? Coordinamos por WhatsApp.
+                    6 cuotas sin interés con tarjetas de crédito (Visa, Mastercard, American Express, Naranja X y Cabal) vía Mercado Pago. Si elegís &ldquo;Cuotas sin Tarjeta&rdquo; (Mercado Crédito), las condiciones e intereses son propios de Mercado Pago. ¿Querés pagar con 2 tarjetas o seña? Coordinamos por WhatsApp.
                   </p>
                 </div>
               )}
@@ -585,9 +585,14 @@ function CartDrawer() {
                   <strong className="text-base text-secondary">{format(finalTotal)}</strong>
                 </div>
                 {!isTransfer ? (
-                  <p className="text-[11px] font-semibold text-[#009EE3]">
-                    💳 Financiación: 6 cuotas sin interés de {format(Math.round(finalTotal / 6))} con tarjeta de crédito
-                  </p>
+                  <div className="space-y-0.5">
+                    <p className="text-[11px] font-semibold text-[#009EE3]">
+                      💳 Financiación: 6 cuotas sin interés de {format(Math.round(finalTotal / 6))} con tarjeta de crédito
+                    </p>
+                    <p className="text-[10px] text-muted-foreground leading-snug">
+                      Si elegís &ldquo;Cuotas sin Tarjeta&rdquo; (Mercado Crédito), los intereses los aplica Mercado Pago.
+                    </p>
+                  </div>
                 ) : (
                   <p className="text-[11px] font-semibold text-emerald-700">
                     🏦 15% OFF por transferencia bancaria aplicado (-{format(discountAmount)})

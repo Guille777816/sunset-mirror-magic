@@ -101,8 +101,7 @@ export const createMpPreference = createServerFn({ method: "POST" })
       payment_methods: {
         installments: 6,
         default_installments: 6,
-        excluded_payment_types: [{ id: "digital_currency" }],
-        excluded_payment_methods: [{ id: "consumer_credits" }],
+        excluded_payment_types: [],
       },
       external_reference: data.order_id,
       statement_descriptor: "LE RADIAL",
